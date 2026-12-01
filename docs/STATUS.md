@@ -5,6 +5,37 @@ and the commit. Plans are marked in place (`✅ SHIPPED` / `⬜ remaining`) as t
 complete; this file tracks the cross-plan view. Blocking decisions live in
 [OPEN-QUESTIONS.md](./OPEN-QUESTIONS.md).
 
+## 2026-12-01 — the checks gate is green on this machine again: two harnesses fixed, nothing relaxed
+
+**(a) `spike-golden` never saw the page, because this Chrome writes nothing for `--dump-dom`.** The
+harness scraped `<pre id="result">` out of `--dump-dom` output; Chrome 157.0.8103.79 here exits 0 with
+an empty stream for every URL, including `about:blank`, with or without a fresh profile (the page
+itself renders: driven over CDP it produces its 22 hashes). `spec/port/spike/visual-golden.mjs` now
+drives the page over CDP — `--remote-debugging-port=0`, the port read from the fresh profile's
+`DevToolsActivePort`, `#result` read through `Runtime.evaluate` until it stops saying `pending`. The
+assertion is unchanged: a page that never writes `#result` still fails, as does `HARNESS_ERROR`.
+
+**(b) `class-e2e` was driving a browser an earlier run had left behind.** `chrome.kill()` reaches the
+launcher process on Windows, not the browser: every run left a live headless Chrome on the fixed port
+9334, and the next run's own Chrome exited while `/json/list` answered from the stale one — whose
+`localStorage` still held the class it had joined. The app then booted into the class view instead of
+the join form, so the typed code/name went nowhere and the first UI check failed 3 runs of 3. A
+temporary CDP request log showed a `GET /api/class/TEST01` 106 ms after navigation and no
+`POST /api/class/join` at all. The harness now asks Chrome for a free port in its own fresh profile,
+so it cannot attach to a foreign browser, and closes that browser with `Browser.close` (the launcher
+handle is not the browser). Its assertions are unchanged; 3 consecutive runs are 14/14 and leave no
+`fc-cls-` process behind.
+
+**(c) `node tools/checks.mjs --strict` → 31 passed, 0 failed, 0 skipped.** `tools/checks.mjs` is not
+in the diff: the check list, every `expect` regex, every `needs` entry and every `min` are identical
+to the base commit, and 0 skipped under `--strict` means no guard stopped guarding. `spike-golden` on
+its own prints `22/22 examples pixel-identical` and exits 0. Evidence, including the root-cause
+measurements: `docs/evidence/the-checks-gate-is-green-on-this-machine.md`.
+
+**Known, not fixed here:** `tools/ui-check.mjs` has the same `chrome.kill()`-only lifecycle and leaks
+a headless Chrome on port 9370 per run. It is outside this change's declared files and does not affect
+the gate; it is reported rather than silently carried.
+
 ## 2026-10-15 — the gaps this log still called open were already closed; a flaky classroom case fixed
 
 **(a) Both "known gaps found (not yet fixed)" from the 2026-09-29 audit had been fixed already, and

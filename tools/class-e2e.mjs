@@ -21,7 +21,7 @@ import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DB = path.join(ROOT, 'apid', 'data', 'db.json');
-const API_PORT = 8099, WEB_PORT = 8098, CDP_PORT = 9334;
+const API_PORT = 8099, WEB_PORT = 8098;
 const { findChrome } = createRequire(import.meta.url)('./chrome-path.cjs');
 const CHROME = findChrome();
 if (!CHROME) { console.error('No Chrome found — set CHROME=/path/to/chrome'); process.exit(2); }
@@ -81,8 +81,25 @@ await sleep(700);
 
 // ---- 3. chrome + cdp ---------------------------------------------------------
 const PROFILE = fs.mkdtempSync(path.join(os.tmpdir(), 'fc-cls-'));
+// A fixed debugging port made one run depend on the last one: a browser this harness left behind
+// (chrome.kill() reaches the Windows launcher, not the browser — measured 2026-12-01, the process
+// outlived every run) keeps the port bound, so this run's chrome exits without listening and
+// /json/list answers from the STALE browser. That browser still holds the previous run's
+// localStorage, so the app boots into the class it joined instead of the join form, and the
+// first UI check fails while the run reports that the student never joined. Ask chrome for a free
+// port (--remote-debugging-port=0), learn the port from the profile chrome was given, and close
+// that exact browser over CDP at the end.
 const chrome = spawn(CHROME, ['--headless=new', '--no-sandbox', '--disable-gpu', '--window-size=900,760',
-  `--remote-debugging-port=${CDP_PORT}`, `--user-data-dir=${PROFILE}`, 'about:blank'], { stdio: 'ignore' });
+  '--remote-debugging-port=0', `--user-data-dir=${PROFILE}`, 'about:blank'], { stdio: 'ignore' });
+const ACTIVE_PORT = path.join(PROFILE, 'DevToolsActivePort');
+async function devtoolsPort() {
+  for (let i = 0; i < 100; i++) {
+    try { const first = fs.readFileSync(ACTIVE_PORT, 'utf8').split('\n')[0]; if (/^\d+$/.test(first)) return Number(first); } catch (_) {}
+    await sleep(100);
+  }
+  throw new Error('chrome never wrote ' + ACTIVE_PORT + ' — it did not start');
+}
+const CDP_PORT = await devtoolsPort();
 
 async function wsUrl() {
   for (let i = 0; i < 80; i++) {
@@ -91,6 +108,16 @@ async function wsUrl() {
     await sleep(250);
   }
   throw new Error('no devtools');
+}
+async function closeBrowser() {
+  try {
+    const v = await (await fetch(`http://127.0.0.1:${CDP_PORT}/json/version`)).json();
+    const b = new WebSocket(v.webSocketDebuggerUrl);
+    await new Promise((res, rej) => { b.addEventListener('open', res); b.addEventListener('error', rej); });
+    b.send(JSON.stringify({ id: 1, method: 'Browser.close' }));
+    await sleep(600);
+  } catch (_) {}
+  try { chrome.kill(); } catch (_) {}
 }
 const ws = new WebSocket(await wsUrl());
 let id = 0; const waiting = new Map();
@@ -255,7 +282,7 @@ check('classroom ships dark when the flag is off', dark.lr === 'none' && dark.to
 api2.kill();
 
 // ---- 6. cleanup --------------------------------------------------------------
-ws.close(); chrome.kill(); web.close();
+ws.close(); await closeBrowser(); web.close();
 await sleep(200);
 try { fs.rmSync(PROFILE, { recursive: true, force: true }); } catch (_) {}
 if (backup === null) { try { fs.rmSync(DB, { force: true }); } catch (_) {} }

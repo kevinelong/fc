@@ -13,11 +13,12 @@
 //      deterministic way examples-diff does (seed 0 mulberry32, 30 idle frames),
 //      collecting the real drawing code's per-frame ops. Write them to the
 //      transient _vg-ops.json.
-//   2. Serve the repo root with `python3 -m http.server` and load
-//      visual-golden.html headless in chromium (--headless=new --dump-dom). The
-//      page REPLAYS the ops onto a genuine <canvas> (real pixels: shapes + the
-//      3x5 bitmap font + resolved colors), hashes each example's RGBA bytes, and
-//      writes {name: hash} into its <title>/#result.
+//   2. Serve the repo root with `python3 -m http.server` and drive
+//      visual-golden.html in headless chrome over CDP (its #result and title are
+//      read through Runtime.evaluate; --dump-dom writes nothing on this Chrome).
+//      The page REPLAYS the ops onto a genuine <canvas> (real pixels: shapes +
+//      the 3x5 bitmap font + resolved colors), hashes each example's RGBA bytes,
+//      and writes {name: hash} into its <title>/#result.
 //   3. Scrape the hashes and diff vs visual-golden.json.
 //
 // Usage:
@@ -27,8 +28,8 @@
 //                                     # (proves the harness catches a pixel change)
 // To eyeball pixels, open spec/port/spike/visual-golden.html in a browser after a
 // run (the transient _vg-ops.js it reads is left in place, gitignored).
-import fs from 'fs'; import path from 'path'; import net from 'net';
-import { spawn, spawnSync } from 'child_process';
+import fs from 'fs'; import path from 'path'; import net from 'net'; import os from 'os';
+import { spawn } from 'child_process';
 import { createRequire } from 'module';
 import { parse, Runtime, __CMDS, __step, __bindRT } from './fc-core-record.mjs';
 
@@ -91,26 +92,85 @@ function waitUp(port, tries = 60) {
   });
 }
 
-function chromiumHashes(port) {
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+// chrome.kill() reaches the launcher process on Windows, not the browser (measured 2026-12-01:
+// the browser outlived every run and kept its debugging port), so the browser is asked to close
+// itself over CDP and the launcher handle is reaped afterwards.
+async function closeChrome(dport, chrome) {
+  if (dport) {
+    try {
+      const v = await (await fetch(`http://127.0.0.1:${dport}/json/version`)).json();
+      const b = new WebSocket(v.webSocketDebuggerUrl);
+      await new Promise((res, rej) => { b.addEventListener('open', res); b.addEventListener('error', rej); });
+      b.send(JSON.stringify({ id: 1, method: 'Browser.close' }));
+      await sleep(500);
+    } catch (_) {}
+  }
+  try { chrome.kill(); } catch (_) {}
+}
+
+// Drive the page over CDP. Chrome 157 on this machine writes nothing at all for --dump-dom
+// (measured 2026-12-01: exit 0, empty stdout, even for about:blank), which is what the old
+// "no #result in DOM" threw on; the page itself renders fine. A per-run `--remote-debugging-port=0`
+// also keeps this run from attaching to a browser an earlier run left behind.
+async function chromiumHashes(port) {
   const url = `http://127.0.0.1:${port}/${HTML_REL}?cvd=${CVD ? 1 : 0}`;
-  const r = spawnSync(CHROMIUM, [
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'fc-vg-'));
+  const chrome = spawn(CHROMIUM, [
     '--headless=new', '--no-sandbox', '--disable-gpu',
-    '--virtual-time-budget=15000', '--dump-dom', url,
-  ], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-  const dom = r.stdout || '';
-  const m = dom.match(/<pre id="result">([\s\S]*?)<\/pre>/);
-  if (!m) throw new Error('no #result in DOM; chromium stderr: ' + (r.stderr || '').slice(0, 400));
-  const body = m[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim();
-  if (body === 'pending') throw new Error('page did not finish (still "pending") — try a larger virtual-time-budget');
-  if (body.startsWith('HARNESS_ERROR')) throw new Error(body);
-  return JSON.parse(body);
+    '--remote-debugging-port=0', `--user-data-dir=${profile}`, 'about:blank',
+  ], { stdio: 'ignore' });
+  let dport = null, ws = null;
+  try {
+    const activePort = path.join(profile, 'DevToolsActivePort');
+    for (let i = 0; i < 100 && !dport; i++) {
+      try { const first = fs.readFileSync(activePort, 'utf8').split('\n')[0]; if (/^\d+$/.test(first)) dport = Number(first); } catch (_) {}
+      if (!dport) await sleep(100);
+    }
+    if (!dport) throw new Error('chrome never opened a devtools port — it did not start');
+    let page = null;
+    for (let i = 0; i < 80 && !page; i++) {
+      try { const l = await (await fetch(`http://127.0.0.1:${dport}/json/list`)).json(); page = l.find(t => t.type === 'page'); } catch (_) {}
+      if (!page) await sleep(100);
+    }
+    if (!page) throw new Error('chrome started but exposed no page target');
+    ws = new WebSocket(page.webSocketDebuggerUrl);
+    await new Promise((res, rej) => { ws.addEventListener('open', res); ws.addEventListener('error', () => rej(new Error('devtools websocket refused'))); });
+    let id = 0; const waiting = new Map();
+    ws.addEventListener('message', ev => {
+      const m = JSON.parse(ev.data);
+      if (m.id && waiting.has(m.id)) { const w = waiting.get(m.id); waiting.delete(m.id); m.error ? w.reject(new Error(JSON.stringify(m.error))) : w.resolve(m.result); }
+    });
+    const send = (method, params) => new Promise((res, rej) => { const i = ++id; waiting.set(i, { resolve: res, reject: rej }); ws.send(JSON.stringify({ id: i, method, params: params || {} })); });
+    await send('Page.enable'); await send('Runtime.enable');
+    await send('Page.navigate', { url });
+    // The page hashes every example synchronously, so this waits only for its script to run;
+    // #result starts as "pending" and is never itself used as a timing budget.
+    let body = '';
+    for (let i = 0; i < 200; i++) {
+      const r = await send('Runtime.evaluate', { expression: `(document.getElementById('result') || {}).textContent || ''`, returnByValue: true });
+      body = String((r.result && r.result.value) || '').trim();
+      if (body && body !== 'pending') break;
+      await sleep(100);
+    }
+    if (!body) throw new Error('the page never wrote #result');
+    if (body === 'pending') throw new Error('the page did not finish: #result is still "pending"');
+    if (body.startsWith('HARNESS_ERROR')) throw new Error(body);
+    return JSON.parse(body);
+  } finally {
+    try { ws && ws.close(); } catch (_) {}
+    await closeChrome(dport, chrome);
+    await sleep(150);
+    try { fs.rmSync(profile, { recursive: true, force: true }); } catch (_) {}
+  }
 }
 
 const port = await freePort();
 const srv = spawn('python3', ['-m', 'http.server', String(port), '--bind', '127.0.0.1'],
   { cwd: REPO, stdio: 'ignore' });
 let hashes;
-try { await waitUp(port); hashes = chromiumHashes(port); }
+try { await waitUp(port); hashes = await chromiumHashes(port); }
 finally { srv.kill('SIGKILL'); }
 
 const rendered = Object.keys(hashes);
