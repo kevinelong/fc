@@ -5,8 +5,52 @@ Started: 2026-12-01 01:06
 
 ## What this turn changed
 
+- `spec/port/spike/visual-golden.mjs`: drive `visual-golden.html` over CDP instead of scraping
+  `--dump-dom` output. Chrome 157 on this machine writes nothing for `--dump-dom` (exit 0, empty
+  stdout for any URL, fresh profile or not), which was the "no #result in DOM" failure. The page is
+  read through `Runtime.evaluate` until `#result` leaves `pending`; the same errors still throw.
+- `tools/class-e2e.mjs`: `--remote-debugging-port=0` plus the port from its own fresh profile's
+  `DevToolsActivePort`, so it can never attach to a browser a previous run left behind; and
+  `Browser.close` over CDP at cleanup, because `chrome.kill()` on Windows only reaches the launcher.
+  A stale browser on fixed port 9334 (with `localStorage.class = TEST01` from an earlier run) was
+  what made the first UI check report a student who never joined.
+- `docs/STATUS.md`: the entry above.
+- Not changed: `tools/checks.mjs` (no diff), the check list, expectations, `needs`, mins.
+- Environment only (untracked, gitignored): built `spec/port/spike/target/.../fc_spike.wasm` in this
+  worktree and copied root/`apid`/`huntd` `node_modules` from the main tree so `--strict` has no
+  legitimate skips; a worktree carries none of them.
+
 ## What was measured
+
+- Before: `node visual-golden.mjs` → `Error: no #result in DOM`; `node tools/class-e2e.mjs` →
+  13/14, join check failed, 3 runs of 3.
+- After: `node visual-golden.mjs` → `22/22 examples pixel-identical`, exit 0 (2.7 s in the gate).
+- After: `node tools/class-e2e.mjs` → 14/14, three consecutive runs, 0 `fc-cls-` chrome processes
+  left after each.
+- After: `node tools/checks.mjs --strict` → `31 passed · 0 failed · 0 skipped of 31`, exit 0.
+- `git diff --name-only`: the two harnesses only; `git diff tools/checks.mjs` empty.
+- Root cause of the `--dump-dom` failure: Chrome 157.0.8103.79, `--dump-dom about:blank` → exit 0,
+  0 bytes stdout; CDP on the same binary works.
+- Root cause of the class-e2e failure: leftover PID 1168232 listening on 9334 with profile
+  `fc-cls-8j50S0`; a CDP request log of a failing run showed `GET /api/class/TEST01` at +106 ms and
+  no `POST /api/class/join`.
+- Full detail in `docs/evidence/the-checks-gate-is-green-on-this-machine.md`.
 
 ## Not done, and why
 
+- `tools/ui-check.mjs` leaks a headless Chrome on port 9370 per run (same `chrome.kill()`-only
+  lifecycle, no `Browser.close`) and never kills its child. Outside the declared files; the gate is
+  green with it as is; recorded in STATUS.md and the evidence file instead of changed here.
+- No new check or test was added: the acceptance is that the existing checks pass unchanged, and
+  the two harnesses already fail loudly when their pages produce nothing.
+
 ## What is now fragile
+
+- Both harnesses read the debugging port from `<profile>/DevToolsActivePort` and wait up to 10 s for
+  it; if a future Chrome writes that file differently the harness fails with a clear message rather
+  than attaching elsewhere, which is the point.
+- `class-e2e` still uses fixed `API_PORT` 8099 / `WEB_PORT` 8098; a leftover process from a crashed
+  run would make it fail loudly (`EADDRINUSE`), not silently test the wrong server.
+- The join check still samples 700 ms after the click. With the browser lifecycle fixed it passed
+  3/3 standalone and inside the full gate (12.7 s), but the launcher-entry check's 10 s poll is the
+  pattern to copy if that ever proves load-flaky.
