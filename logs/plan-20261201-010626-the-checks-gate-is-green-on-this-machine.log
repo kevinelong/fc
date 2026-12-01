@@ -1,1 +1,27 @@
 task the-checks-gate-is-green-on-this-machine: The checks gate is green again on this machine, without loosening anything
+wall: the-checks-gate-is-green-on-this-machine ran 785.4 s (session start to exit)
+tree settled: the-checks-gate-is-green-on-this-machine was read 2 time(s) over 1600 ms and gave two identical readings 500 ms apart; 0 path(s) in it
+Shipped on branch `plan/the-checks-gate-is-green-on-this-machine` (commits `9efdfad`, `6cbe34c`).
+
+**Root causes, both measured, neither muted**
+
+1. `spike-golden` GÇö the harness scraped `--dump-dom`, and this Chrome never writes that stream: `chrome --headless=new --dump-dom about:blank` GåÆ exit 0, 0 bytes stdout, 0 bytes stderr, with and without a fresh `--user-data-dir` (Chrome 157.0.8103.79). The page itself is fine. `spec/port/spike/visual-golden.mjs` now launches Chrome with `--remote-debugging-port=0`, reads the chosen port from its fresh profile's `DevToolsActivePort`, and reads `#result` via `Runtime.evaluate` until it leaves `pending`. A page that never writes `#result`, stays `pending`, or reports `HARNESS_ERROR` still throws.
+2. `class-e2e` GÇö it was driving a browser a previous run left behind: `chrome.kill()` reaches the Windows launcher, not the browser, so PID 1168232 kept port 9334 and its profile `fc-cls-8j50S0` held `localStorage.class=TEST01`. The new run's Chrome exited, `/json/list` answered from the stale browser, the app booted into the class view, and a CDP request log showed `GET /api/class/TEST01` at +106 ms with no `POST /api/class/join` GÇö 3/3 runs failed the join check. Now: free port in its own fresh profile, and `Browser.close` at cleanup. Assertions unchanged.
+
+**Checks run after the final state**
+
+| Command | Result |
+|---|---|
+| `node tools/checks.mjs --strict` (final tree) | **31 passed -+ 0 failed -+ 0 skipped of 31**, exit 0 |
+| `cd spec/port/spike && node visual-golden.mjs` | `22/22 examples pixel-identical`, exit 0 (2.7 s in gate) |
+| `node tools/class-e2e.mjs` +ù3 | 14/14 each; 0 leftover `fc-cls-` Chrome processes |
+| `git diff --name-only` vs base | `spec/port/spike/visual-golden.mjs`, `tools/class-e2e.mjs` only; `git diff tools/checks.mjs` empty (list, `expect`, `needs`, `min` byte-identical) |
+
+Tree clean; `docs/PLAN.json` row set to `done`. Evidence: `docs/evidence/the-checks-gate-is-green-on-this-machine.md`. Reported, not changed (outside declared files): `tools/ui-check.mjs` leaks a headless Chrome on port 9370 per run via the same `chrome.kill()`-only lifecycle.
+
+Summary: both red harnesses fixed at the lifecycle layer GÇö CDP instead of a stream Chrome doesn't write, own-browser instead of a stale one GÇö so `--strict` is 31/31 green with the check list untouched.
+
+Working...
+
+exit=0 minutes=13
+measured: the-checks-gate-is-green-on-this-machine ran 785.4 s - the ledger records 13.09 minute(s), minutes_source=measured

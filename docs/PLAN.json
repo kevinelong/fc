@@ -19,7 +19,6 @@
                       "note":  "A red gate blocks every other row in this repository, because run-plan.ps1 judges a round by this command - so this is the first fc row, not a later one. The spike harness needs python for its static server and chromium for its canvas; the failing assertion is that the page never produces #result, so the evidence to collect is what the served page actually contains, not a longer wait.",
                       "discovered":  "2026-12-01, running node tools/checks.mjs while registering this repository in devloop.json",
                       "owner":  "w1",
-                      "claimed":  "2026-12-01 01:06"
-                  }
+                      "claimed":  "2026-12-01 01:06", "minutes": 13.09, "minutes_source": "measured" }
               ]
 }
