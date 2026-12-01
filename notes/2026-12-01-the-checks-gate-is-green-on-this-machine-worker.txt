@@ -1,0 +1,12 @@
+# The checks gate is green again on this machine, without loosening anything - the-checks-gate-is-green-on-this-machine
+
+Task: the-checks-gate-is-green-on-this-machine
+Started: 2026-12-01 01:06
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile

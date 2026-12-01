@@ -1,23 +1,25 @@
 {
-  "note": "The plan loop's queue for fc. One row per unattended round, claimed by iimage's scripts/run-plan.ps1, judged by `node tools/checks.mjs --strict` plus the row's acceptance, landed on main only when both pass. Rows come from the repository's own status and checks; nothing here is invented work. This repository states no package version in Cargo.toml or version.py (its number lives in fc-version.js, which the driver does not read), so a merge carries its change and no bump.",
-  "tasks": [
-    {
-      "id": "the-checks-gate-is-green-on-this-machine",
-      "title": "The checks gate is green again on this machine, without loosening anything",
-      "status": "pending",
-      "origin": "human",
-      "kind": "fix",
-      "size": "medium",
-      "budget": 60,
-      "files": [
-        "spec/port/spike/visual-golden.mjs",
-        "tools/checks.mjs",
-        "tools/class-e2e.mjs",
-        "docs/STATUS.md"
-      ],
-      "acceptance": "`node tools/checks.mjs --strict` exits 0 with every check listed as ok on this machine, and the two failures are fixed rather than muted: the check list, each check's `expect` regex, its `needs` list and its `min` seconds are unchanged (a diff that deletes a check, marks it skipped, or relaxes an expectation fails this row), and `cd spec/port/spike && node visual-golden.mjs` prints the pixel-identical count and exits 0 on its own. Measured before the change on 2026-12-01: 29 passed, 2 failed of 31 - spike-golden (\"no #result in DOM\") and class-e2e (intermittent; its first case samples a 660 KB single file's launcher state on a fixed wait).",
-      "note": "A red gate blocks every other row in this repository, because run-plan.ps1 judges a round by this command - so this is the first fc row, not a later one. The spike harness needs python for its static server and chromium for its canvas; the failing assertion is that the page never produces #result, so the evidence to collect is what the served page actually contains, not a longer wait.",
-      "discovered": "2026-12-01, running node tools/checks.mjs while registering this repository in devloop.json"
-    }
-  ]
+    "note":  "The plan loop\u0027s queue for fc. One row per unattended round, claimed by iimage\u0027s scripts/run-plan.ps1, judged by `node tools/checks.mjs --strict` plus the row\u0027s acceptance, landed on main only when both pass. Rows come from the repository\u0027s own status and checks; nothing here is invented work. This repository states no package version in Cargo.toml or version.py (its number lives in fc-version.js, which the driver does not read), so a merge carries its change and no bump.",
+    "tasks":  [
+                  {
+                      "id":  "the-checks-gate-is-green-on-this-machine",
+                      "title":  "The checks gate is green again on this machine, without loosening anything",
+                      "status":  "running",
+                      "origin":  "human",
+                      "kind":  "fix",
+                      "size":  "medium",
+                      "budget":  60,
+                      "files":  [
+                                    "spec/port/spike/visual-golden.mjs",
+                                    "tools/checks.mjs",
+                                    "tools/class-e2e.mjs",
+                                    "docs/STATUS.md"
+                                ],
+                      "acceptance":  "`node tools/checks.mjs --strict` exits 0 with every check listed as ok on this machine, and the two failures are fixed rather than muted: the check list, each check\u0027s `expect` regex, its `needs` list and its `min` seconds are unchanged (a diff that deletes a check, marks it skipped, or relaxes an expectation fails this row), and `cd spec/port/spike \u0026\u0026 node visual-golden.mjs` prints the pixel-identical count and exits 0 on its own. Measured before the change on 2026-12-01: 29 passed, 2 failed of 31 - spike-golden (\"no #result in DOM\") and class-e2e (intermittent; its first case samples a 660 KB single file\u0027s launcher state on a fixed wait).",
+                      "note":  "A red gate blocks every other row in this repository, because run-plan.ps1 judges a round by this command - so this is the first fc row, not a later one. The spike harness needs python for its static server and chromium for its canvas; the failing assertion is that the page never produces #result, so the evidence to collect is what the served page actually contains, not a longer wait.",
+                      "discovered":  "2026-12-01, running node tools/checks.mjs while registering this repository in devloop.json",
+                      "owner":  "w1",
+                      "claimed":  "2026-12-01 01:06"
+                  }
+              ]
 }
