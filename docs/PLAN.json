@@ -4,7 +4,7 @@
                   {
                       "id":  "the-checks-gate-is-green-on-this-machine",
                       "title":  "The checks gate is green again on this machine, without loosening anything",
-                      "status":  "running",
+                      "status":  "done",
                       "origin":  "human",
                       "kind":  "fix",
                       "size":  "medium",
