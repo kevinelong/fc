@@ -1,0 +1,12 @@
+# C1.2 Runtime adapter - c1-2-runtime-adapter
+
+Task: c1-2-runtime-adapter
+Started: 2026-12-03 15:35
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
