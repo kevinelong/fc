@@ -1,1 +1,22 @@
 task plan-review: Owner review of docs/PLAN-agent-worker-platform.md before any unit is implemented
+budget: 25 minute(s) for plan-review (size small; the loop's -Minutes is 60)
+wall: plan-review ran 337.4 s (session start to exit)
+tree settled: plan-review was read 2 time(s) over 615 ms and gave two identical readings 500 ms apart; 0 path(s) in it
+Review complete; row recorded blocked on the owner's read.
+
+**Deliverable:** `docs/evidence/plan-review.md` (commit `7178e2d`) GÇö every plan claim checked against the tree at `f84a517`:
+
+- **All factual claims hold.** Every path in the plan's table exists; `sdk/`, `spec/sdk/`, `tools/sdk-e2e.mjs` are absent and don't collide; the `docs/rows` chain (c1-1 GåÆ plan-review, c1-2 GåÆ c1-1, GÇª c3-2 GåÆ c3-1) really does gate every C-unit.
+- **Phase 0 defects are real and where the plan says:** `huntd/server.js:49-59` increments `ipCount`/sets `ws._ip` then returns on room-full before the close listener at `:85-88` GÇö each refused join leaks a slot until 4002 refuses a legitimate one, and `huntd-limits.mjs` never tests refused-then-permitted; `index.html` queues a pre-pull `set()` (`:1647-1649`) that POSTs (`:1651-1657`) over the snapshot the unawaited `STORE.pull()` (`:1674`) just merged; `deploy-fc-apk.sh:133` warns and exits 0 on a version mismatch where `:92` dies on a hash mismatch.
+- **Five text changes Gate 1 needs:** name the seed seam (measured: native `Math.random` gave 664195 then 877891; the repo's `mulberry32(7)` gave 11704 twice, and the wasm already takes a seed GÇö `lib.rs:3308,3452`); fix C1.2's adapter mapping (all frame ops need the oracle's `__step`; `fc-core.mjs` exports no stepping); state the 7-name key vocabulary and cut or seam `mouseMove` (`__setMouse` always sets down+clicked); add the prerequisite step to the closeout (measured `have` GåÆ 22/31 checks skip GåÆ `--strict` exits 1 in a worktree); pin the starting commit (trunk is 16 commits past `cdf11fc`).
+
+**Not done, and why:** the acceptance is Kevin's read and decision, so nothing is marked done GÇö the plan and row are unedited, and the two open choices are stated (keep `mouseMove` + two-line oracle seam, or keys-and-clicks only). Store row now `blocked` with that note.
+
+**Verification after the last edit:** worktree clean (`git status --short` empty, branch `plan/plan-review`, one commit); store row read back as `blocked` with `verified_commit` null; the numbers in the evidence come from the probes run earlier this turn (seed/mouse/key scripts, the `have` one-liner, `git rev-list` counts). No test suite was run: no code changed, and running it would start a browser on the owner's desktop for no review value. The brief's `scripts/plan-status.ps1` does not exist in fc; the loop's writer at `iimage/scripts/plan-status.ps1 -Repo C:\Users\kevin\fc` was used and printed "git-ignored, so commit nothing".
+
+One line: the plan's claims survived code review, five text changes are required before Gate 1, and the row stays blocked until Kevin accepts or amends.
+
+Working...
+
+exit=0 minutes=6
+measured: plan-review ran 337.4 s - the ledger records 5.62 minute(s), minutes_source=measured
