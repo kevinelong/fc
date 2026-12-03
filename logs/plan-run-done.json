@@ -1,22 +1,22 @@
 {
-    "finished":  "2026-12-03 01:24:02",
+    "finished":  "2026-12-03 08:39:49",
     "repo":  "C:\\Users\\kevin\\fc",
     "work_root":  "C:\\Users\\kevin\\fc-work",
     "tasks":  0,
-    "tests_ok":  false,
-    "tests_kind":  "failed",
-    "tests_exit":  1,
-    "tests_seconds":  131.2,
-    "tests_output":  "C:\\Users\\kevin\\fc\\logs\\gate-master-20261203-012150-975.txt",
+    "tests_ok":  true,
+    "tests_kind":  "passed",
+    "tests_exit":  0,
+    "tests_seconds":  133.1,
+    "tests_output":  "C:\\Users\\kevin\\fc\\logs\\gate-master-20261203-083736-491.txt",
     "tests_desk_wait":  0,
     "tests_orphans_waited":  null,
     "tests_orphans_from":  null,
-    "tail":  "class-e2e      ok    13.3s\nshare-e2e      ok    1.2s\napi-e2e        ok    1.2s\napp-api-e2e    ok    13.8s\n\n30 passed ┬╖ 1 failed ┬╖ 0 skipped of 31",
+    "tail":  "class-e2e      ok    12.3s\nshare-e2e      ok    1.2s\napi-e2e        ok    1.2s\napp-api-e2e    ok    14.0s\n\n31 passed ┬╖ 0 failed ┬╖ 0 skipped of 31",
     "ledger":  12,
     "kept_trees":  [
 
                    ],
     "refused":  [
-
+                    "c1-1-contract-schemas-only"
                 ]
 }
