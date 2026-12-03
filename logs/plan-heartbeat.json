@@ -1,9 +1,9 @@
 {
-    "task":  "c1-1-contract-schemas-only",
-    "branch":  "plan/c1-1-contract-schemas-only",
-    "tree":  "C:\\Users\\kevin\\fc-work\\c1-1-contract-schemas-only",
-    "started":  "2026-12-03 15:20:32",
-    "elapsed":  437,
-    "pid":  59344,
+    "task":  "c1-2-runtime-adapter",
+    "branch":  "plan/c1-2-runtime-adapter",
+    "tree":  "C:\\Users\\kevin\\fc-work\\c1-2-runtime-adapter",
+    "started":  "2026-12-03 15:35:52",
+    "elapsed":  602,
+    "pid":  55344,
     "alive":  true
 }

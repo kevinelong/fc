@@ -1,1 +1,25 @@
 task c1-2-runtime-adapter: C1.2 Runtime adapter
+store: linked 'node_modules' from C:\Users\kevin\fc\node_modules as a junction at C:\Users\kevin\fc-work\c1-2-runtime-adapter\node_modules - this round did not install it
+store: 'apid' was already in C:\Users\kevin\fc-work\c1-2-runtime-adapter\apid; this round linked nothing for it
+store: 'huntd' was already in C:\Users\kevin\fc-work\c1-2-runtime-adapter\huntd; this round linked nothing for it
+budget: 40 minute(s) for c1-2-runtime-adapter (size medium; the loop's -Minutes is 60)
+wall: c1-2-runtime-adapter ran 605.8 s (session start to exit)
+tree settled: c1-2-runtime-adapter was read 2 time(s) over 570 ms and gave two identical readings 500 ms apart; 0 path(s) in it
+Done.
+
+**What landed** on `plan/c1-2-runtime-adapter` (commit `00ecb8f`): `sdk/runtime-adapter.mjs` (validate/repair/run over the existing `fc-core-record.mjs` and `healer.mjs` GÇö imported, no copied interpreter), `sdk/index.mjs` (exactly three exports), `spec/sdk/runtime-adapter-test.mjs`, plus the evidence file, ledger note, and turn note.
+
+**Checks run after the last edit:**
+- `node spec/sdk/runtime-adapter-test.mjs` GåÆ `251/251 checks pass GÇö 7 determinism, 226 engine parity, 10 pinned, 3 safety, 5 envelope` (exit 0). Determinism: seven subjects +ù three in-process runs, one canonical byte string each.
+- `node spec/sdk/schema-check.mjs` GåÆ `129/129 ... 16 contract checks OK`.
+- `node spec/lang/run-node.mjs` GåÆ `79/79 match`; `node spec/heal/eval.mjs` GåÆ `34/34`.
+- `node tools/checks.mjs --strict` and `--full` GåÆ `31 passed -+ 0 failed -+ 0 skipped of 31` (prerequisites supplied untracked: wasm build 7.4 s, apid/huntd `node_modules`).
+- Probes AGÇôD (nondeterminism, frame off-by-one, deleted budget diagnostic, a write in `validate`) each failed the test; reverted.
+- Tree clean; row result note recorded via `plan-state.ts set --note` (no status change).
+
+One-line summary: C1.2 runtime adapter lands with three byte-identical canonical runs, whole-corpus and healer parity, no writes or network, and explicit frame-budget diagnostics; strict and full gates green at 31/31.
+
+Working...
+
+exit=0 minutes=10
+measured: c1-2-runtime-adapter ran 605.8 s - the ledger records 10.1 minute(s), minutes_source=measured
