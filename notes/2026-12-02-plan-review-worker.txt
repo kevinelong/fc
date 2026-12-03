@@ -1,0 +1,12 @@
+# Owner review of docs/PLAN-agent-worker-platform.md before any unit is implemented - plan-review
+
+Task: plan-review
+Started: 2026-12-02 17:27
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
