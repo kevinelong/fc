@@ -5,8 +5,45 @@ Started: 2026-12-02 17:27
 
 ## What this turn changed
 
+- docs/evidence/plan-review.md - the review itself: every plan claim checked against the
+  tree at f84a517, the three Phase 0 defects located at file:line, and the five text changes
+  Gate 1 needs. No code, no plan edit, no row edit: none is authorized before the owner reads.
+
 ## What was measured
+
+- The plan's factual claims hold: all listed paths exist; sdk/, spec/sdk/ and tools/sdk-e2e.mjs
+  are absent and do not collide; the C-row dependency chain does gate every C-unit on this row.
+- R0.1 is real exactly as written: huntd/server.js increments ipCount and sets ws._ip at :49-50,
+  refuses at :59 and returns before the close listener at :85-88, so each refused room join
+  leaks a per-address slot until 4002 refuses a legitimate join. huntd-limits.mjs never tests a
+  refused-then-permitted join.
+- R0.2 is real: index.html:1674 calls STORE.pull() unawaited; a set() queued before the pull
+  (1647, 1649) is POSTed after it (1651-1657), overwriting the pulled snapshot pull() just
+  merged (1661-1669) - "cloud wins at boot" fails.
+- R0.3 is real: deploy-fc-apk.sh dies on a checksum mismatch (:92) but only warns on a
+  version mismatch (:133) and exits 0.
+- Determinism is achievable and already patterned: wasm takes a seed (lib.rs:1665,1771,1889,
+  3308,3452) and frames-run.mjs:13-19 installs the same mulberry32 as Math.random. Probe: native
+  random gave 664195 then 877891; mulberry32(7) gave 11704 twice.
+- The input seam is narrower than the plan's schema: __setMouse always sets down+clicked
+  (fc-core-record.mjs:40), __setKey indexes a 7-name list (:35-36, and __setKey('right') writes
+  key "undefined"). mouseMove has no JS path.
+- node tools/checks.mjs --strict cannot pass in this worktree: measured have = {chrome:true,
+  apid:false, huntd:false, wasm:false, pw:false, python:true} -> 22 of 31 checks SKIP -> strict
+  exits 1. The plan's closeout has no prerequisite step.
 
 ## Not done, and why
 
+The row is not done and was not recorded done: its acceptance is Kevin's read and decision, and
+an agent cannot supply that. It is recorded blocked with the precise unanswered question - does
+version 1 keep mouseMove (and authorize the two-line oracle seam) or restrict scripted input to
+keys and clicks - and the five text changes the plan needs.
+
 ## What is now fragile
+
+- The five changes are in evidence, not in the plan (the row's files are sdk/ and spec/sdk/, so
+  the plan text was not edited). An implementer who starts C1.1 without reading the evidence
+  will adopt a second RNG, an impossible mouseMove, or a closeout that cannot pass.
+- The plan's baseline cdf11fc is 16 commits behind trunk; Gate 1 should name the commit.
+- The brief's file list is one commit stale: docs/PLAN.json is no longer tracked and
+  docs/RESUME.md does not exist in fc (docs/HANDOFF.md is the state note).
