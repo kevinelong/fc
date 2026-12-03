@@ -27,3 +27,4 @@ bookkeeping: committed logs/brief-c1-2-runtime-adapter-20261203-153552.md, logs/
 bookkeeping: committed logs/gate-c1-2-runtime-adapter-20261203-154559-788.txt, logs/plan-20261203-153550-c1-2-runtime-adapter.log as 'plan: bookkeeping (before merging c1-2-runtime-adapter)'
 installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
 row: c1-2-runtime-adapter is done at 4de1ca7e4, the commit main carries - the status and its evidence in one write
+bookkeeping: committed logs/gate-c1-2-runtime-adapter-merged-20261203-154807-592.txt, logs/plan-20261203-153550-c1-2-runtime-adapter.log as 'plan: bookkeeping (done c1-2-runtime-adapter at 4de1ca7e4, runner 2bd1585c1)'
