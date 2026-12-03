@@ -1,1 +1,34 @@
 task c1-1-contract-schemas-only: C1.1 Contract schemas only
+budget: 25 minute(s) for c1-1-contract-schemas-only (size small; the loop's -Minutes is 60)
+wall: c1-1-contract-schemas-only ran 359.7 s (session start to exit)
+tree settled: c1-1-contract-schemas-only was read 2 time(s) over 636 ms and gave two identical readings 500 ms apart; 0 path(s) in it
+C1.1 landed on `plan/c1-1-contract-schemas-only` as `47cc1e1`, tree clean, nothing pushed.
+
+**What was built** (`sdk/` + `spec/sdk/` only, plus evidence/note):
+
+| path | role |
+|---|---|
+| `sdk/protocol.mjs` | single source of the version-1 enumerations, exit codes, canonical envelope key order |
+| `sdk/schemas/{request,response,scenario,capabilities}.schema.json` | the contract; `additionalProperties:false` everywhere, `schemaVersion` `const "1"` |
+| `spec/sdk/json-schema-lite.mjs` | the closed JSON-Schema subset the contract uses; emits `rule = file#pointer/keyword[/property]` + instance `path`; refuses any unsupported keyword |
+| `spec/sdk/schema-check.mjs` | the focused test |
+| `spec/sdk/fixtures/` | 9 valid goldens (one request per operation, both envelopes, full scenario, capabilities) + 56 invalid cases, one per rule |
+
+**Checks run after the last code edit**
+
+- `node spec/sdk/schema-check.mjs` GåÆ `schema-check: 65/65 cases pass (9 valid fixtures, 56 invalid rules across 4 schemas)`, exit 0.
+- Gate-must-go-red proofs, each a one-line change then restored, exit codes from node itself:
+  - capabilities `additionalProperties: false GåÆ true`: 1 case fails, exit 1.
+  - `maxLength` added to a schema: `unsupported keyword "maxLength" (json-schema-lite does not enforce it)`, exit 2.
+  - `protocol.mjs` capability list drifted: drift failure, exit 1 GÇö note all 65 cases still passed on that run, and it still failed.
+  - restored: 65/65, exit 0.
+- Each invalid case is required to produce **exactly one** error at the declared rule and path, and a duplicate rule id is itself a failure GÇö so a case cannot pass because a neighbouring rule caught it.
+
+Evidence: `docs/evidence/c1-1-contract-schemas-only.md` (acceptance mapping, red proofs, the shapes frozen for Gate 1 GÇö exit reasons, capability names, coordinate/frame bounds, `limits.trace` GÇö and the stated limit that coverage is per rule *kind* per schema file, not per schema site). Result note recorded in `fc/logs/plan-state.db`; status left alone.
+
+Summary: version-1 request/response/scenario/capabilities schemas + protocol data, proved by 65 schema-check cases (9 goldens, 56 rules) with three measured red proofs; no runtime or browser change.
+
+Working...
+
+exit=0 minutes=6
+measured: c1-1-contract-schemas-only ran 359.7 s - the ledger records 6 minute(s), minutes_source=measured
