@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1",
+  "operation": "render",
+  "source": "draw a circle at 64, 64\nrun game with draw",
+  "seed": 0,
+  "frames": 1,
+  "events": [],
+  "targetFrame": 0
+}

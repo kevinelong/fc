@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "fc SDK capabilities (schemaVersion 1)",
+  "description": "Capability declarations carried by a request or a scenario. Deny-by-default: a name that is absent or false is refused, and `true` only asks - the runtime may still refuse.",
+  "$comment": "`hostedMutations` covers any operation that would change hosted state. Version 1 has no such operation, so the only legal rendering of it is false/absent; it is declared so a later version can grant it without a shape change.",
+  "type": "object",
+  "x-rule": { "type": "capabilities.type", "additionalProperties": "capabilities.unknownField" },
+  "properties": {
+    "network": { "type": "boolean", "x-rule": "capabilities.network" },
+    "storage": { "type": "boolean", "x-rule": "capabilities.storage" },
+    "multiplayer": { "type": "boolean", "x-rule": "capabilities.multiplayer" },
+    "audio": { "type": "boolean", "x-rule": "capabilities.audio" },
+    "hostedMutations": { "type": "boolean", "x-rule": "capabilities.hostedMutations" }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "fc SDK response envelope (schemaVersion 1)",
+  "description": "Every command writes exactly one of these objects to stdout in --json mode - success, program failure, or a refused request. `ok` reports whether the operation and its requested assertions passed; `result` is the operation's own payload.",
+  "$comment": "A program or assertion failure still produces `ok: false` with diagnostics, never a bare error: the envelope is the protocol. Human-only context goes to stderr, which this schema does not describe. Key order (canonical JSON) is a determinism property of the writer, not a shape, so it is not constrained here. `runtimeVersion` is a repository commit or released runtime id, since this repository states no version number.",
+  "type": "object",
+  "x-rule": { "type": "response.type", "required": "response.required", "additionalProperties": "response.unknownField" },
+  "properties": {
+    "schemaVersion": { "const": "1", "x-rule": "response.schemaVersion.value" },
+    "runtimeVersion": { "type": "string", "minLength": 1, "x-rule": "response.runtimeVersion" },
+    "operation": {
+      "enum": ["validate", "repair", "run", "trace", "render", "test", "export-html"],
+      "x-rule": "response.operation.value"
+    },
+    "ok": { "type": "boolean", "x-rule": "response.ok" },
+    "diagnostics": { "type": "array", "items": { "$ref": "#/$defs/diagnostic" }, "x-rule": "response.diagnostics" },
+    "result": { "type": "object", "x-rule": "response.result" },
+    "artifacts": { "type": "array", "items": { "$ref": "#/$defs/artifact" }, "x-rule": "response.artifacts" },
+    "metrics": { "$ref": "#/$defs/metrics" }
+  },
+  "required": ["schemaVersion", "runtimeVersion", "operation", "ok", "diagnostics", "result", "artifacts", "metrics"],
+  "additionalProperties": false,
+  "$defs": {
+    "diagnostic": {
+      "type": "object",
+      "description": "One machine-readable diagnostic. `code` is the stable contract; `message` remains the human display string.",
+      "x-rule": { "type": "diagnostic.type", "required": "diagnostic.required", "additionalProperties": "diagnostic.unknownField" },
+      "properties": {
+        "code": { "type": "string", "minLength": 1, "x-rule": "diagnostic.code" },
+        "severity": { "enum": ["error", "warning", "info"], "x-rule": "diagnostic.severity.value" },
+        "message": { "type": "string", "minLength": 1, "x-rule": "diagnostic.message" },
+        "line": { "type": "integer", "minimum": 1, "x-rule": "diagnostic.position" },
+        "column": { "type": "integer", "minimum": 1, "x-rule": "diagnostic.position" },
+        "endLine": { "type": "integer", "minimum": 1, "x-rule": "diagnostic.position" },
+        "endColumn": { "type": "integer", "minimum": 1, "x-rule": "diagnostic.position" },
+        "fixes": { "type": "array", "items": { "$ref": "#/$defs/fix" }, "x-rule": "diagnostic.fixes" }
+      },
+      "required": ["code", "severity", "message"],
+      "additionalProperties": false
+    },
+    "fix": {
+      "type": "object",
+      "description": "A suggested repair, offered and never applied by the runtime: `title` names it, `replacement` is the text it would put in the diagnosed span.",
+      "x-rule": { "type": "fix.type", "required": "fix.required", "additionalProperties": "fix.unknownField" },
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "x-rule": "fix.title" },
+        "replacement": { "type": "string", "x-rule": "fix.replacement" }
+      },
+      "required": ["title", "replacement"],
+      "additionalProperties": false
+    },
+    "artifact": {
+      "type": "object",
+      "description": "A file the operation wrote, named explicitly by the caller. `sha256` is lowercase hex when the operation pins one.",
+      "x-rule": { "type": "artifact.type", "required": "artifact.required", "additionalProperties": "artifact.unknownField" },
+      "properties": {
+        "path": { "type": "string", "minLength": 1, "x-rule": "artifact.path" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "x-rule": "artifact.sha256" }
+      },
+      "required": ["path"],
+      "additionalProperties": false
+    },
+    "metrics": {
+      "type": "object",
+      "description": "Execution counters for the operation, so a truncated or budget-limited run is visible in the envelope.",
+      "x-rule": { "type": "metrics.type", "required": "metrics.required", "additionalProperties": "metrics.unknownField" },
+      "properties": {
+        "framesRequested": { "type": "integer", "minimum": 0, "x-rule": "metrics.count" },
+        "framesCompleted": { "type": "integer", "minimum": 0, "x-rule": "metrics.count" },
+        "operations": { "type": "integer", "minimum": 0, "x-rule": "metrics.count" }
+      },
+      "required": ["framesRequested", "framesCompleted", "operations"],
+      "additionalProperties": false
+    }
+  }
+}

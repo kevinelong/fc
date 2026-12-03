@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "fc SDK scenario (schemaVersion 1)",
+  "description": "A scenario names source, seed, frame count, events, capabilities, and assertions. The `test` operation runs one and reports assertion results.",
+  "$comment": "Event shape is request.schema.json#/$defs/event - one definition so a scenario and a run request cannot disagree about what an event is. Assertions are version 1's small named set, dispatched on `kind`; there is no expression language, so the shape check is the whole of the assertion contract. `reason` stays a free string because the exit-reason vocabulary belongs to the runtime and is not frozen here.",
+  "type": "object",
+  "x-rule": { "type": "scenario.type", "required": "scenario.required", "additionalProperties": "scenario.unknownField" },
+  "properties": {
+    "schemaVersion": { "const": "1", "x-rule": "scenario.schemaVersion.value" },
+    "source": { "type": "string", "minLength": 1, "x-rule": "scenario.source" },
+    "seed": { "type": "integer", "minimum": 0, "maximum": 4294967295, "x-rule": "scenario.seed" },
+    "frames": { "type": "integer", "minimum": 1, "x-rule": "scenario.frames" },
+    "events": { "type": "array", "items": { "$ref": "request.schema.json#/$defs/event" }, "x-rule": "scenario.events" },
+    "capabilities": { "$ref": "capabilities.schema.json" },
+    "assertions": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/assertion" },
+      "x-rule": "scenario.assertions"
+    }
+  },
+  "required": ["schemaVersion", "source", "seed", "frames", "events", "assertions"],
+  "additionalProperties": false,
+  "$defs": {
+    "assertion": {
+      "type": "object",
+      "description": "One named assertion. `kind` selects which fields are required and which are allowed.",
+      "x-rule": { "type": "assertion.type", "required": "assertion.required", "additionalProperties": "assertion.unknownField" },
+      "properties": {
+        "kind": {
+          "enum": ["value", "exists", "missing", "diagnosticsInclude", "diagnosticsExclude", "exitReason", "drawHash", "pixelHash"],
+          "x-rule": "assertion.kind.value"
+        },
+        "path": { "type": "string", "minLength": 1, "x-rule": "assertion.path" },
+        "value": {},
+        "code": { "type": "string", "minLength": 1, "x-rule": "assertion.code" },
+        "reason": { "type": "string", "minLength": 1, "x-rule": "assertion.reason" },
+        "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "x-rule": "assertion.sha256" }
+      },
+      "required": ["kind"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "value" } } },
+          "then": {
+            "allOf": [
+              { "required": ["path"], "x-rule": "assertion.value.fields" },
+              { "required": ["value"], "x-rule": "assertion.value.fields" },
+              { "propertyNames": { "enum": ["kind", "path", "value"] }, "x-rule": "assertion.value.fields" }
+            ]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "exists" } } },
+          "then": {
+            "allOf": [
+              { "required": ["path"], "x-rule": "assertion.presence.fields" },
+              { "propertyNames": { "enum": ["kind", "path"] }, "x-rule": "assertion.presence.fields" }
+            ]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "missing" } } },
+          "then": {
+            "allOf": [
+              { "required": ["path"], "x-rule": "assertion.presence.fields" },
+              { "propertyNames": { "enum": ["kind", "path"] }, "x-rule": "assertion.presence.fields" }
+            ]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "diagnosticsInclude" } } },
+          "then": {
+            "allOf": [
+              { "required": ["code"], "x-rule": "assertion.diagnostics.fields" },
+              { "propertyNames": { "enum": ["kind", "code"] }, "x-rule": "assertion.diagnostics.fields" }
+            ]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "diagnosticsExclude" } } },
+          "then": {
+            "allOf": [
+              { "required": ["code"], "x-rule": "assertion.diagnostics.fields" },
+              { "propertyNames": { "enum": ["kind", "code"] }, "x-rule": "assertion.diagnostics.fields" }
+            ]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "exitReason" } } },
+          "then": {
+            "allOf": [
+              { "required": ["reason"], "x-rule": "assertion.exitReason.fields" },
+              { "propertyNames": { "enum": ["kind", "reason"] }, "x-rule": "assertion.exitReason.fields" }
+            ]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "drawHash" } } },
+          "then": {
+            "allOf": [
+              { "required": ["sha256"], "x-rule": "assertion.hash.fields" },
+              { "propertyNames": { "enum": ["kind", "sha256"] }, "x-rule": "assertion.hash.fields" }
+            ]
+          }
+        },
+        {
+          "if": { "required": ["kind"], "properties": { "kind": { "const": "pixelHash" } } },
+          "then": {
+            "allOf": [
+              { "required": ["sha256"], "x-rule": "assertion.hash.fields" },
+              { "propertyNames": { "enum": ["kind", "sha256"] }, "x-rule": "assertion.hash.fields" }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
