@@ -1,0 +1,49 @@
+﻿
+--- ui-check ┬╖ exit 1
+    PASS  the panel explains a bad item (default wasm engine)
+    PASS  it guesses the misspelled field
+    PASS  each message is marked clickable (jump to the line)
+    PASS  clicking the message selects that line in the editor
+    PASS  the JS core explains it identically
+    PASS  a correct program stays silent
+    PASS  with the flag on, both classroom entries appear
+    FAIL  the classroom dialog opens with a join form  ΓÇö {"open":true,"code":false,"name":false,"labelled":"Classroom"}
+    FAIL  ui-check ran without an exception  ΓÇö TypeError: Cannot set properties of null (setting 'value')
+        at <anonymous>:2:48
+        at <anonymous>:7:7
+    67/69 UI checks pass
+
+check            detail
+tokenize       ok    0.2s
+ast            ok    0.3s
+exec           ok    0.2s
+draw           ok    0.1s
+examples       ok    1.4s
+dump-vars      ok    0.7s
+frames         ok    0.2s
+smoke          ok    0.8s
+mp-smoke       ok    0.3s
+shape          ok    0.3s
+err            ok    0.5s
+transpile      ok    0.2s
+embed          ok    0.1s
+core-copy      ok    0.1s
+mirror         ok    0.1s
+fuzz           ok    0.2s
+heal           ok    0.5s
+wasm-doc       ok    0.1s
+learn-recipes  ok    0.1s
+reference-docs ok    0.1s
+release-check  ok    0.5s
+a11y           ok    10.6s
+visual-golden  ok    17.9s
+visual-golden-cvdok    18.0s
+spike-golden   ok    3.7s
+huntd-limits   ok    2.5s
+ui-check       FAIL  exit 1
+class-e2e      ok    13.3s
+share-e2e      ok    1.2s
+api-e2e        ok    1.2s
+app-api-e2e    ok    13.8s
+
+30 passed ┬╖ 1 failed ┬╖ 0 skipped of 31
