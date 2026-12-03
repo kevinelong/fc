@@ -1,1 +1,35 @@
 task c1-1-contract-schemas-only: C1.1 Contract schemas only
+archived: c1-1-contract-schemas-only - the kept tree held 1 commit(s) changing docs/evidence/c1-1-contract-schemas-only.md, logs/brief-c1-1-contract-schemas-only-20261202-234420.md, logs/gate-master-20261202-235022-901.txt, logs/gate-master-20261202-235410-931.txt, logs/gate-master-20261202-235752-616.txt; its commits are on plan-stale/c1-1-contract-schemas-only-20261203-121930, the tree is gone, and the row starts fresh
+budget: 25 minute(s) for c1-1-contract-schemas-only (size small; the loop's -Minutes is 60)
+wall: c1-1-contract-schemas-only ran 401 s (session start to exit)
+tree settled: c1-1-contract-schemas-only was read 2 time(s) over 569 ms and gave two identical readings 500 ms apart; 0 path(s) in it
+Done. C1.1 landed on `plan/c1-1-contract-schemas-only` in two commits (work + turn note); tree clean, nothing pushed, nothing marked done.
+
+**What exists now**
+- `sdk/protocol.mjs` GÇö schemaVersion `"1"`, operations, exit codes, severities, event types/keys, 128+ù128 screen, seed range, 6000 trace cap, capabilities, 8 assertion kinds, as literals.
+- `sdk/schemas/{request,response,scenario,capabilities}.schema.json` GÇö draft 2020-12; every constraint node carries an `x-rule` id, so an error names the rule and an RFC 6901 path. Event shape defined once (`request.schema.json#/$defs/event`) and `$ref`'d by scenario; relative-filename refs, no invented `$id`.
+- `spec/sdk/schema-check.mjs` GÇö dependency-free validator (no package.json in this repo), a linter that refuses any keyword the validator cannot enforce, rule-coverage in both directions, and 16 protocolGåöschema contract checks.
+- `spec/sdk/valid/` 10 goldens (one per operation + envelope + scenario + capabilities), `spec/sdk/invalid-cases.json` 119 cases over 89 rules.
+- `docs/evidence/c1-1-contract-schemas-only.md` GÇö acceptance, decisions for Gate 1, reproduce.
+
+**Checks run after the last edit**
+- `node spec/sdk/schema-check.mjs` GåÆ `schema-check: 129/129 cases pass - 10 valid fixtures, 119 invalid cases over 89 rules; 16 contract checks OK`, exit 0.
+- Independent replay of the same 129 documents through Python `jsonschema` 4.26.0 GåÆ 10 accepted, 119 rejected, 0 disagreements (throwaway script deleted).
+- Three mutation probes each exit 1: removed `additionalProperties:false`, deleted case GåÆ "rule X has no invalid case", wrong expected rule GåÆ "rule reported Y"; tree restored to green.
+
+**Open risk recorded, not hidden:** `mouseMove` is in the frozen enum because the plan states it, while the JS oracle cannot express a move without a press (plan-review finding 3) GÇö the schema `$comment`, evidence and note say dropping it is two edits; that is the Gate 1 question.
+
+One-line summary: C1.1 contract schemas frozen and proven GÇö 129/129 cases, 89 rules each with a failing fixture naming rule+path, no runtime or browser change.
+
+Working...
+
+exit=0 minutes=7
+measured: c1-1-contract-schemas-only - kept, because it already records 6 minute(s) measured; this round's 401 s is not recorded (the first measurement stands)
+test in the task tree: 'node tools/checks.mjs --strict' failed - exit 1 after 54 s, 59 line(s); its last lines:
+  class-e2e: needs apid
+  share-e2e: needs apid
+  api-e2e: needs apid
+  app-api-e2e: needs apid
+
+9 passed -+ 0 failed -+ 22 skipped of 31
+full output: C:\Users\kevin\fc\logs\gate-c1-1-contract-schemas-only-20261203-122614-461.txt
