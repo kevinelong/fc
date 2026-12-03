@@ -24,3 +24,6 @@ Working...
 exit=0 minutes=10
 measured: c1-2-runtime-adapter ran 605.8 s - the ledger records 10.1 minute(s), minutes_source=measured
 bookkeeping: committed logs/brief-c1-2-runtime-adapter-20261203-153552.md, logs/plan-20261203-153550-c1-2-runtime-adapter.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured c1-2-runtime-adapter)'
+bookkeeping: committed logs/gate-c1-2-runtime-adapter-20261203-154559-788.txt, logs/plan-20261203-153550-c1-2-runtime-adapter.log as 'plan: bookkeeping (before merging c1-2-runtime-adapter)'
+installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
+row: c1-2-runtime-adapter is done at 4de1ca7e4, the commit main carries - the status and its evidence in one write
