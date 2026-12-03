@@ -28,3 +28,6 @@ Working...
 
 exit=0 minutes=7
 measured: c1-1-contract-schemas-only - kept, because it already records 6 minute(s) measured; this round's 441.2 s is not recorded (the first measurement stands)
+bookkeeping: committed logs/brief-c1-1-contract-schemas-only-20261203-152032.md, logs/gate-c1-1-contract-schemas-only-20261203-152755-902.txt, logs/plan-20261203-152030-c1-1-contract-schemas-only.log, logs/plan-heartbeat.json as 'plan: bookkeeping (before merging c1-1-contract-schemas-only)'
+installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
+row: c1-1-contract-schemas-only is done at 4c3626beb, the commit main carries - the status and its evidence in one write
