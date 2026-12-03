@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "1",
+  "operation": "run",
+  "source": "px is 52\nball is {x: 60, y: 96}\nrun game with draw",
+  "seed": 7,
+  "frames": 60,
+  "events": [
+    { "frame": 0, "type": "keyDown", "key": "right" },
+    { "frame": 10, "type": "keyUp", "key": "right" },
+    { "frame": 31, "type": "mouseMove", "x": 64, "y": 64 },
+    { "frame": 32, "type": "mouseClick", "x": 64, "y": 64 }
+  ],
+  "capabilities": {
+    "network": false,
+    "storage": false,
+    "multiplayer": false,
+    "audio": false,
+    "hostedMutations": false
+  }
+}

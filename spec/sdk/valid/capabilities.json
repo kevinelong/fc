@@ -1,0 +1,7 @@
+{
+  "network": false,
+  "storage": false,
+  "multiplayer": false,
+  "audio": true,
+  "hostedMutations": false
+}

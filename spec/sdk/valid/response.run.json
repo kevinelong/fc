@@ -1,0 +1,32 @@
+{
+  "schemaVersion": "1",
+  "runtimeVersion": "0e82aa9",
+  "operation": "run",
+  "ok": true,
+  "diagnostics": [
+    {
+      "code": "fc.warning.budget",
+      "severity": "warning",
+      "message": "stopped at the frame budget",
+      "line": 4,
+      "column": 1,
+      "endLine": 4,
+      "endColumn": 9,
+      "fixes": [
+        { "title": "raise frames", "replacement": "frames: 120" }
+      ]
+    }
+  ],
+  "result": { "exitReason": "completed" },
+  "artifacts": [
+    {
+      "path": "out/frame-60.png",
+      "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+    }
+  ],
+  "metrics": {
+    "framesRequested": 60,
+    "framesCompleted": 60,
+    "operations": 1820
+  }
+}

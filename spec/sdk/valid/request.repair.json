@@ -1,0 +1,5 @@
+{
+  "schemaVersion": "1",
+  "operation": "repair",
+  "source": "score is 0\nrepeat 3 time\n  increase score by 1\nend"
+}

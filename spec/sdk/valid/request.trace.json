@@ -1,0 +1,9 @@
+{
+  "schemaVersion": "1",
+  "operation": "trace",
+  "source": "score is 0\nrepeat 2 times\n  increase score by 1\nend\nrun game with draw",
+  "seed": 0,
+  "frames": 12,
+  "events": [{ "frame": 0, "type": "keyDown", "key": "space" }],
+  "traceLimit": 500
+}

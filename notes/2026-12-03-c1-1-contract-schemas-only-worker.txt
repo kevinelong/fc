@@ -5,8 +5,56 @@ Started: 2026-12-03 08:37
 
 ## What this turn changed
 
+- Took the C1.1 files across from branch
+  `plan-stale/c1-1-contract-schemas-only-20261203-152031` (commit 2a5e4a3, whose base
+  0e82aa9 is an ancestor of this branch's 5994c24) unchanged in content, then re-measured
+  every claim here before committing. An earlier turn of this row had landed them; the
+  driver set that branch aside and this session was claimed the same day.
+- `sdk/protocol.mjs` (69 lines): schemaVersion "1", operations, exit codes, severities,
+  event types/keys, screen size, seed range, trace limit, capabilities, assertion kinds.
+- `sdk/schemas/{request,response,scenario,capabilities}.schema.json`: draft 2020-12 contract
+  documents; every constraint node carries an `x-rule` id; errors carry rule + JSON pointer.
+- `spec/sdk/schema-check.mjs` (434 lines): dependency-free validator that refuses keywords
+  it does not enforce, rule-coverage check, 16 contract checks.
+- `spec/sdk/valid/*.json` (10 goldens: one per operation, the envelope, a scenario, a
+  capability set), `spec/sdk/invalid-cases.json` (119 cases over 89 rules).
+- `docs/evidence/c1-1-contract-schemas-only.md`: added a "Replayed on this branch" section
+  with this session's runs and the five probes.
+- No runtime, browser, CLI, adapter or `tools/` change.
+
 ## What was measured
+
+- `node spec/sdk/schema-check.mjs` -> `schema-check: 129/129 cases pass - 10 valid
+  fixtures, 119 invalid cases over 89 rules; 16 contract checks OK`, exit 0.
+- Independent replay through Python jsonschema 4.26.0 (Draft 2020-12, four documents
+  re-based onto https://fc.local/schemas/): 10/10 valid accepted, 119/119 cases rejected,
+  disagreements=0.
+- Five probes on copies, each exit 1 and each naming its cause: unimplemented keyword
+  (`maxItems`), a removed invalid case, a wrong expected rule, a dropped constraint
+  (`artifact.path` minLength), and a corrupted valid fixture.
+- `node tools/checks.mjs --strict` -> `31 passed · 0 failed · 0 skipped of 31`, exit 0,
+  after supplying the prerequisites a worktree lacks (wasm built from this tree's source,
+  `apid/`+`huntd/` node_modules copied from the main tree; untracked). The bare-tree run
+  first showed `12 passed · 0 failed · 19 skipped` - which is the environmental skip this
+  row was previously requeued for, not a defect in the schemas.
 
 ## Not done, and why
 
+- No registration in `tools/checks.mjs` and no `tools/sdk-e2e.mjs`: those are C1.4/C1.3,
+  so the new focused check is not yet part of the aggregate (it was run by hand above).
+- Nothing merged, pushed or rebased; the driver owns that.
+
 ## What is now fragile
+
+- `mouseMove` is in the frozen event enum while the JS oracle cannot express a move
+  without a press (`docs/evidence/plan-review.md`, finding 3). Gate 1 must authorize the
+  two-line seam or drop the member; the schema's `$comment` names both edits.
+- The checker suppresses the second diagnostic for an unknown property name
+  (`propertyNames` skipped for names no object schema declares): one defect, one
+  diagnostic, stated in code; an ajv-based consumer will see two.
+- `sdk/schemas/request.schema.json#/$defs/event` is the single event definition and
+  `scenario.schema.json` `$ref`s it. C1.2/C2.1 must keep that reference or the two
+  documents drift.
+- The invalid cases are a manifest of patches applied to the 10 goldens, not 119 separate
+  files; the checker insists each produces exactly one error at the named pointer, so a
+  case cannot rot into a passing one.

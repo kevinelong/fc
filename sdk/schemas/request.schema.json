@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "fc SDK request (schemaVersion 1)",
+  "description": "One request document per invocation. The operation selects the required inputs; each operation also has a closed set of field names, so a field that does not apply is an error rather than an ignored key.",
+  "$comment": "The `event` definition lives here because requests and scenarios share one event vocabulary (scenario.schema.json references request.schema.json#/$defs/event): one definition, no copy to drift. `mouseMove` is in the version 1 event set as the plan states it; docs/evidence/plan-review.md records that the JS oracle cannot yet express a move without a press, so whether version 1 keeps mouseMove (and adds that two-line seam) or drops it is the owner's Gate 1 decision. Dropping it is a schema change: remove the enum member here and the mouseMove block below.",
+  "type": "object",
+  "x-rule": { "type": "request.type", "required": "request.required", "additionalProperties": "request.unknownField" },
+  "properties": {
+    "schemaVersion": { "const": "1", "x-rule": "request.schemaVersion.value" },
+    "operation": {
+      "enum": ["validate", "repair", "run", "trace", "render", "test", "export-html"],
+      "x-rule": "request.operation.value"
+    },
+    "source": { "type": "string", "minLength": 1, "x-rule": "request.source" },
+    "seed": { "type": "integer", "minimum": 0, "maximum": 4294967295, "x-rule": "request.seed" },
+    "frames": { "type": "integer", "minimum": 1, "x-rule": "request.frames" },
+    "events": { "type": "array", "items": { "$ref": "#/$defs/event" }, "x-rule": "request.events" },
+    "traceLimit": { "type": "integer", "minimum": 1, "maximum": 6000, "x-rule": "request.traceLimit" },
+    "targetFrame": { "type": "integer", "minimum": 0, "x-rule": "request.targetFrame" },
+    "scenario": { "$ref": "scenario.schema.json" },
+    "capabilities": { "$ref": "capabilities.schema.json" }
+  },
+  "required": ["schemaVersion", "operation"],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": { "required": ["operation"], "properties": { "operation": { "const": "validate" } } },
+      "then": {
+        "allOf": [
+          { "required": ["source"], "x-rule": "request.validate.fields" },
+          { "propertyNames": { "enum": ["schemaVersion", "operation", "source", "capabilities"] }, "x-rule": "request.validate.fields" }
+        ]
+      }
+    },
+    {
+      "if": { "required": ["operation"], "properties": { "operation": { "const": "repair" } } },
+      "then": {
+        "allOf": [
+          { "required": ["source"], "x-rule": "request.repair.fields" },
+          { "propertyNames": { "enum": ["schemaVersion", "operation", "source", "capabilities"] }, "x-rule": "request.repair.fields" }
+        ]
+      }
+    },
+    {
+      "if": { "required": ["operation"], "properties": { "operation": { "const": "run" } } },
+      "then": {
+        "allOf": [
+          { "required": ["source"], "x-rule": "request.run.fields" },
+          { "required": ["seed"], "x-rule": "request.run.fields" },
+          { "required": ["frames"], "x-rule": "request.run.fields" },
+          { "required": ["events"], "x-rule": "request.run.fields" },
+          { "propertyNames": { "enum": ["schemaVersion", "operation", "source", "seed", "frames", "events", "capabilities"] }, "x-rule": "request.run.fields" }
+        ]
+      }
+    },
+    {
+      "if": { "required": ["operation"], "properties": { "operation": { "const": "trace" } } },
+      "then": {
+        "allOf": [
+          { "required": ["source"], "x-rule": "request.trace.fields" },
+          { "required": ["seed"], "x-rule": "request.trace.fields" },
+          { "required": ["frames"], "x-rule": "request.trace.fields" },
+          { "required": ["events"], "x-rule": "request.trace.fields" },
+          { "required": ["traceLimit"], "x-rule": "request.trace.fields" },
+          { "propertyNames": { "enum": ["schemaVersion", "operation", "source", "seed", "frames", "events", "traceLimit", "capabilities"] }, "x-rule": "request.trace.fields" }
+        ]
+      }
+    },
+    {
+      "if": { "required": ["operation"], "properties": { "operation": { "const": "render" } } },
+      "then": {
+        "allOf": [
+          { "required": ["source"], "x-rule": "request.render.fields" },
+          { "required": ["seed"], "x-rule": "request.render.fields" },
+          { "required": ["frames"], "x-rule": "request.render.fields" },
+          { "required": ["events"], "x-rule": "request.render.fields" },
+          { "required": ["targetFrame"], "x-rule": "request.render.fields" },
+          { "propertyNames": { "enum": ["schemaVersion", "operation", "source", "seed", "frames", "events", "targetFrame", "capabilities"] }, "x-rule": "request.render.fields" }
+        ]
+      }
+    },
+    {
+      "if": { "required": ["operation"], "properties": { "operation": { "const": "test" } } },
+      "then": {
+        "allOf": [
+          { "required": ["scenario"], "x-rule": "request.test.fields" },
+          { "propertyNames": { "enum": ["schemaVersion", "operation", "scenario", "capabilities"] }, "x-rule": "request.test.fields" }
+        ]
+      }
+    },
+    {
+      "if": { "required": ["operation"], "properties": { "operation": { "const": "export-html" } } },
+      "then": {
+        "allOf": [
+          { "required": ["source"], "x-rule": "request.export-html.fields" },
+          { "propertyNames": { "enum": ["schemaVersion", "operation", "source", "capabilities"] }, "x-rule": "request.export-html.fields" }
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "event": {
+      "type": "object",
+      "description": "One frame-addressed input event. `frame` is the frame it is applied before; events at the same frame apply in document order.",
+      "x-rule": { "type": "event.type", "required": "event.required", "additionalProperties": "event.unknownField" },
+      "properties": {
+        "frame": { "type": "integer", "minimum": 0, "x-rule": "event.frame" },
+        "type": { "enum": ["keyDown", "keyUp", "mouseMove", "mouseClick"], "x-rule": "event.type.value" },
+        "key": { "enum": ["up", "down", "left", "right", "space", "a", "b"], "x-rule": "event.key.value" },
+        "x": { "type": "integer", "minimum": 0, "maximum": 127, "x-rule": "event.x" },
+        "y": { "type": "integer", "minimum": 0, "maximum": 127, "x-rule": "event.y" }
+      },
+      "required": ["frame", "type"],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": { "required": ["type"], "properties": { "type": { "const": "keyDown" } } },
+          "then": {
+            "allOf": [
+              { "required": ["key"], "x-rule": "event.key.fields" },
+              { "propertyNames": { "enum": ["frame", "type", "key"] }, "x-rule": "event.key.fields" }
+            ]
+          }
+        },
+        {
+          "if": { "required": ["type"], "properties": { "type": { "const": "keyUp" } } },
+          "then": {
+            "allOf": [
+              { "required": ["key"], "x-rule": "event.key.fields" },
+              { "propertyNames": { "enum": ["frame", "type", "key"] }, "x-rule": "event.key.fields" }
+            ]
+          }
+        },
+        {
+          "if": { "required": ["type"], "properties": { "type": { "const": "mouseMove" } } },
+          "then": {
+            "allOf": [
+              { "required": ["x"], "x-rule": "event.pointer.fields" },
+              { "required": ["y"], "x-rule": "event.pointer.fields" },
+              { "propertyNames": { "enum": ["frame", "type", "x", "y"] }, "x-rule": "event.pointer.fields" }
+            ]
+          }
+        },
+        {
+          "if": { "required": ["type"], "properties": { "type": { "const": "mouseClick" } } },
+          "then": {
+            "allOf": [
+              { "required": ["x"], "x-rule": "event.pointer.fields" },
+              { "required": ["y"], "x-rule": "event.pointer.fields" },
+              { "propertyNames": { "enum": ["frame", "type", "x", "y"] }, "x-rule": "event.pointer.fields" }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
