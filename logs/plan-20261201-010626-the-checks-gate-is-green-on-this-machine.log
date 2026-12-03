@@ -27,3 +27,4 @@ exit=0 minutes=13
 measured: the-checks-gate-is-green-on-this-machine ran 785.4 s - the ledger records 13.09 minute(s), minutes_source=measured
 bookkeeping: committed docs/PLAN.json, logs/brief-the-checks-gate-is-green-on-this-machine-20261201-010627.md, logs/plan-20261201-010626-the-checks-gate-is-green-on-this-machine.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured the-checks-gate-is-green-on-this-machine)'
 bookkeeping: committed logs/plan-20261201-010626-the-checks-gate-is-green-on-this-machine.log as 'plan: bookkeeping (before merging the-checks-gate-is-green-on-this-machine)'
+bookkeeping: committed docs/PLAN.json, logs/plan-20261201-010626-the-checks-gate-is-green-on-this-machine.log as 'plan: bookkeeping (verified the-checks-gate-is-green-on-this-machine at e38d772ee, runner ec0dff79c)'

@@ -1,0 +1,6 @@
+2026-12-01T02:30:02 fc: sweep pass in 136.5s exit 0
+2026-12-02T02:30:02 fc: sweep FAIL in 129.6s exit 1
+        FAIL  the classroom dialog opens with a join form  ΓÇö {"open":true,"code":false,"name":false,"labelled":"Classroom"}
+        FAIL  ui-check ran without an exception  ΓÇö TypeError: Cannot set properties of null (setting 'value')
+    ui-check       FAIL  exit 1
+    30 passed ┬╖ 1 failed ┬╖ 0 skipped of 31

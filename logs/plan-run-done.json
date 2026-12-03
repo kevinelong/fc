@@ -1,0 +1,15 @@
+{
+    "finished":  "2026-12-01 01:26:17",
+    "repo":  "C:\\Users\\kevin\\fc",
+    "work_root":  "C:\\Users\\kevin\\fc-work",
+    "tasks":  1,
+    "tests_ok":  false,
+    "tail":  "class-e2e      ok    13.0s\nshare-e2e      ok    1.2s\napi-e2e        FAIL  exit 1\napp-api-e2e    FAIL  exit 1\n\n29 passed ┬╖ 2 failed ┬╖ 0 skipped of 31",
+    "ledger":  1,
+    "kept_trees":  [
+
+                   ],
+    "refused":  [
+
+                ]
+}
