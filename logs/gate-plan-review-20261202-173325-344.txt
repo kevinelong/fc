@@ -1,0 +1,59 @@
+﻿
+check            detail
+tokenize       skip  needs the built wasm
+ast            skip  needs the built wasm
+exec           skip  needs the built wasm
+draw           skip  needs the built wasm
+examples       skip  needs the built wasm
+dump-vars      skip  needs the built wasm
+frames         skip  needs the built wasm
+smoke          skip  needs the built wasm
+mp-smoke       skip  needs the built wasm
+shape          skip  needs the built wasm
+err            skip  needs the built wasm
+transpile      skip  needs the built wasm
+embed          skip  needs the built wasm
+core-copy      ok    0.1s
+mirror         ok    0.1s
+fuzz           skip  needs the built wasm
+heal           ok    0.4s
+wasm-doc       ok    0.1s
+learn-recipes  ok    0.1s
+reference-docs ok    0.1s
+release-check  ok    0.5s
+a11y           skip  needs pw
+visual-golden  skip  needs pw
+visual-golden-cvdskip  needs pw
+spike-golden   ok    3.7s
+huntd-limits   skip  needs huntd
+ui-check       ok    50.3s
+class-e2e      skip  needs apid
+share-e2e      skip  needs apid
+api-e2e        skip  needs apid
+app-api-e2e    skip  needs apid
+
+--strict: 22 check(s) SKIPPED, which is a failure here ΓÇö this environment must have every prerequisite:
+  tokenize: needs the built wasm
+  ast: needs the built wasm
+  exec: needs the built wasm
+  draw: needs the built wasm
+  examples: needs the built wasm
+  dump-vars: needs the built wasm
+  frames: needs the built wasm
+  smoke: needs the built wasm
+  mp-smoke: needs the built wasm
+  shape: needs the built wasm
+  err: needs the built wasm
+  transpile: needs the built wasm
+  embed: needs the built wasm
+  fuzz: needs the built wasm
+  a11y: needs pw
+  visual-golden: needs pw
+  visual-golden-cvd: needs pw
+  huntd-limits: needs huntd
+  class-e2e: needs apid
+  share-e2e: needs apid
+  api-e2e: needs apid
+  app-api-e2e: needs apid
+
+9 passed ┬╖ 0 failed ┬╖ 22 skipped of 31
