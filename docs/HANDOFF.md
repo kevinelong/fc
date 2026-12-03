@@ -5,6 +5,33 @@ Written 2026-09-30 at the end of a long session. The dated history lives in
 *pick-up* view: what the guards are, how to run them, what is known-broken, and what to do
 next. Keep it short — detail belongs in STATUS.
 
+## The plan loop drives this repository now (2026-12-02)
+
+The queue is **rows, not a ledger**: `docs/rows/<id>.json` is content and lives in git; a row's status lives in
+`logs/plan-state.db`, which is ignored, so a merge cannot carry a status. `docs/PLAN.json` is a **generated view** and is
+no longer tracked — regenerate it with the tool below, never edit it.
+
+```
+# read the queue
+powershell -NoProfile -File C:\Users\kevin\iimage\scripts\plan-status.ps1 -Repo C:\Users\kevin\fc
+
+# what the loop judges a round by (devloop.json carries the same string)
+cd C:\Users\kevin\fc; node tools/checks.mjs --strict
+
+# prove the split is intact
+powershell -NoProfile -File C:\Users\kevin\iimage\scripts\migrate-ledger-to-rows.ps1 -Repo C:\Users\kevin\fc -Check
+```
+
+- **11 pending rows arrived on 2026-12-02** from the `plan/agent-worker-platform` branch, seeded from
+  `docs/PLAN-agent-worker-platform.md`: `plan-review` first (small), then `c1-*` (contract schemas, runtime adapter, JSON
+  CLI, register the guard), `c2-*` (scripted inputs and assertions, trace, render, standalone export) and `c3-*`
+  (capability enforcement, agent adapter). One row was already done: `the-checks-gate-is-green-on-this-machine`.
+- **The second checkout** at `C:\Users\kevin\projects\fc\fc` was reconciled into this one: its branch is pushed as
+  `plan/agent-worker-platform` and merged into `main` (merge `e20e82c`). That copy is now only a copy and can be retired
+  once you are satisfied.
+- **Why the split**: two rounds finishing in one window conflicted on the single `docs/PLAN.json` at merge time, which no
+  file lock can reach. One file per row means two rows are two files.
+
 ## One command runs everything
 
 ```
