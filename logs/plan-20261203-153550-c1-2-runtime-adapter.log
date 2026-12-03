@@ -23,3 +23,4 @@ Working...
 
 exit=0 minutes=10
 measured: c1-2-runtime-adapter ran 605.8 s - the ledger records 10.1 minute(s), minutes_source=measured
+bookkeeping: committed logs/brief-c1-2-runtime-adapter-20261203-153552.md, logs/plan-20261203-153550-c1-2-runtime-adapter.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured c1-2-runtime-adapter)'
