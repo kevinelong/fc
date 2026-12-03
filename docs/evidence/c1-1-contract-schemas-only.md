@@ -124,6 +124,21 @@ Five probes, each on a copy of `sdk/` + `spec/sdk/`, each exiting 1:
 
 `git status --short --branch` before the commit: only `sdk/`, `spec/sdk/`, this file and the turn note.
 
+## Closeout gate (measured on this branch, same turn)
+
+The aggregate gate needed the gitignored prerequisites a worktree does not carry; they were
+supplied the documented way (docs/evidence/the-checks-gate-is-green-on-this-machine.md):
+`cargo build --release --target wasm32-unknown-unknown` in `spec/port/spike` (10.2 s) and
+`node_modules/` copied for `apid/` and `huntd/` from the main tree. Nothing tracked changed.
+
+```
+node tools/checks.mjs --strict
+31 passed · 0 failed · 0 skipped of 31       (exit 0)
+```
+
+The first attempt in this worktree, before those prerequisites, reported
+`12 passed · 0 failed · 19 skipped` - the skip, not the sdk change, is what a bare tree shows.
+
 ## Decisions the owner reads at Gate 1
 
 The plan freezes shapes, not values; where it named a concept without a shape, this is the

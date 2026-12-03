@@ -32,14 +32,16 @@ Started: 2026-12-03 08:37
 - Five probes on copies, each exit 1 and each naming its cause: unimplemented keyword
   (`maxItems`), a removed invalid case, a wrong expected rule, a dropped constraint
   (`artifact.path` minLength), and a corrupted valid fixture.
+- `node tools/checks.mjs --strict` -> `31 passed · 0 failed · 0 skipped of 31`, exit 0,
+  after supplying the prerequisites a worktree lacks (wasm built from this tree's source,
+  `apid/`+`huntd/` node_modules copied from the main tree; untracked). The bare-tree run
+  first showed `12 passed · 0 failed · 19 skipped` - which is the environmental skip this
+  row was previously requeued for, not a defect in the schemas.
 
 ## Not done, and why
 
-- No registration in `tools/checks.mjs` and no `tools/sdk-e2e.mjs`: those are C1.4/C1.3.
-- `node tools/checks.mjs --strict` was not run: this unit is unregistered by design (C1.4
-  registers the guard), and the repository's own gate row
-  (`the-checks-gate-is-green-on-this-machine`) records that the aggregate is red on this
-  machine for reasons outside this change.
+- No registration in `tools/checks.mjs` and no `tools/sdk-e2e.mjs`: those are C1.4/C1.3,
+  so the new focused check is not yet part of the aggregate (it was run by hand above).
 - Nothing merged, pushed or rebased; the driver owns that.
 
 ## What is now fragile
