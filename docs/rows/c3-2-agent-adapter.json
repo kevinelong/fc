@@ -1,0 +1,15 @@
+{
+    "id":  "c3-2-agent-adapter",
+    "title":  "C3.2 Agent adapter",
+    "acceptance":  "The last unit the plan names. Its acceptance is to be taken from the plan at review time rather than guessed here.",
+    "files":  [
+                  "sdk/",
+                  "spec/sdk/"
+              ],
+    "size":  "medium",
+    "origin":  "human",
+    "depends_on":  [
+                       "c3-1-capability-enforcement"
+                   ],
+    "position":  11
+}

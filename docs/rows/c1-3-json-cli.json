@@ -1,0 +1,15 @@
+{
+    "id":  "c1-3-json-cli",
+    "title":  "C1.3 JSON CLI",
+    "acceptance":  "The plan\u0027s own acceptance, verbatim: stdin and file input both work; stdout contains exactly one JSON document.",
+    "files":  [
+                  "sdk/",
+                  "spec/sdk/"
+              ],
+    "size":  "medium",
+    "origin":  "human",
+    "depends_on":  [
+                       "c1-2-runtime-adapter"
+                   ],
+    "position":  4
+}

@@ -1,0 +1,15 @@
+{
+    "id":  "c2-1-scripted-inputs-and-assertions",
+    "title":  "C2.1 Scripted inputs and assertions",
+    "acceptance":  "The plan\u0027s own acceptance, verbatim: the same scenario is byte-identical across three runs; a deliberately wrong assertion fails with the expected line and value.",
+    "files":  [
+                  "sdk/",
+                  "spec/sdk/"
+              ],
+    "size":  "medium",
+    "origin":  "human",
+    "depends_on":  [
+                       "c1-4-register-the-guard"
+                   ],
+    "position":  6
+}

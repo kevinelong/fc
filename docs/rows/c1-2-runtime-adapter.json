@@ -1,0 +1,15 @@
+{
+    "id":  "c1-2-runtime-adapter",
+    "title":  "C1.2 Runtime adapter",
+    "acceptance":  "The plan\u0027s own acceptance, verbatim: three identical runs produce byte-identical canonical JSON. Reuses the existing engine; creates no second interpreter.",
+    "files":  [
+                  "sdk/",
+                  "spec/sdk/"
+              ],
+    "size":  "medium",
+    "origin":  "human",
+    "depends_on":  [
+                       "c1-1-contract-schemas-only"
+                   ],
+    "position":  3
+}

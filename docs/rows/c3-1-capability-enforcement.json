@@ -1,0 +1,15 @@
+{
+    "id":  "c3-1-capability-enforcement",
+    "title":  "C3.1 Capability enforcement",
+    "acceptance":  "The plan\u0027s own acceptance, verbatim: tests prove network, storage, multiplayer, audio and hosted features are refused with a named capability.",
+    "files":  [
+                  "sdk/",
+                  "spec/sdk/"
+              ],
+    "size":  "medium",
+    "origin":  "human",
+    "depends_on":  [
+                       "c2-4-standalone-export"
+                   ],
+    "position":  10
+}

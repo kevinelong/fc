@@ -1,0 +1,15 @@
+{
+    "id":  "c2-4-standalone-export",
+    "title":  "C2.4 Standalone export",
+    "acceptance":  "The plan\u0027s own acceptance, verbatim: an exported pinned example opens headlessly, changes the canvas, and needs no network.",
+    "files":  [
+                  "sdk/",
+                  "spec/sdk/"
+              ],
+    "size":  "medium",
+    "origin":  "human",
+    "depends_on":  [
+                       "c2-3-render"
+                   ],
+    "position":  9
+}

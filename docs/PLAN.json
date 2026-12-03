@@ -8,165 +8,165 @@
     "tasks":  [
                   {
                       "id":  "plan-review",
-                      "status":  "pending",
-                      "origin":  "human",
-                      "size":  "small",
+                      "title":  "Owner review of docs/PLAN-agent-worker-platform.md before any unit is implemented",
+                      "acceptance":  "docs/PLAN-agent-worker-platform.md says of itself: \u0027proposed implementation plan; ready for owner review, not authorization to publish, deploy, enable hosted features, or make external-account changes\u0027. This task is that review. Done when Kevin has read it against the code and either accepted it or written what changes; until then every C-unit below is unclaimable by construction, because they all depend on this one.",
                       "files":  [
                                     "sdk/",
                                     "spec/sdk/"
                                 ],
-                      "title":  "Owner review of docs/PLAN-agent-worker-platform.md before any unit is implemented",
-                      "acceptance":  "docs/PLAN-agent-worker-platform.md says of itself: \u0027proposed implementation plan; ready for owner review, not authorization to publish, deploy, enable hosted features, or make external-account changes\u0027. This task is that review. Done when Kevin has read it against the code and either accepted it or written what changes; until then every C-unit below is unclaimable by construction, because they all depend on this one."
+                      "size":  "small",
+                      "origin":  "human",
+                      "status":  "pending"
                   },
                   {
                       "id":  "c1-1-contract-schemas-only",
-                      "status":  "pending",
-                      "origin":  "human",
-                      "size":  "small",
+                      "title":  "C1.1 Contract schemas only",
+                      "acceptance":  "The plan\u0027s own acceptance, verbatim: valid fixtures pass, one invalid fixture per rule fails, schema errors name the rule and the path. Schemas and goldens only - sdk/ and spec/sdk/ - with no runtime or browser change.",
                       "files":  [
                                     "sdk/",
                                     "spec/sdk/"
                                 ],
-                      "title":  "C1.1 Contract schemas only",
-                      "acceptance":  "The plan\u0027s own acceptance, verbatim: valid fixtures pass, one invalid fixture per rule fails, schema errors name the rule and the path. Schemas and goldens only - sdk/ and spec/sdk/ - with no runtime or browser change.",
+                      "size":  "small",
+                      "origin":  "human",
                       "depends_on":  [
                                          "plan-review"
-                                     ]
+                                     ],
+                      "status":  "pending"
                   },
                   {
                       "id":  "c1-2-runtime-adapter",
-                      "status":  "pending",
-                      "origin":  "human",
-                      "size":  "medium",
+                      "title":  "C1.2 Runtime adapter",
+                      "acceptance":  "The plan\u0027s own acceptance, verbatim: three identical runs produce byte-identical canonical JSON. Reuses the existing engine; creates no second interpreter.",
                       "files":  [
                                     "sdk/",
                                     "spec/sdk/"
                                 ],
-                      "title":  "C1.2 Runtime adapter",
-                      "acceptance":  "The plan\u0027s own acceptance, verbatim: three identical runs produce byte-identical canonical JSON. Reuses the existing engine; creates no second interpreter.",
+                      "size":  "medium",
+                      "origin":  "human",
                       "depends_on":  [
                                          "c1-1-contract-schemas-only"
-                                     ]
+                                     ],
+                      "status":  "pending"
                   },
                   {
                       "id":  "c1-3-json-cli",
-                      "status":  "pending",
-                      "origin":  "human",
-                      "size":  "medium",
+                      "title":  "C1.3 JSON CLI",
+                      "acceptance":  "The plan\u0027s own acceptance, verbatim: stdin and file input both work; stdout contains exactly one JSON document.",
                       "files":  [
                                     "sdk/",
                                     "spec/sdk/"
                                 ],
-                      "title":  "C1.3 JSON CLI",
-                      "acceptance":  "The plan\u0027s own acceptance, verbatim: stdin and file input both work; stdout contains exactly one JSON document.",
+                      "size":  "medium",
+                      "origin":  "human",
                       "depends_on":  [
                                          "c1-2-runtime-adapter"
-                                     ]
+                                     ],
+                      "status":  "pending"
                   },
                   {
                       "id":  "c1-4-register-the-guard",
-                      "status":  "pending",
-                      "origin":  "human",
-                      "size":  "medium",
+                      "title":  "C1.4 Register the guard",
+                      "acceptance":  "The plan\u0027s own acceptance, verbatim: the normal dry run exits 0; each deliberately mismatched version is refused by name. The guard is registered rather than reimplemented.",
                       "files":  [
                                     "sdk/",
                                     "spec/sdk/"
                                 ],
-                      "title":  "C1.4 Register the guard",
-                      "acceptance":  "The plan\u0027s own acceptance, verbatim: the normal dry run exits 0; each deliberately mismatched version is refused by name. The guard is registered rather than reimplemented.",
+                      "size":  "medium",
+                      "origin":  "human",
                       "depends_on":  [
                                          "c1-3-json-cli"
-                                     ]
+                                     ],
+                      "status":  "pending"
                   },
                   {
                       "id":  "c2-1-scripted-inputs-and-assertions",
-                      "status":  "pending",
-                      "origin":  "human",
-                      "size":  "medium",
+                      "title":  "C2.1 Scripted inputs and assertions",
+                      "acceptance":  "The plan\u0027s own acceptance, verbatim: the same scenario is byte-identical across three runs; a deliberately wrong assertion fails with the expected line and value.",
                       "files":  [
                                     "sdk/",
                                     "spec/sdk/"
                                 ],
-                      "title":  "C2.1 Scripted inputs and assertions",
-                      "acceptance":  "The plan\u0027s own acceptance, verbatim: the same scenario is byte-identical across three runs; a deliberately wrong assertion fails with the expected line and value.",
+                      "size":  "medium",
+                      "origin":  "human",
                       "depends_on":  [
                                          "c1-4-register-the-guard"
-                                     ]
+                                     ],
+                      "status":  "pending"
                   },
                   {
                       "id":  "c2-2-trace",
-                      "status":  "pending",
-                      "origin":  "human",
-                      "size":  "medium",
+                      "title":  "C2.2 Trace",
+                      "acceptance":  "The plan\u0027s own acceptance, verbatim: source lines and snapshots match the current debugger on pinned inputs.",
                       "files":  [
                                     "sdk/",
                                     "spec/sdk/"
                                 ],
-                      "title":  "C2.2 Trace",
-                      "acceptance":  "The plan\u0027s own acceptance, verbatim: source lines and snapshots match the current debugger on pinned inputs.",
+                      "size":  "medium",
+                      "origin":  "human",
                       "depends_on":  [
                                          "c2-1-scripted-inputs-and-assertions"
-                                     ]
+                                     ],
+                      "status":  "pending"
                   },
                   {
                       "id":  "c2-3-render",
-                      "status":  "pending",
-                      "origin":  "human",
-                      "size":  "medium",
+                      "title":  "C2.3 Render",
+                      "acceptance":  "The plan\u0027s own acceptance, verbatim: pinned draw hashes match current engine goldens; a repeated PNG is byte-identical.",
                       "files":  [
                                     "sdk/",
                                     "spec/sdk/"
                                 ],
-                      "title":  "C2.3 Render",
-                      "acceptance":  "The plan\u0027s own acceptance, verbatim: pinned draw hashes match current engine goldens; a repeated PNG is byte-identical.",
+                      "size":  "medium",
+                      "origin":  "human",
                       "depends_on":  [
                                          "c2-2-trace"
-                                     ]
+                                     ],
+                      "status":  "pending"
                   },
                   {
                       "id":  "c2-4-standalone-export",
-                      "status":  "pending",
-                      "origin":  "human",
-                      "size":  "medium",
+                      "title":  "C2.4 Standalone export",
+                      "acceptance":  "The plan\u0027s own acceptance, verbatim: an exported pinned example opens headlessly, changes the canvas, and needs no network.",
                       "files":  [
                                     "sdk/",
                                     "spec/sdk/"
                                 ],
-                      "title":  "C2.4 Standalone export",
-                      "acceptance":  "The plan\u0027s own acceptance, verbatim: an exported pinned example opens headlessly, changes the canvas, and needs no network.",
+                      "size":  "medium",
+                      "origin":  "human",
                       "depends_on":  [
                                          "c2-3-render"
-                                     ]
+                                     ],
+                      "status":  "pending"
                   },
                   {
                       "id":  "c3-1-capability-enforcement",
-                      "status":  "pending",
-                      "origin":  "human",
-                      "size":  "medium",
+                      "title":  "C3.1 Capability enforcement",
+                      "acceptance":  "The plan\u0027s own acceptance, verbatim: tests prove network, storage, multiplayer, audio and hosted features are refused with a named capability.",
                       "files":  [
                                     "sdk/",
                                     "spec/sdk/"
                                 ],
-                      "title":  "C3.1 Capability enforcement",
-                      "acceptance":  "The plan\u0027s own acceptance, verbatim: tests prove network, storage, multiplayer, audio and hosted features are refused with a named capability.",
+                      "size":  "medium",
+                      "origin":  "human",
                       "depends_on":  [
                                          "c2-4-standalone-export"
-                                     ]
+                                     ],
+                      "status":  "pending"
                   },
                   {
                       "id":  "c3-2-agent-adapter",
-                      "status":  "pending",
-                      "origin":  "human",
-                      "size":  "medium",
+                      "title":  "C3.2 Agent adapter",
+                      "acceptance":  "The last unit the plan names. Its acceptance is to be taken from the plan at review time rather than guessed here.",
                       "files":  [
                                     "sdk/",
                                     "spec/sdk/"
                                 ],
-                      "title":  "C3.2 Agent adapter",
-                      "acceptance":  "The last unit the plan names. Its acceptance is to be taken from the plan at review time rather than guessed here.",
+                      "size":  "medium",
+                      "origin":  "human",
                       "depends_on":  [
                                          "c3-1-capability-enforcement"
-                                     ]
+                                     ],
+                      "status":  "pending"
                   }
               ]
 }
