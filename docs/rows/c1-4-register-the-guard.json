@@ -1,0 +1,15 @@
+{
+    "id":  "c1-4-register-the-guard",
+    "title":  "C1.4 Register the guard",
+    "acceptance":  "The plan\u0027s own acceptance, verbatim: the normal dry run exits 0; each deliberately mismatched version is refused by name. The guard is registered rather than reimplemented.",
+    "files":  [
+                  "sdk/",
+                  "spec/sdk/"
+              ],
+    "size":  "medium",
+    "origin":  "human",
+    "depends_on":  [
+                       "c1-3-json-cli"
+                   ],
+    "position":  5
+}

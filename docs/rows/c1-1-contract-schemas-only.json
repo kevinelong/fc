@@ -1,0 +1,15 @@
+{
+    "id":  "c1-1-contract-schemas-only",
+    "title":  "C1.1 Contract schemas only",
+    "acceptance":  "The plan\u0027s own acceptance, verbatim: valid fixtures pass, one invalid fixture per rule fails, schema errors name the rule and the path. Schemas and goldens only - sdk/ and spec/sdk/ - with no runtime or browser change.",
+    "files":  [
+                  "sdk/",
+                  "spec/sdk/"
+              ],
+    "size":  "small",
+    "origin":  "human",
+    "depends_on":  [
+                       "plan-review"
+                   ],
+    "position":  2
+}

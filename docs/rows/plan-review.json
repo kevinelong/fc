@@ -1,0 +1,12 @@
+{
+    "id":  "plan-review",
+    "title":  "Owner review of docs/PLAN-agent-worker-platform.md before any unit is implemented",
+    "acceptance":  "docs/PLAN-agent-worker-platform.md says of itself: \u0027proposed implementation plan; ready for owner review, not authorization to publish, deploy, enable hosted features, or make external-account changes\u0027. This task is that review. Done when Kevin has read it against the code and either accepted it or written what changes; until then every C-unit below is unclaimable by construction, because they all depend on this one.",
+    "files":  [
+                  "sdk/",
+                  "spec/sdk/"
+              ],
+    "size":  "small",
+    "origin":  "human",
+    "position":  1
+}

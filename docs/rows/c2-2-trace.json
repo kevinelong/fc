@@ -1,0 +1,15 @@
+{
+    "id":  "c2-2-trace",
+    "title":  "C2.2 Trace",
+    "acceptance":  "The plan\u0027s own acceptance, verbatim: source lines and snapshots match the current debugger on pinned inputs.",
+    "files":  [
+                  "sdk/",
+                  "spec/sdk/"
+              ],
+    "size":  "medium",
+    "origin":  "human",
+    "depends_on":  [
+                       "c2-1-scripted-inputs-and-assertions"
+                   ],
+    "position":  7
+}
