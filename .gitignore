@@ -33,3 +33,8 @@ DerivedData/
 .cache/
 .DS_Store
 Thumbs.db
+
+# The plan loop: status is runtime state and must not travel through a merge (2026-12-02)
+/logs/plan-state.db
+/logs/plan-state.db-*
+/docs/PLAN.json
