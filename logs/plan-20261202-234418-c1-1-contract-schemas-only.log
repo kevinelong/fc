@@ -32,3 +32,4 @@ Working...
 
 exit=0 minutes=6
 measured: c1-1-contract-schemas-only ran 359.7 s - the ledger records 6 minute(s), minutes_source=measured
+bookkeeping: committed logs/brief-c1-1-contract-schemas-only-20261202-234420.md, logs/plan-20261202-234418-c1-1-contract-schemas-only.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured c1-1-contract-schemas-only)'
