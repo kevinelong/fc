@@ -5,8 +5,40 @@ Started: 2026-12-03 15:35
 
 ## What this turn changed
 
+- sdk/runtime-adapter.mjs: validate, repair, run over the existing engines. Imports
+  spec/port/spike/fc-core-record.mjs (frames/stepping; same core the heal validator and
+  the frame harness use) and spec/heal/healer.mjs (lint, heal). Returns the response
+  envelope with keys sorted recursively, so JSON.stringify is the canonical form.
+- sdk/index.mjs: exactly those three exports.
+- spec/sdk/runtime-adapter-test.mjs: envelope shape, determinism, corpus parity, healer
+  case parity, pinned frame semantics, refusal paths, and the no-write/no-network probe.
+- docs/rows/c1-2-runtime-adapter.json: the ledger note (what changed and why).
+- docs/evidence/c1-2-runtime-adapter.md: measurements, probes, decisions, caveats.
+
 ## What was measured
+
+- node spec/sdk/runtime-adapter-test.mjs -> 251/251 checks pass (7 determinism, 226
+  engine parity, 10 pinned, 3 safety, 5 envelope), exit 0.
+- Three identical in-process runs of seven subjects produce one byte string each.
+- All 79 corpus programs: engine-error messages equal the committed goldens; frames=1
+  vars/say equal the plain core. Healer's 34 cases: validate 34/34, repair 34/34.
+- fs writes + fetch replaced by recording throwers during validate/run: 0 attempts.
+- Probes A-D (nondeterminism, frame off-by-one, deleted budget diagnostic, a write in
+  validate) each fail the focused test; reverted.
+- node spec/sdk/schema-check.mjs 129/129; spec/lang/run-node.mjs 79/79; spec/heal/eval.mjs
+  34/34; node tools/checks.mjs --strict and --full both 31 passed, 0 failed, 0 skipped.
 
 ## Not done, and why
 
+- C1.3 (CLI) and C1.4 (guard registration) are separate rows.
+- metrics.operations is 0: the engine's statement counter is local to exec() and has no
+  total; an invented number would be decoration. Frames are the counters reported.
+
 ## What is now fragile
+
+- The engine's in-process STORE is module-global and cannot be cleared from outside the
+  core, so a program that reads what an earlier call saved is not deterministic in one
+  process (it always is across processes). Documented in the evidence.
+- runtimeVersion hashes the two engine files at import; a bundled build must supply it.
+- The engine's per-exec 100000-statement cap still truncates silently; not observable
+  from outside the core. C2.2's trace is the place to expose it.
