@@ -1,15 +1,16 @@
 {
-    "id":  "c1-1-contract-schemas-only",
-    "title":  "C1.1 Contract schemas only",
-    "acceptance":  "The plan\u0027s own acceptance, verbatim: valid fixtures pass, one invalid fixture per rule fails, schema errors name the rule and the path. Schemas and goldens only - sdk/ and spec/sdk/ - with no runtime or browser change.",
-    "files":  [
-                  "sdk/",
-                  "spec/sdk/"
-              ],
-    "size":  "small",
-    "origin":  "human",
-    "depends_on":  [
-                       "plan-review"
-                   ],
-    "position":  2
+    "id": "c1-1-contract-schemas-only",
+    "title": "C1.1 Contract schemas only",
+    "acceptance": "The plan's own acceptance, verbatim: valid fixtures pass, one invalid fixture per rule fails, schema errors name the rule and the path. Schemas and goldens only - sdk/ and spec/sdk/ - with no runtime or browser change.",
+    "files": [
+        "sdk/",
+        "spec/sdk/"
+    ],
+    "size": "small",
+    "origin": "human",
+    "depends_on": [
+        "plan-review"
+    ],
+    "position": 2,
+    "note": "Freezes the version 1 contract as four draft 2020-12 schemas (request, response, scenario, capabilities), the sdk/protocol.mjs literals they must agree with (operations, exit codes 0-3, severities, event types/keys, 128x128 coordinates, seed 2^32-1, trace cap 6000, 5 capabilities, 8 assertion kinds), and spec/sdk/schema-check.mjs - a dependency-free checker that refuses keywords it cannot enforce and reports each violation as rule id + JSON pointer. Measured: 129/129 (10 valid, 119 invalid over 89 rules, 16 contract checks), independent jsonschema replay 0 disagreements, tools/checks.mjs --strict 31/31. No runtime, CLI, adapter or browser change: C1.2/C1.3 build against these shapes."
 }
