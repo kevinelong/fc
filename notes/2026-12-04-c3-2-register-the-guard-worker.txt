@@ -5,8 +5,28 @@ Started: 2026-12-04 04:09
 
 ## What this turn changed
 
+- tools/checks.mjs: one entry, `sdk-mcp`, after `sdk-capability` -
+  `node spec/sdk/mcp-test.mjs`, min 52, expect `mcp: N/N checks pass`.
+- docs/evidence/c3-2-register-the-guard.md: the measurements below.
+
+No other file changed; sdk/adapters/mcp.mjs was touched only for the red probe and
+restored with `git checkout --`.
+
 ## What was measured
+
+- `node spec/sdk/mcp-test.mjs` alone: `mcp: 52/52 checks pass - handshake, seven tools,
+  byte parity, refusals, read-only, limits`, exit 0.
+- `node tools/checks.mjs --only sdk-mcp`: `sdk-mcp ok 0.3s`, 1 passed, exit 0.
+- `node tools/checks.mjs --list`: sdk-mcp listed after the five earlier SDK guards.
+- Red probe: deleted `if (errors.length) return refused(...)` from `runTool` in
+  sdk/adapters/mcp.mjs -> guard 48/52 exit 1, aggregate `sdk-mcp FAIL exit 1`; file
+  restored, tree holds only tools/checks.mjs.
 
 ## Not done, and why
 
+Nothing; the row's whole acceptance is above. Row status left alone (driver records it).
+
 ## What is now fragile
+
+- min 52 pinned to the guard's total; deleting a case from the guard needs a matching edit.
+- The regex binds to the guard's `mcp: N/N checks pass` line; rewording it breaks the entry.

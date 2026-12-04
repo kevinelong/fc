@@ -80,6 +80,13 @@ const CHECKS = [
   // with zero metrics to notice). Registered, not restated - one entry, the guard's own summary,
   // and a floor so a silent or 0/0 run fails here too.
   { name: 'sdk-capability', cwd: ROOT, run: 'node spec/sdk/capability-test.mjs', min: 50, expect: same(`capability: (\\d+)/\\1 checks pass`) },
+  // And the agent-adapter guard: spec/sdk/mcp-test.mjs (52 checks, C3.2) landed from a row
+  // declared as sdk/ + spec/sdk/ only, so nothing but a person typing its path ran it. What
+  // it guards is the surface an outside agent drives - a real MCP child over stdio, the
+  // seven offered tools, byte parity with the library, and schema refusals that must precede
+  // execution - so a regression here is the one a user meets first. Registered, not restated -
+  // one entry, the guard's own summary, and a floor so a silent or 0/0 run fails here too.
+  { name: 'sdk-mcp', cwd: ROOT, run: 'node spec/sdk/mcp-test.mjs', min: 52, expect: same(`mcp: (\\d+)/\\1 checks pass`) },
   // The WASM ABI doc drifted from the core once (a binary buffer it never emitted), and both
   // sides are machine-readable — the emitted `op` set and the exports the host calls — so the
   // mismatch is checked rather than trusted.
