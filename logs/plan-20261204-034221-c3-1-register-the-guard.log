@@ -1,1 +1,26 @@
 task c3-1-register-the-guard: Register the capability guard in the aggregate
+store: linked 'node_modules' from C:\Users\kevin\fc\node_modules as a junction at C:\Users\kevin\fc-work\c3-1-register-the-guard\node_modules - this round did not install it
+store: linked 'apid/node_modules' from C:\Users\kevin\fc\apid\node_modules as a junction at C:\Users\kevin\fc-work\c3-1-register-the-guard\apid\node_modules - this round did not install it
+store: linked 'huntd/node_modules' from C:\Users\kevin\fc\huntd\node_modules as a junction at C:\Users\kevin\fc-work\c3-1-register-the-guard\huntd\node_modules - this round did not install it
+store: linked 'spec/port/spike/target' from C:\Users\kevin\fc\spec\port\spike\target as a junction at C:\Users\kevin\fc-work\c3-1-register-the-guard\spec\port\spike\target - this round did not install it
+budget: 25 minute(s) for c3-1-register-the-guard (size small; the loop's -Minutes is 60)
+wall: c3-1-register-the-guard ran 85.4 s (session start to exit)
+tree settled: c3-1-register-the-guard was read 2 time(s) over 574 ms and gave two identical readings 500 ms apart; 0 path(s) in it
+**Landed:** one `sdk-capability` entry in `tools/checks.mjs` (`node spec/sdk/capability-test.mjs`, `min: 50`, `capability: N/N checks pass`), after `sdk-render`. Evidence in `docs/evidence/c3-1-register-the-guard.md`; branch pushes nothing, driver merges.
+
+**Checks run after the last edit (all on the restored tree):**
+- `node spec/sdk/capability-test.mjs` GåÆ `capability: 50/50 checks pass - 16 names, 15 refused, 12 declarations, 5 determinism, 2 safety`, exit 0.
+- `node tools/checks.mjs --list` GåÆ `sdk-capability` present beside the four other SDK guards.
+- `node tools/checks.mjs --only sdk-capability` GåÆ `sdk-capability ok 0.4s`, 1 passed, exit 0.
+- Red proof: removed the `capabilityGate('run', GÇª)` call and its refusal line from `run()` in `sdk/runtime-adapter.mjs`, same command GåÆ `sdk-capability FAIL exit 1`, `capability: 31/50`; file restored with `git checkout` before commit, tree clean at `c579f16`.
+
+Caveat named in the evidence: the call is load-bearing twice (`gate.record` is the envelope's `capabilities`), so removal fails the guard as a `ReferenceError` in 11 checks rather than a semantic diff GÇö red either way.
+
+Row status untouched; result note recorded via `C:\Users\kevin\iimage\scripts\plan-status.ps1` (the brief's relative path does not exist in this tree), no commit for it.
+
+Summary: registered the capability guard as `sdk-capability` (min 50), proven green alone and via the aggregate and red with the gate removed.
+
+Working...
+
+exit=0 minutes=1
+measured: c3-1-register-the-guard ran 85.4 s - the ledger records 1.42 minute(s), minutes_source=measured
