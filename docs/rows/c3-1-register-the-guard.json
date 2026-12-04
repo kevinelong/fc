@@ -1,0 +1,15 @@
+{
+  "id": "c3-1-register-the-guard",
+  "title": "Register the capability guard in the aggregate",
+  "acceptance": "`node spec/sdk/capability-test.mjs` passes alone (50/50, exit 0); one entry is added to `tools/checks.mjs` named `sdk-capability` with `min: 50` whose summary regex matches `capability: N/N checks pass`, and `node tools/checks.mjs --only sdk-capability` reports it ok; disabling the gate (one `capabilityGate` call removed from `sdk/runtime-adapter.mjs`'s `run`) makes that entry red.",
+  "files": [
+    "tools\\checks.mjs"
+  ],
+  "size": "small",
+  "origin": "worker",
+  "depends_on": [
+    "c3-1-capability-enforcement"
+  ],
+  "position": 17,
+  "note": "Discovered while landing C3.1: that row's declared files are sdk/ and spec/sdk/ only, so spec/sdk/capability-test.mjs (50 checks: the five capabilities by the construct or declaration that asks for each, one named diagnostic per capability, zero metrics proving the program never ran, declarations refused in all seven operations, the artifact-operation split, three-call and three-process determinism, CLI exit 1, and a stubbed-fs/fetch proof that a refused run performs nothing) could not be registered in tools/checks.mjs, and a bare `node tools/checks.mjs` never runs it - the same dead-guard gap C1.4, c2-1-register-the-scenario-guard, c2-2-register-the-trace-guard, c2-3-register-the-render-guard and c2-4-register-the-export-guard closed for the other SDK guards. This row only adds the entry; it writes no new guard."
+}

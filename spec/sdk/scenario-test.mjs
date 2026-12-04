@@ -83,7 +83,8 @@ check('envelope', 'a passing scenario is one canonical envelope', () => {
   assert(env.ok === true, `ok ${env.ok}: ${canonText(env.diagnostics)}`);
   assert(env.metrics.framesRequested === 6 && env.metrics.framesCompleted === 6, `metrics ${canonText(env.metrics)}`);
   assert(canonText(Object.keys(env.result)) ===
-    canonText(['assertions', 'eventsApplied', 'exitReason', 'failed', 'passed', 'total']), `result keys ${Object.keys(env.result)}`);
+    canonText(['assertions', 'capabilities', 'eventsApplied', 'exitReason', 'failed', 'passed', 'total']),
+    `result keys ${Object.keys(env.result)}`);
   assert(env.result.passed === 7 && env.result.failed === 0 && env.result.total === 7,
     `counts ${canonText([env.result.passed, env.result.failed, env.result.total])}`);
   assert(env.result.assertions.every((a, i) => a.index === i), 'assertions lost their document order');

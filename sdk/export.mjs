@@ -38,7 +38,9 @@ import { fileURLToPath } from 'node:url';
 import { parse } from '../spec/port/spike/fc-core-record.mjs';
 import {
   checkSource, refused, response, diagnostic, ENGINE_FILES, RUNTIME_VERSION,
+  capabilityRefusal,
 } from './runtime-adapter.mjs';
+import { capabilityGate } from './capability.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -155,6 +157,12 @@ export function exportHtml(request, options) {
     return refused(operation, 'outputFile must be a non-empty string');
   }
 
+  // Export transpiles and writes a document; it executes nothing, so a capability the
+  // source uses is reported in `used` and not refused (sdk/capability.mjs's header says
+  // why). A declaration that asks for one is refused everywhere.
+  const gate = capabilityGate(operation, [request.capabilities], request.source);
+  if (gate.diagnostics.length) return capabilityRefusal(operation, gate);
+
   let page;
   try { page = shipped(); }
   catch (e) { return refused(operation, (e && e.message) || String(e), 'fc.export.shipped'); }
@@ -192,6 +200,7 @@ export function exportHtml(request, options) {
   }
 
   identity.html = { bytes: htmlBytes.length, sha256: sha256(htmlBytes), text: html };
+  identity.capabilities = gate.record;
   const ok = !diagnostics.some((d) => d.severity === 'error');
   return response(operation, ok, diagnostics, identity, zeroMetrics(), artifacts);
 }

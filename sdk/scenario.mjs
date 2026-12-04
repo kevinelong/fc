@@ -19,7 +19,9 @@
 import * as protocol from './protocol.mjs';
 import {
   refused, response, diagnostic, canonical, checkEvents, runProgram, outcome, drawHashOf,
+  capabilityRefusal,
 } from './runtime-adapter.mjs';
+import { capabilityGate, checkCapabilities } from './capability.mjs';
 import { rasterize, pixelHashOf } from './raster.mjs';
 
 const isInt = (v) => Number.isInteger(v);
@@ -48,16 +50,6 @@ const ASSERTION_KINDS = Object.freeze({
   pixelHash: ['kind', 'sha256'],
 });
 const PINNED_HASH = /^[0-9a-f]{64}$/;
-
-function checkCapabilities(caps, where) {
-  if (caps === undefined) return null;
-  if (!caps || typeof caps !== 'object' || Array.isArray(caps)) return `${where} must be an object`;
-  for (const name of Object.keys(caps)) {
-    if (!protocol.CAPABILITIES.includes(name)) return `${where}: unknown capability "${name}"`;
-    if (typeof caps[name] !== 'boolean') return `${where}.${name} must be a boolean`;
-  }
-  return null;
-}
 
 function checkAssertion(a, at) {
   if (!a || typeof a !== 'object' || Array.isArray(a)) return `${at} must be an object`;
@@ -248,6 +240,9 @@ export function test(request) {
   if (problem) return refused('test', problem);
 
   const scenario = request.scenario;
+  const gate = capabilityGate('test', [request.capabilities, scenario.capabilities], scenario.source);
+  if (gate.diagnostics.length) return capabilityRefusal('test', gate);
+
   const out = runProgram(scenario.source, scenario.seed, scenario.frames, scenario.events);
   const verdict = outcome(out, scenario.frames, scenario.events.length);
   // Assertions read the program's own diagnostics, not the assertion-failure diagnostics
@@ -283,6 +278,7 @@ export function test(request) {
       exitReason: verdict.exitReason,
       eventsApplied: verdict.eventsApplied,
       assertions,
+      capabilities: gate.record,
     },
     { framesRequested: scenario.frames, framesCompleted: out.completed, operations: 0 },
   );
