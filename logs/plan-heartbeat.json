@@ -1,9 +1,9 @@
 {
-    "task":  "c3-2-register-the-guard",
-    "branch":  "plan/c3-2-register-the-guard",
-    "tree":  "C:\\Users\\kevin\\fc-work\\c3-2-register-the-guard",
-    "started":  "2026-12-04 04:09:46",
-    "elapsed":  75,
-    "pid":  46144,
+    "task":  "the-gate-runs-beside-a-gate",
+    "branch":  "plan/the-gate-runs-beside-a-gate",
+    "tree":  "C:\\Users\\kevin\\fc-work\\the-gate-runs-beside-a-gate",
+    "started":  "2026-12-04 04:19:35",
+    "elapsed":  451,
+    "pid":  50556,
     "alive":  true
 }

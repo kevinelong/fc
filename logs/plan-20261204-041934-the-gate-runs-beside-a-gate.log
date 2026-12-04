@@ -1,1 +1,32 @@
 task the-gate-runs-beside-a-gate: Two gate runs in one repository no longer collide on a fixed port or on apid/data
+store: linked 'node_modules' from C:\Users\kevin\fc\node_modules as a junction at C:\Users\kevin\fc-work\the-gate-runs-beside-a-gate\node_modules - this round did not install it
+store: linked 'apid/node_modules' from C:\Users\kevin\fc\apid\node_modules as a junction at C:\Users\kevin\fc-work\the-gate-runs-beside-a-gate\apid\node_modules - this round did not install it
+store: linked 'huntd/node_modules' from C:\Users\kevin\fc\huntd\node_modules as a junction at C:\Users\kevin\fc-work\the-gate-runs-beside-a-gate\huntd\node_modules - this round did not install it
+store: linked 'spec/port/spike/target' from C:\Users\kevin\fc\spec\port\spike\target as a junction at C:\Users\kevin\fc-work\the-gate-runs-beside-a-gate\spec\port\spike\target - this round did not install it
+budget: 40 minute(s) for the-gate-runs-beside-a-gate (size medium; the loop's -Minutes is 60)
+wall: the-gate-runs-beside-a-gate ran 453.7 s (session start to exit)
+tree settled: the-gate-runs-beside-a-gate was read 2 time(s) over 562 ms and gave two identical readings 500 ms apart; 0 path(s) in it
+Done. Branch `plan/the-gate-runs-beside-a-gate`, commit `49b3839`, tree clean.
+
+**Change**
+- `tools/ports.mjs` (new): one allocator. `freePort()`/`freePorts(n)` take OS-assigned ports (`freePorts` holds them open together GÇö two sequential binds can return the same number). `LEGACY_FIXED_PORTS` is the only place 8095/8096/8097/9336 still appear.
+- `apid/server.js`: `APID_DATA_DIR` (env or `.env`, relative to `apid/`) moves `db.json`, `poolroom-ballots.jsonl`, `poolroom-layouts/`; default `apid/data` unchanged; startup line names it.
+- `api-e2e`, `share-e2e`, `class-e2e`, `app-api-e2e`, `a11y-check`: ports from the allocator; apid-backed ones seed an `mkdtemp` directory, print `apid data: <path>`, pass `APID_DATA_DIR`, delete it GÇö backup/restore of `apid/data` removed. `app-api-e2e` CDP via `--remote-debugging-port=0` + `DevToolsActivePort`, browser closed with `Browser.close`.
+- `tools/checks.mjs`: echoes each run's `apid data:` line and registers `gate-parallel` (min 3) so the guard is run by the aggregate.
+- `tools/gate-parallel-test.mjs` (new): the three acceptance cases.
+
+**Verification after the last edit**
+- `node tools/gate-parallel-test.mjs` GåÆ 3/3, exit 0, 14.98 s (runs concurrent via `Promise.all`).
+- Same test at base (tracked changes stashed, the two new files kept) GåÆ **0/3**, exit 1: the share run read the db app-api had seeded into the shared `apid/data` and served the wrong game; the scan named the four harnesses. One-line falsification (share-e2e's dir back to `apid/data`, reverted) fails case 2 alone and names the path.
+- `api-e2e` 12/12, `share-e2e` 6/6, `app-api-e2e` 16/16, `class-e2e` 14/14, `a11y-check` 63/63 GÇö all exit 0, each ran alone.
+- `node tools/checks.mjs --only gate-parallel` GåÆ `ok 14.9s`; `--list` 38 entries (37 + 1); no `apid/data` created, nothing skipped.
+- Evidence: `docs/evidence/the-gate-runs-beside-a-gate.md`; turn note in `notes/2026-12-04-GÇª-worker.txt`; result note recorded in `fc/logs/plan-state.db` (status untouched).
+
+Not fixed, recorded: `ui-check` still uses `9222 + pid%200` (not one of the four literals, no cross-run collision) and still leaks its headless Chrome.
+
+Two gate runs can now share a checkout; each owns its ports and its apid data directory.
+
+Working...
+
+exit=0 minutes=8
+measured: the-gate-runs-beside-a-gate ran 453.7 s - the ledger records 7.56 minute(s), minutes_source=measured
