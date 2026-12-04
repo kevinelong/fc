@@ -5,8 +5,46 @@ Started: 2026-12-04 03:52
 
 ## What this turn changed
 
+- sdk/adapters/mcp.mjs: the MCP stdio adapter. Seven tools named by the plan
+  (fc_validate, fc_repair, fc_run, fc_trace, fc_render, fc_test, fc_export_html), one
+  dispatch table onto sdk/index.mjs, schema-first validation, the same envelope, no
+  outputFile argument, no runtime logic, 4 MiB request line cap, JSON-RPC error paths.
+- sdk/schema-validate.mjs: the JSON-Schema validator extracted from
+  spec/sdk/schema-check.mjs, so the guard and the adapter run one implementation.
+- spec/sdk/schema-check.mjs: imports the extracted validator; linter and cases unchanged
+  (129/129).
+- spec/sdk/mcp-test.mjs: the 52-check guard over a real MCP child process.
+- sdk/README.md: "Agent adapter (MCP)" section, guard command, stale "six functions"
+  corrected to seven.
+- docs/rows/c3-2-register-the-guard.json: follow-up row - tools/checks.mjs is outside
+  this row's declaration, so registration needs its own row.
+- docs/evidence/c3-2-agent-adapter.md: acceptance, probes, cost, limits.
+
 ## What was measured
+
+- node spec/sdk/mcp-test.mjs -> mcp: 52/52 checks pass, exit 0.
+- Other SDK guards on this branch: schema-check 129/129, cli 21/21, scenario 59/59,
+  trace 36/36, render 34/34, capability 50/50, export 25/26 (pre-existing CRLF source
+  pin, same red C3.1 recorded; 26/26 with the fixture at its stored bytes).
+- Probes: no schema refusal 48/52; extra fc_publish tool 48/52; render output path 49/52
+  and probe.png written; 64 MiB cap 50/52. All reverted, final 52/52.
+- Parity: each tool's text equals JSON.stringify(library call) byte for byte.
+- Cost: 0.0229 ms schema validation per run request (1000 calls); one inputSchema
+  11,364 bytes; tools/list 81,492 bytes.
+- Gate 3 has no recorded decision anywhere in the tree; the plan's named criteria are the
+  green C2 guards, and C3.1 landed after them. Stated in the evidence, not papered over.
 
 ## Not done, and why
 
+- tools/checks.mjs registration: outside this row's declared files (sdk/, spec/sdk/).
+  Filed as c3-2-register-the-guard, pending, origin worker.
+- Gate 4 security review: the plan's next gate, not this row.
+
 ## What is now fragile
+
+- export-test's 25/26 is the CRLF pin; the fix is c2-4-register-the-export-guard's, which
+  is blocked on its own declaration.
+- The adapter processes requests synchronously: one long fc_run blocks the next message.
+  Deliberate for now; Gate 4 owns a compute budget if it wants one.
+- Each tool advertises the full inlined request schema (81 KB for tools/list). MCP has no
+  shared schema reference; a client caches it.

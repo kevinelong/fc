@@ -6,7 +6,10 @@
 // dependencies (every guard here is dependency-free, from core-copy-check.mjs on), and an
 // SDK gate that SKIPs when npm is absent would be no gate. The cost is that we must not
 // silently ignore a keyword: the linter below walks every schema and fails on a keyword
-// this validator does not enforce, so a constraint can never be decoration.
+// the validator does not enforce, so a constraint can never be decoration. The validator
+// itself lives in sdk/schema-validate.mjs because sdk/adapters/mcp.mjs now validates every
+// agent request with it; this guard imports that one implementation rather than keeping a
+// copy the two could drift apart from.
 //
 // Rules are named in the schemas with `x-rule` (a string, or a map from keyword to rule
 // id), and every reported error carries `code` (the rule) and `path` (an RFC 6901 JSON
@@ -24,19 +27,13 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import * as protocol from '../../sdk/protocol.mjs';
+import {
+  SCHEMA_DIR, SCHEMA_FILES, loadSchemas, resolveRef as resolveSchemaRef, validateSchema,
+} from '../../sdk/schema-validate.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const ROOT = path.resolve(HERE, '..', '..');
-const SCHEMA_DIR = path.join(ROOT, 'sdk', 'schemas');
 const VALID_DIR = path.join(HERE, 'valid');
 const CASES = path.join(HERE, 'invalid-cases.json');
-
-const SCHEMA_FILES = [
-  'capabilities.schema.json',
-  'request.schema.json',
-  'scenario.schema.json',
-  'response.schema.json',
-];
 
 const ANNOTATIONS = new Set(['$schema', '$id', 'title', 'description', '$comment', 'x-rule', 'default', 'examples']);
 const KEYWORDS = new Set([
@@ -65,28 +62,11 @@ function same(a, b) {
   return ka.every((k) => Object.prototype.hasOwnProperty.call(b, k) && same(a[k], b[k]));
 }
 
-function isType(v, t) {
-  switch (t) {
-    case 'object': return v !== null && typeof v === 'object' && !Array.isArray(v);
-    case 'array': return Array.isArray(v);
-    case 'integer': return typeof v === 'number' && Number.isInteger(v);
-    case 'number': return typeof v === 'number' && Number.isFinite(v);
-    case 'string': return typeof v === 'string';
-    case 'boolean': return typeof v === 'boolean';
-    case 'null': return v === null;
-    default: throw new Error('checker does not implement type ' + JSON.stringify(t));
-  }
-}
-
 // ---------------------------------------------------------------------------
 // loading
 // ---------------------------------------------------------------------------
-const schemas = {};
-for (const file of SCHEMA_FILES) {
-  const abs = path.join(SCHEMA_DIR, file);
-  if (!fs.existsSync(abs)) { failWith(`missing schema ${file}`); continue; }
-  schemas[file] = JSON.parse(fs.readFileSync(abs, 'utf8'));
-}
+const { schemas, problems: schemaProblems } = loadSchemas();
+for (const problem of schemaProblems) failWith(problem);
 if (fail.length) { report(); }
 
 const onDisk = fs.readdirSync(SCHEMA_DIR).filter((f) => f.endsWith('.schema.json')).sort();
@@ -168,23 +148,12 @@ function lintSchema(node, file, pointer) {
   }
 }
 
+// The linter's own view of a ref: a problem is a failed case with this file and pointer
+// in the message, which is what a person needs when a schema edit breaks a link.
 function resolveRef(ref, fromFile, pointer) {
-  const hash = ref.indexOf('#');
-  const filePart = hash === -1 ? ref : ref.slice(0, hash);
-  const fragment = hash === -1 ? '' : ref.slice(hash + 1);
-  const file = filePart === '' ? fromFile : filePart;
-  if (!schemas[file]) { failWith(`${fromFile}${pointer}: $ref ${JSON.stringify(ref)} names an unknown schema file`); return null; }
-  let node = schemas[file];
-  if (fragment !== '') {
-    for (const t of tokens(fragment)) {
-      if (node === null || typeof node !== 'object' || !(t in node)) {
-        failWith(`${fromFile}${pointer}: $ref ${JSON.stringify(ref)} does not resolve`);
-        return null;
-      }
-      node = node[t];
-    }
-  }
-  return { node, file };
+  const target = resolveSchemaRef(schemas, ref, fromFile);
+  if (!target) failWith(`${fromFile}${pointer}: $ref ${JSON.stringify(ref)} does not resolve`);
+  return target;
 }
 
 for (const file of SCHEMA_FILES) {
@@ -192,102 +161,9 @@ for (const file of SCHEMA_FILES) {
 }
 
 // ---------------------------------------------------------------------------
-// the validator
+// the validator - sdk/schema-validate.mjs
 // ---------------------------------------------------------------------------
-function ruleFor(node, keyword, inherited) {
-  const r = node['x-rule'];
-  if (typeof r === 'string') return r;
-  if (r && typeof r === 'object' && typeof r[keyword] === 'string') return r[keyword];
-  return inherited;
-}
-
-function validate(node, instance, pointer, inherited, ctx, file, known) {
-  if (node === null || typeof node !== 'object' || Array.isArray(node)) return;
-  if (node.$ref !== undefined) {
-    const target = resolveRef(node.$ref, file, '');
-    if (target) validate(target.node, instance, pointer, inherited, ctx, target.file, known);
-    // draft 2020-12 evaluates siblings of $ref too; here siblings are annotations only.
-  }
-
-  const emit = (keyword, detail, at) => ctx.errors.push({
-    code: ruleFor(node, keyword, inherited) || 'schema.unnamed',
-    path: at === undefined ? pointer : at,
-    keyword,
-    detail: detail || {},
-  });
-  const nodeRule = typeof node['x-rule'] === 'string' ? node['x-rule'] : inherited;
-  // The property names this instance level may use. `propertyNames` blocks are evaluated
-  // in `then` subschemas that carry no `properties` of their own, so the set is inherited
-  // from the enclosing object schema. A name absent from it is `additionalProperties`'
-  // error, not this one: one defect, one diagnostic.
-  const knownHere = node.properties && typeof node.properties === 'object' ? Object.keys(node.properties) : known;
-
-  if (node.type !== undefined) {
-    const ts = Array.isArray(node.type) ? node.type : [node.type];
-    if (!ts.some((t) => isType(instance, t))) emit('type', { expected: ts });
-  }
-  if (node.const !== undefined && !same(instance, node.const)) emit('const', { expected: node.const });
-  if (node.enum !== undefined && !node.enum.some((e) => same(instance, e))) {
-    emit('enum', { expected: node.enum });
-  }
-  if (node.required !== undefined && isType(instance, 'object')) {
-    for (const key of node.required) {
-      if (!Object.prototype.hasOwnProperty.call(instance, key)) {
-        emit('required', { property: key }, join(pointer, key));
-      }
-    }
-  }
-  if (node.properties !== undefined && isType(instance, 'object')) {
-    for (const [key, sub] of Object.entries(node.properties)) {
-      if (Object.prototype.hasOwnProperty.call(instance, key)) {
-        validate(sub, instance[key], join(pointer, key), nodeRule, ctx, file, knownHere);
-      }
-    }
-  }
-  if (node.additionalProperties === false && isType(instance, 'object')) {
-    const known = node.properties ? Object.keys(node.properties) : [];
-    for (const key of Object.keys(instance)) {
-      if (!known.includes(key)) emit('additionalProperties', { property: key }, join(pointer, key));
-    }
-  }
-  if (node.propertyNames !== undefined && isType(instance, 'object')) {
-    for (const key of Object.keys(instance)) {
-      if (knownHere && !knownHere.includes(key)) continue;   // additionalProperties owns it
-      const scratch = { errors: [], schemas: ctx.schemas };
-      validate(node.propertyNames, key, join(pointer, key), nodeRule, scratch, file, knownHere);
-      if (scratch.errors.length) emit('propertyNames', { property: key }, join(pointer, key));
-    }
-  }
-  if (node.items !== undefined && Array.isArray(instance)) {
-    instance.forEach((item, i) => validate(node.items, item, join(pointer, i), nodeRule, ctx, file, knownHere));
-  }
-  if (node.minItems !== undefined && Array.isArray(instance) && instance.length < node.minItems) {
-    emit('minItems', { minimum: node.minItems, actual: instance.length });
-  }
-  if (typeof instance === 'number') {
-    if (node.minimum !== undefined && instance < node.minimum) emit('minimum', { minimum: node.minimum, actual: instance });
-    if (node.maximum !== undefined && instance > node.maximum) emit('maximum', { maximum: node.maximum, actual: instance });
-  }
-  if (typeof instance === 'string') {
-    if (node.minLength !== undefined && instance.length < node.minLength) emit('minLength', { minimum: node.minLength, actual: instance.length });
-    if (node.pattern !== undefined && !new RegExp(node.pattern).test(instance)) emit('pattern', { pattern: node.pattern });
-  }
-  if (node.allOf !== undefined) {
-    for (const sub of node.allOf) validate(sub, instance, pointer, nodeRule, ctx, file, knownHere);
-  }
-  if (node.if !== undefined) {
-    const scratch = { errors: [], schemas: ctx.schemas };
-    validate(node.if, instance, pointer, nodeRule, scratch, file, knownHere);
-    const branch = scratch.errors.length === 0 ? node.then : node.else;
-    if (branch !== undefined) validate(branch, instance, pointer, nodeRule, ctx, file, knownHere);
-  }
-}
-
-function check(schemaFile, instance) {
-  const ctx = { errors: [], schemas };
-  validate(schemas[schemaFile], instance, '', undefined, ctx, schemaFile);
-  return ctx.errors;
-}
+const check = (schemaFile, instance) => validateSchema(schemas, schemaFile, instance);
 
 // ---------------------------------------------------------------------------
 // contract: protocol.mjs and the schemas say the same thing
