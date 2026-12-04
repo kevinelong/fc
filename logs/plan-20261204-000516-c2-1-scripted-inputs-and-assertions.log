@@ -34,3 +34,6 @@ Working...
 exit=0 minutes=8
 measured: c2-1-scripted-inputs-and-assertions ran 459.6 s - the ledger records 7.66 minute(s), minutes_source=measured
 bookkeeping: committed logs/brief-c2-1-scripted-inputs-and-assertions-20261204-000517.md, logs/plan-20261204-000516-c2-1-scripted-inputs-and-assertions.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured c2-1-scripted-inputs-and-assertions)'
+bookkeeping: committed logs/gate-c2-1-scripted-inputs-and-assertions-20261204-001259-260.txt, logs/plan-20261204-000516-c2-1-scripted-inputs-and-assertions.log as 'plan: bookkeeping (before merging c2-1-scripted-inputs-and-assertions)'
+installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
+row: c2-1-scripted-inputs-and-assertions is done at 2dbee0f9b, the commit main carries - the status and its evidence in one write
