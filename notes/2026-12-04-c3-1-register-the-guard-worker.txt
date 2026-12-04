@@ -29,3 +29,10 @@ Nothing. Row status left alone (driver records done); plan-status -Note only.
 
 min: 50 is a floor - deleting a case from the guard trips it. The regex binds to the
 guard's own summary wording.
+
+## Path correction
+
+The brief's `scripts/plan-status.ps1` is not in this tree (no `scripts/` dir in fc). The
+writer that records a row's result is `C:\Users\kevin\iimage\scripts\plan-status.ps1`
+(plan-state.ts `set`); used with -Repo C:\Users\kevin\fc -Set <id> -Note '<line>' and no
+-Status, it reported "kept its status and recorded the result note".
