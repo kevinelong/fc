@@ -145,7 +145,11 @@ export function runCli(argv, io) {
     catch (e) { return invalid(`cannot read "${parsed.input}": ${messageOf(e)}`); }
   }
 
-  if (typeof text !== 'string' || text.trim().length === 0) return invalid('the request document is empty');
+  if (typeof text !== 'string') return invalid('the request document is empty');
+  // A UTF-8 BOM is what Windows editors write by default and JSON.parse refuses it; the
+  // document starts at the first non-BOM byte.
+  if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+  if (text.trim().length === 0) return invalid('the request document is empty');
   let request;
   try { request = JSON.parse(text); }
   catch (e) { return invalid(`the request is not valid JSON: ${messageOf(e)}`); }

@@ -51,7 +51,8 @@ usage: node sdk/cli.mjs <validate|repair|run> [file|-] [--json]
 
 - **Input** is one request document, the same shape the library takes. Name a file as the
   second argument, or let it be `-`/absent and pipe the document on stdin. An interactive
-  stdin is refused rather than waited on.
+  stdin is refused rather than waited on, and a leading UTF-8 BOM (which Windows editors
+  write by default) is tolerated.
 - **`--json`** (the machine contract): stdout is exactly one JSON document - the response
   envelope - terminated by a single newline, on every path that has a command: a passed
   verdict, a failed one, a refused request, and an internal error. Nothing else is ever

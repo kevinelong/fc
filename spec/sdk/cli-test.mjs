@@ -104,6 +104,12 @@ check('input', 'stdin input: "-" names stdin explicitly', () => {
   assert(res.stdout === fileStdout, '"-" produced different bytes than the file input');
 });
 
+check('input', 'a UTF-8 BOM is tolerated, as Windows editors write one', () => {
+  const res = cli(['validate', '--json'], '\uFEFF' + VALIDATE_TEXT);
+  assert(res.code === 0, `exit ${res.code}, stderr: ${res.stderr}`);
+  assert(res.stdout === fileStdout, 'a BOM changed the document');
+});
+
 check('input', 'the CLI document is the library envelope, byte for byte', () => {
   const expected = JSON.stringify(validate(JSON.parse(VALIDATE_TEXT))) + '\n';
   assert(fileStdout === expected, 'the CLI envelope differs from sdk/index.mjs validate()');

@@ -14,16 +14,16 @@ JSON; exit codes match the contract; the guard proves each exit-code path.*
 
 | File | Lines | What it is |
 |---|---|---|
-| `sdk/cli.mjs` | 169 | the CLI: argument parsing, file/stdin input, envelope writer, human view, exit mapping, and `runCli(argv, io)` so the guard can drive the exit-3 path |
+| `sdk/cli.mjs` | 173 | the CLI: argument parsing, file/stdin input, envelope writer, human view, exit mapping, and `runCli(argv, io)` so the guard can drive the exit-3 path |
 | `sdk/README.md` | 90 | the request/response shapes, the CLI contract, the exit-code table, the guard |
-| `spec/sdk/cli-test.mjs` | 269 | the guard: 20 checks over both input channels, one-document stdout, stderr silence, the human view, and every exit-code path |
+| `spec/sdk/cli-test.mjs` | 275 | the guard: 21 checks over both input channels, one-document stdout, stderr silence, the human view, and every exit-code path |
 | `sdk/runtime-adapter.mjs` | +6/-2 | exports the existing refusal builder (`refused(operation, message, code = 'fc.request.invalid')`), so the CLI's pre-operation refusals are the same envelope; `sdk/index.mjs` still exports exactly `validate`, `repair`, `run` |
 
 ## Acceptance, measured
 
 ```
 node spec/sdk/cli-test.mjs
-cli: 20/20 checks pass - 7 input, 2 human, 11 exit
+cli: 21/21 checks pass - 8 input, 2 human, 11 exit
 # exit 0
 ```
 
@@ -36,7 +36,9 @@ library envelope and not a re-render. `run` from stdin applies the fixture's 60 
 4 events (`exitReason: frames-exhausted`, `framesCompleted 60/60`, `eventsApplied 4`);
 `repair` returns a suggestion for `clear screen to gren` and reports the frozen
 `request.repair.json` fixture as `unchanged: true`, which is what the deterministic tier
-actually does with it.
+actually does with it. A leading UTF-8 BOM - what Windows editors write by default and
+what `JSON.parse` refuses - is dropped before parsing, and the guard asserts the result is
+byte-identical to the same document without one.
 
 **stdout contains exactly one JSON document** is checked as four properties on every
 machine-mode case: the output ends with exactly one newline, the body holds no second
@@ -57,7 +59,7 @@ other side: every machine-mode case asserts stderr contains no `{`.
 
 The exit-3 path is driven through the exported `runCli(argv, io)` with an injected
 throwing operation because a spawned process cannot be made to throw on demand through a
-real request; the other 19 checks spawn `node sdk/cli.mjs` and read the real status,
+real request; the other 20 checks spawn `node sdk/cli.mjs` and read the real status,
 stdout and stderr.
 
 **The refusals name the rule.** `schemaVersion: "2"` reports
@@ -76,6 +78,7 @@ commit; the final tree is the one measured above.
 | B | map a refused request to exit 0 | `FAIL exit/2: schemaVersion is refused by name: exit 0, stderr:` |
 | C | drop the `-`/absent default (no stdin path) | `FAIL input/stdin input: no file argument reads the request from stdin: exit 2, stderr:` |
 | D | remove the internal try/catch | `FAIL exit/3: an internal throw is a judged-never-ran path with an envelope: engine exploded` |
+| E | drop the BOM strip | `FAIL input/a UTF-8 BOM is tolerated, as Windows editors write one: exit 2, stderr:` |
 
 ## The declared files, and the plan's `tools/sdk-e2e.mjs`
 
@@ -119,6 +122,10 @@ the new guard is not yet in the project's check set.
    second validator the plan forbids.
 6. **`process.exitCode`, not `process.exit()`.** A piped stdout on Windows can be cut off
    by an immediate exit; setting the code lets Node flush first.
+7. **A leading UTF-8 BOM is stripped once, at the input boundary.** Windows editors write
+   one, `JSON.parse` refuses it, and a CLI whose first failure on this machine's own
+   editor is "not valid JSON" is a trap rather than a contract. The strip is a byte, not a
+   normalisation: line endings and everything after the BOM reach `JSON.parse` unchanged.
 
 ## Engines unchanged
 
@@ -153,7 +160,7 @@ C1.4): `node tools/checks.mjs --strict` -> `31 passed · 0 failed · 0 skipped o
 cd C:/Users/kevin/fc-work/c1-3-json-cli
 
 node spec/sdk/cli-test.mjs
-# cli: 20/20 checks pass - 7 input, 2 human, 11 exit
+# cli: 21/21 checks pass - 8 input, 2 human, 11 exit
 
 node spec/sdk/runtime-adapter-test.mjs
 # runtime-adapter: 251/251 checks pass - 7 determinism, 226 engine parity, 10 pinned, 3 safety, 5 envelope

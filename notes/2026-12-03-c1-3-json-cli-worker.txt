@@ -16,7 +16,7 @@ Started: 2026-12-03 16:03
   so the CLI's pre-operation refusals (not JSON, unreadable file) and caught throws are
   the same envelope. sdk/index.mjs still exports exactly validate, repair, run.
 - sdk/README.md: shapes, library, CLI contract, exit table, the guard.
-- spec/sdk/cli-test.mjs: 20 checks - file/stdin/"-" byte-identical output, the CLI
+- spec/sdk/cli-test.mjs: 21 checks - file/stdin/"-" byte-identical output, the CLI
   document equal to the library envelope, one-document stdout, stderr free of JSON, the
   human view, and every exit-code path. Exit 3 is driven through runCli with a throwing
   operation, because a spawn cannot make the real adapter throw on demand.
@@ -26,14 +26,16 @@ Started: 2026-12-03 16:03
 
 ## What was measured
 
-- node spec/sdk/cli-test.mjs -> 20/20 checks pass (7 input, 2 human, 11 exit), exit 0.
+- node spec/sdk/cli-test.mjs -> 21/21 checks pass (8 input, 2 human, 11 exit), exit 0.
+- One BOM-prefixed request is byte-identical to the BOM-free run (Windows editors write
+  a BOM; JSON.parse refuses it, so the CLI drops it at the input boundary).
 - File input, stdin with no argument, and stdin via "-" produce identical bytes; that
   string equals JSON.stringify(validate(request)) + "\n" from sdk/index.mjs.
 - run from stdin: 60/60 frames, frames-exhausted, 4 events applied.
 - Exit 1 (clear screen to gren) and exit 2 (malformed JSON, empty stdin, schemaVersion
   "2", operation mismatch, unreadable file, unknown option, unknown command, no command)
   each observed at the process level; exit 3 observed through runCli.
-- Probes A-D each fail the guard at the named check, then reverted.
+- Probes A-E each fail the guard at the named check, then reverted.
 - node spec/sdk/runtime-adapter-test.mjs 251/251; node spec/sdk/schema-check.mjs 129/129.
 - node tools/checks.mjs --strict -> 31 passed, 0 failed, 0 skipped of 31 (134 s).
 
