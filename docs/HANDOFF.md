@@ -35,7 +35,7 @@ powershell -NoProfile -File C:\Users\kevin\iimage\scripts\migrate-ledger-to-rows
 ## One command runs everything
 
 ```
-node tools/checks.mjs              # 31 checks, ~2 min; fails on a silent or 0/0 harness
+node tools/checks.mjs              # 32 checks, ~2 min; fails on a silent or 0/0 harness
 node tools/checks.mjs --strict     # also fail on a SKIP — this is what CI runs
 node tools/checks.mjs --full       # fuzz 2000 instead of 500
 node tools/checks.mjs --only ast   # one check (substring)

@@ -14,7 +14,7 @@ The Android wrapper lives in a separate repository (`kevinelong/fc-app`).
 ## Before you open a pull request
 
 ```
-node tools/checks.mjs          # every harness the project has (31 checks, ~2 min)
+node tools/checks.mjs          # every harness the project has (32 checks, ~2 min)
 node tools/checks.mjs --strict # also fail on a SKIP — what CI runs
 node tools/checks.mjs --list   # names + what each one needs
 ```

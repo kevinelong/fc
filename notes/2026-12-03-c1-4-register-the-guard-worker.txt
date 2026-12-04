@@ -1,12 +1,41 @@
 # C1.4 Register the guard - c1-4-register-the-guard
 
 Task: c1-4-register-the-guard
-Started: 2026-12-03 17:52
+Started: 2026-12-03 17:52 (retried 23:05)
 
 ## What this turn changed
 
+- tools/checks.mjs: one `sdk-cli` entry (run `node spec/sdk/cli-test.mjs`, min 21,
+  summary `/cli: (\d+)/\1 checks pass/`). No guard code copied or rewritten.
+- CONTRIBUTING.md and docs/HANDOFF.md: live count 31 -> 32.
+- docs/STATUS.md: new dated entry for the change; historical `31 passed` records untouched.
+- docs/rows/c1-4-register-the-guard.json: acceptance corrected from R0.3's deploy text to
+  C1.4's registration requirement; note rewritten as the reasoning.
+- docs/evidence/c1-4-register-the-guard.md: the measurements and probes.
+
 ## What was measured
+
+- Guard alone: `cli: 21/21 checks pass - 8 input, 2 human, 11 exit`, exit 0.
+- `--list | wc -l`: 31 before, 32 after; `--list | rg sdk` -> sdk-cli.
+- `node tools/checks.mjs --only sdk-cli`: `sdk-cli ok 1.1s`, 1 passed, 0 failed, 0 skipped,
+  exit 0.
+- Mismatches refused by name: schemaVersion "0" and "2" -> exit 2,
+  `schemaVersion must be "1"`; run-document-under-validate -> exit 2,
+  `operation must be "validate"`.
+- Probe: silent `cli: 0/0` summary -> entry FAIL `0 cases (min 21)`, exit 1.
+- Probe: sdk/index.mjs throwing -> guard 20/21 FAIL, entry FAIL exit 1.
+- Probe: sdk/runtime-adapter.mjs renamed -> ERR_MODULE_NOT_FOUND, guard exit 1, entry FAIL
+  exit 1. Restored; guard 21/21 again.
+- Probe files deleted; `git status --porcelain` showed only the four changed files.
 
 ## Not done, and why
 
+- README.md:100 still prints `31/31`. It is outside this row's declared files; editing it
+  would be the scope block the previous round hit. Left for a row that declares it.
+
 ## What is now fragile
+
+- `min: 21` is a floor; a new case in the guard needs no aggregate edit, a deleted one
+  fails. Deliberate.
+- The acceptance correction does not retroactively change the claim the driver took; the
+  trunk row carries it for the next reader.
