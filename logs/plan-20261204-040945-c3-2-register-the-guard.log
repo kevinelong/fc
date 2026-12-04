@@ -32,3 +32,6 @@ Working...
 exit=0 minutes=1
 measured: c3-2-register-the-guard ran 80.8 s - the ledger records 1.35 minute(s), minutes_source=measured
 bookkeeping: committed logs/brief-c3-2-register-the-guard-20261204-040946.md, logs/plan-20261204-040945-c3-2-register-the-guard.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured c3-2-register-the-guard)'
+bookkeeping: committed logs/gate-c3-2-register-the-guard-20261204-041108-737.txt, logs/plan-20261204-040945-c3-2-register-the-guard.log as 'plan: bookkeeping (before merging c3-2-register-the-guard)'
+installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
+row: c3-2-register-the-guard is done at 2080a53f0, the commit main carries - the status and its evidence in one write
