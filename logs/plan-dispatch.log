@@ -15,3 +15,12 @@
 2026-12-03 16:25:23 claimed c1-3-json-cli for w1 (size medium, files sdk, spec\sdk)
 2026-12-03 16:28:30 claimed c1-3-json-cli for w1 (size medium, files sdk, spec\sdk)
 2026-12-03 16:31:53 claimed c1-3-json-cli for w1 (size medium, files sdk, spec\sdk)
+2026-12-03 17:33:59 claimed the-live-ledgers-are-not-content for w1 (size small, files tools\plan-ledgers-test.mjs, .gitignore, logs)
+2026-12-03 17:33:59 pass-over c1-4-register-the-guard: size medium, and a small task was free
+2026-12-03 17:33:59 pass-over c2-1-scripted-inputs-and-assertions: waits on c1-4-register-the-guard (pending)
+2026-12-03 17:33:59 pass-over c2-2-trace: waits on c2-1-scripted-inputs-and-assertions (pending)
+2026-12-03 17:33:59 pass-over c2-3-render: waits on c2-2-trace (pending)
+2026-12-03 17:33:59 pass-over c2-4-standalone-export: waits on c2-3-render (pending)
+2026-12-03 17:33:59 pass-over c3-1-capability-enforcement: waits on c2-4-standalone-export (pending)
+2026-12-03 17:33:59 pass-over c3-2-agent-adapter: waits on c3-1-capability-enforcement (pending)
+2026-12-03 17:33:59 pass-over the-gate-runs-beside-a-gate: size medium, and a small task was free
