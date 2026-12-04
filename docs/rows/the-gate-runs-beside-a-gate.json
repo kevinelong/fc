@@ -1,0 +1,16 @@
+{
+  "id": "the-gate-runs-beside-a-gate",
+  "title": "Two gate runs in one repository no longer collide on a fixed port or on apid/data",
+  "acceptance": "node tools/gate-parallel-test.mjs exits 0 with three named cases, each of which fails at base on 2026-12-03: (1) 'two concurrent gates do not share a listening port' spawns `node tools/checks.mjs --only app-api` and `node tools/checks.mjs --only share` at the same time, both exit 0, and neither run's output contains EADDRINUSE; (2) 'a concurrent gate gets its own apid data directory' shows the two runs' apid data paths differ and neither is apid/data; (3) 'no harness binds a fixed port' shows the literals 8095, 8096, 8097 and 9336 appear only in the allocator that hands ports out. Measured at base: the 16:19 run of `node tools/checks.mjs --strict` reported `27 passed - 4 failed`, the failures being `EADDRINUSE ... 8095`, `EADDRINUSE ... 8097` and `401 not signed in` from a second run sharing apid/data; tools/app-api-e2e.mjs:24 declares API_PORT = 8096, WEB_PORT = 8095, CDP_PORT = 9336, and tools/share-e2e.mjs:20 and tools/a11y-check.mjs:28 each declare PORT = 8097.",
+  "note": "Queued 2026-12-03 by manager cycle 4 from question 3 in harness-lab/docs/QUESTIONS-2026-12-03.md, which cycle 2 measured and cycle 3 left for the first idle fc cycle. A gate run and a round cannot share a checkout: two `node tools/checks.mjs --strict` runs in one repository collided on fixed ports 8095/8097 and on apid/data, and the collision made a green tree look red. The fix shape is the one the benches already use - a resource the run owns (a port it allocated, a data directory named for the run) or a cross-process desk - never a wider timeout. A skipped check is not a pass: --strict already refuses skips, and this row must not reach green by marking anything skipped.",
+  "files": [
+    "tools/",
+    "apid/"
+  ],
+  "kind": "fix",
+  "size": "medium",
+  "budget": 40,
+  "origin": "manager",
+  "discovered": "2026-12-03, two gate runs in C:/Users/kevin/fc collided on ports 8095/8097 and on apid/data",
+  "position": 12
+}
