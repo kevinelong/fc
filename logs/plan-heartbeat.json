@@ -1,9 +1,9 @@
 {
-    "task":  "c1-3-json-cli",
-    "branch":  "plan/c1-3-json-cli",
-    "tree":  "C:\\Users\\kevin\\fc-work\\c1-3-json-cli",
-    "started":  "2026-12-03 16:31:55",
-    "elapsed":  677,
-    "pid":  65216,
+    "task":  "the-live-ledgers-are-not-content",
+    "branch":  "plan/the-live-ledgers-are-not-content",
+    "tree":  "C:\\Users\\kevin\\fc-work\\the-live-ledgers-are-not-content",
+    "started":  "2026-12-03 17:34:01",
+    "elapsed":  241,
+    "pid":  59180,
     "alive":  true
 }

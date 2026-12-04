@@ -1,1 +1,30 @@
 task the-live-ledgers-are-not-content: The driver's live ledgers are runtime state in .gitignore, not tracked files that make every status read dirty
+store: linked 'node_modules' from C:\Users\kevin\fc\node_modules as a junction at C:\Users\kevin\fc-work\the-live-ledgers-are-not-content\node_modules - this round did not install it
+store: linked 'apid/node_modules' from C:\Users\kevin\fc\apid\node_modules as a junction at C:\Users\kevin\fc-work\the-live-ledgers-are-not-content\apid\node_modules - this round did not install it
+store: linked 'huntd/node_modules' from C:\Users\kevin\fc\huntd\node_modules as a junction at C:\Users\kevin\fc-work\the-live-ledgers-are-not-content\huntd\node_modules - this round did not install it
+store: linked 'spec/port/spike/target' from C:\Users\kevin\fc\spec\port\spike\target as a junction at C:\Users\kevin\fc-work\the-live-ledgers-are-not-content\spec\port\spike\target - this round did not install it
+budget: 25 minute(s) for the-live-ledgers-are-not-content (size small; the loop's -Minutes is 60)
+wall: the-live-ledgers-are-not-content ran 248.1 s (session start to exit)
+tree settled: the-live-ledgers-are-not-content was read 2 time(s) over 582 ms and gave two identical readings 500 ms apart; 0 path(s) in it
+Committed `873eaba` on `plan/the-live-ledgers-are-not-content`; tree clean, nothing pushed.
+
+**Change**
+- `.gitignore`: plan-loop block now names `/logs/run-plan.pid`, `/logs/rounds.log`, `/logs/runs.log`, `/logs/plan-notify.txt` beside `logs/plan-state.db` and `docs/PLAN.json`.
+- `git rm --cached` those four (files remain on disk for the live driver); `git ls-files -- logs` went 76 -> 72.
+- `tools/plan-ledgers-test.mjs`: four named cases — untracked, ignored, evidence retained, and a temporary bad repo where case 1 must fail naming the tracked path.
+- Evidence: `docs/evidence/the-live-ledgers-are-not-content.md`. Turn notes: `notes/2026-12-03-the-live-ledgers-are-not-content-worker.txt`.
+
+**Checks (after last edit)**
+- `node tools/plan-ledgers-test.mjs` -> `4/4 cases pass`, exit 0; case 4 named `logs/run-plan.pid`; case 3 saw 8 brief + 42 gate files still tracked.
+- `git check-ignore -v` matches all four at `.gitignore:40-43`.
+- Branch tip `git ls-tree HEAD logs` lists none of the four; 50 brief/gate entries remain.
+- Gate run on the changed tree: `node tools/checks.mjs --strict` -> `31 passed · 0 failed · 0 skipped of 31`, exit 0 (131.9 s).
+
+Result note recorded in `logs/plan-state.db` with status left alone. The brief's `scripts/plan-status.ps1` does not exist under `fc`; I used the canonical writer at `C:/Users/kevin/iimage/scripts/plan-status.ps1 -Repo C:\Users\kevin\fc`.
+
+Summary: live ledgers untracked and ignored, with a four-case test proving both the fix and that the check bites.
+
+Working...
+
+exit=0 minutes=4
+measured: the-live-ledgers-are-not-content ran 248.1 s - the ledger records 4.14 minute(s), minutes_source=measured
