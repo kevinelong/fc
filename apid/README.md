@@ -24,4 +24,7 @@ Login is optional — it only unlocks saving + a nickname.
 ## Endpoints
 GET /api/auth/{health,config,me}  ·  POST /api/auth/{google,nickname,logout}  ·  GET /api/auth/github/{start,callback}
 Sessions: opaque httpOnly Secure SameSite=Lax cookie. State-changing POSTs require header `X-CO: 1` (CSRF guard).
-Store: data/db.json (gitignored) — users, nickname index, sessions.
+Store: data/db.json (gitignored) — users, nickname index, sessions. `APID_DATA_DIR` (environment
+or apid/.env) moves the whole data directory — db and pool-room files with it — and a relative value
+resolves against this directory; a harness gives each run its own, so two concurrent runs never
+share a db.json (tools/ports.mjs, tools/checks.mjs).

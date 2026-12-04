@@ -8,7 +8,8 @@
 // assign and delete controls, then that the whole feature stays dark with the flag off.
 //
 // Needs: apid's deps (`cd apid && npm install`) and Chrome (CHROME=... to override).
-// Seeds one teacher + one class in apid/data/db.json, then restores the previous file.
+// Seeds one teacher + one class in a data directory this run owns (APID_DATA_DIR, removed
+// afterwards) and takes ports the OS handed out, so it can run beside another gate run.
 //
 //   node tools/class-e2e.mjs
 import { spawn } from 'child_process';
@@ -19,9 +20,12 @@ import path from 'path';
 
 import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
+import { freePorts } from './ports.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DB = path.join(ROOT, 'apid', 'data', 'db.json');
-const API_PORT = 8099, WEB_PORT = 8098;
+const DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'fc-class-e2e-'));
+const DB = path.join(DATA_DIR, 'db.json');
+const [API_PORT, WEB_PORT] = await freePorts(2);
+console.log('apid data: ' + DATA_DIR);   // echoed by tools/checks.mjs: a gate log names its resources
 const { findChrome } = createRequire(import.meta.url)('./chrome-path.cjs');
 const CHROME = findChrome();
 if (!CHROME) { console.error('No Chrome found — set CHROME=/path/to/chrome'); process.exit(2); }
@@ -31,9 +35,7 @@ const SESSION = 'testsession1234567890';
 const GAME = 'to draw\n  clear screen to black\n  draw rect at 20, 20 size 40, 40 in red\nrun game with update and draw\n';
 const SUB_GAME = 'to draw\n  clear screen to dark blue\n  draw rect at 8, 8 size 16, 16 in yellow\nrun game with update and draw\n';
 
-// ---- 1. db backup + seed -----------------------------------------------------
-const backup = fs.existsSync(DB) ? fs.readFileSync(DB, 'utf8') : null;
-fs.mkdirSync(path.dirname(DB), { recursive: true });
+// ---- 1. db seed into this run's own directory --------------------------------
 const now = Date.now();
 const DAY = 24 * 60 * 60 * 1000;
 fs.writeFileSync(DB, JSON.stringify({
@@ -58,7 +60,7 @@ const seededDb = JSON.parse(fs.readFileSync(DB, 'utf8'));
 
 // ---- 2. apid + static/proxy --------------------------------------------------
 const api = spawn(process.execPath, [path.join(ROOT, 'apid', 'server.js')],
-  { env: { ...process.env, ENABLE_CLASSROOM: process.env.FLAG || 'true', PORT: String(API_PORT) }, stdio: 'ignore' });
+  { env: { ...process.env, APID_DATA_DIR: DATA_DIR, ENABLE_CLASSROOM: process.env.FLAG || 'true', PORT: String(API_PORT) }, stdio: 'ignore' });
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.wasm': 'application/wasm' };
 const web = http.createServer((req, res) => {
@@ -269,7 +271,7 @@ await send('Page.navigate', { url: `http://127.0.0.1:${WEB_PORT}/index.html?flag
 await sleep(400);
 api.kill();
 await sleep(200);
-const api2 = spawn(process.execPath, [path.join(ROOT, 'apid', 'server.js')], { env: { ...process.env, ENABLE_CLASSROOM: 'false', PORT: String(API_PORT) }, stdio: 'ignore' });
+const api2 = spawn(process.execPath, [path.join(ROOT, 'apid', 'server.js')], { env: { ...process.env, APID_DATA_DIR: DATA_DIR, ENABLE_CLASSROOM: 'false', PORT: String(API_PORT) }, stdio: 'ignore' });
 await sleep(900);
 await send('Page.reload');
 await sleep(1500);
@@ -285,8 +287,7 @@ api2.kill();
 ws.close(); await closeBrowser(); web.close();
 await sleep(200);
 try { fs.rmSync(PROFILE, { recursive: true, force: true }); } catch (_) {}
-if (backup === null) { try { fs.rmSync(DB, { force: true }); } catch (_) {} }
-else fs.writeFileSync(DB, backup);
+try { fs.rmSync(DATA_DIR, { recursive: true, force: true }); } catch (_) {}
 const failed = results.filter(r => !r).length;
 console.log(`\n${results.length - failed}/${results.length} classroom end-to-end checks pass`);
 process.exit(failed ? 1 : 0);

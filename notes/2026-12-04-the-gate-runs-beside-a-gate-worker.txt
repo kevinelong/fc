@@ -5,8 +5,47 @@ Started: 2026-12-04 04:19
 
 ## What this turn changed
 
+- tools/ports.mjs (new): the one allocator. `freePort()` / `freePorts(n)` take the port(s) the OS
+  hands out; `freePorts` holds them open together because two sequential binds can answer the same
+  number. `LEGACY_FIXED_PORTS` = [8095, 8096, 8097, 9336] and is the only place those literals live.
+- apid/server.js: `APID_DATA_DIR` (env or .env, relative to apid/) moves db.json,
+  poolroom-ballots.jsonl and poolroom-layouts/ together; default unchanged. Startup line names it.
+- api-e2e, share-e2e, class-e2e, app-api-e2e, a11y-check: port(s) from the allocator; every
+  apid-backed harness seeds an `fs.mkdtempSync` directory, passes APID_DATA_DIR, prints
+  `apid data: <path>`, removes it in finally (backup/restore of apid/data deleted).
+  app-api-e2e: CDP via `--remote-debugging-port=0` + DevToolsActivePort, browser closed with
+  `Browser.close` before chrome.kill().
+- tools/checks.mjs: echoes `apid data: <path> (<check>)`, and registers the new test as
+  `gate-parallel` (min 3, needs chrome,apid).
+- tools/gate-parallel-test.mjs (new): the three acceptance cases.
+
 ## What was measured
+
+- `node tools/gate-parallel-test.mjs` → 3/3, exit 0, 14.98 s (the two gate runs are concurrent).
+- Base, same test (tracked changes stashed, two new files kept) → 0/3, exit 1; the share run read
+  app-api's seeded db and served the wrong game ("no code found"), and the scan named the four
+  harnesses with the literals.
+- Targeted falsification: share-e2e's data dir set to <repo>/apid/data (one line, reverted) →
+  case 2 alone fails and names the shared path.
+- Harnesses, one at a time: api-e2e 12/12, share-e2e 6/6, app-api-e2e 16/16, class-e2e 14/14,
+  a11y-check 63/63, all exit 0. `--only gate-parallel` → ok, 14.9 s. `--list` → 38 entries (37 + 1).
+- After the set: no apid/data in this worktree; no temp data directories left. Nothing skipped.
 
 ## Not done, and why
 
+- tools/ui-check.mjs still uses 9222 + (pid % 200) for CDP. Not one of the four literals and not a
+  collision between two runs (different pids); its separate leak of a headless Chrome per run
+  (reported 2026-12-01) is untouched, recorded in the evidence file rather than silently carried.
+- No docs/RESUME.md edit (RESUME.md does not exist here and is not declared); the record for this
+  turn is docs/evidence/the-gate-runs-beside-a-gate.md.
+
 ## What is now fragile
+
+- The port a run takes is free only between the allocation and its own bind. A long-running gate
+  run holds its own ports, so the window is a few milliseconds — it is a per-run window now, not a
+  value every run shares.
+- `class-e2e`'s flag-off leg restarts apid on the same (per-run) port because its proxy points there;
+  a killed process's linger is the only rebind risk left, and it is a run against itself.
+- `gate-parallel` runs two `checks.mjs` children inside a gate run, so it costs about 15 s and two
+  apid + one Chrome per strict run. It SKIPs when chrome or apid's deps are absent, like its
+  neighbours.
