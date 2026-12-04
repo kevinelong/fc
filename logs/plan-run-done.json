@@ -1,18 +1,18 @@
 {
-    "finished":  "2026-12-03 23:14:23",
+    "finished":  "2026-12-04 00:19:33",
     "repo":  "C:\\Users\\kevin\\fc",
     "work_root":  "C:\\Users\\kevin\\fc-work",
     "tasks":  1,
     "tests_ok":  true,
     "tests_kind":  "passed",
     "tests_exit":  0,
-    "tests_seconds":  130.6,
-    "tests_output":  "C:\\Users\\kevin\\fc\\logs\\gate-master-20261203-231213-259.txt",
+    "tests_seconds":  129.4,
+    "tests_output":  "C:\\Users\\kevin\\fc\\logs\\gate-master-20261204-001724-283.txt",
     "tests_desk_wait":  0,
     "tests_orphans_waited":  null,
     "tests_orphans_from":  null,
-    "tail":  "class-e2e      ok    12.3s\nshare-e2e      ok    1.2s\napi-e2e        ok    1.2s\napp-api-e2e    ok    14.1s\n\n32 passed ┬╖ 0 failed ┬╖ 0 skipped of 32",
-    "ledger":  14,
+    "tail":  "class-e2e      ok    12.3s\nshare-e2e      ok    1.2s\napi-e2e        ok    1.2s\napp-api-e2e    ok    14.0s\n\n32 passed ┬╖ 0 failed ┬╖ 0 skipped of 32",
+    "ledger":  15,
     "kept_trees":  [
 
                    ],

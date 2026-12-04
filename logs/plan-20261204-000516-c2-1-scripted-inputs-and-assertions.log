@@ -37,3 +37,4 @@ bookkeeping: committed logs/brief-c2-1-scripted-inputs-and-assertions-20261204-0
 bookkeeping: committed logs/gate-c2-1-scripted-inputs-and-assertions-20261204-001259-260.txt, logs/plan-20261204-000516-c2-1-scripted-inputs-and-assertions.log as 'plan: bookkeeping (before merging c2-1-scripted-inputs-and-assertions)'
 installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
 row: c2-1-scripted-inputs-and-assertions is done at 2dbee0f9b, the commit main carries - the status and its evidence in one write
+bookkeeping: committed logs/gate-c2-1-scripted-inputs-and-assertions-merged-20261204-001509-293.txt, logs/plan-20261204-000516-c2-1-scripted-inputs-and-assertions.log as 'plan: bookkeeping (done c2-1-scripted-inputs-and-assertions at 2dbee0f9b, runner ab1e6ade2)'
