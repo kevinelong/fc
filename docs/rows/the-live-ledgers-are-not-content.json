@@ -1,0 +1,16 @@
+{
+  "id": "the-live-ledgers-are-not-content",
+  "title": "The driver's live ledgers are runtime state in .gitignore, not tracked files that make every status read dirty",
+  "acceptance": "node tools/plan-ledgers-test.mjs exits 0 with four named cases: (1) 'no live ledger is tracked' - `git ls-files -- logs` lists none of logs/run-plan.pid, logs/rounds.log, logs/runs.log, logs/plan-notify.txt; (2) 'every live ledger is ignored' - .gitignore names all four under the plan-loop block that already carries logs/plan-state.db and docs/PLAN.json; (3) 'the evidence stays tracked' - `git ls-files -- logs` still lists at least one logs/brief-* and at least one logs/gate-* file, so untracking the ledgers did not untrack the record; (4) 'the test fails on a repository built to be bad' - the same four assertions run against a temporary git repository created with those ledgers committed must report case (1) failing and name the tracked path, so a green line means the check ran. The gate `node tools/checks.mjs --strict` must stay exit 0 (31 of 31) after the change; it is not part of this acceptance because the driver runs it as the round's gate.",
+  "note": "The plan loop's own rule is that status is runtime state and must not travel through a merge (fc's .gitignore says exactly that at its plan-loop block, dated 2026-12-02, and iimage split row specs from row status the same day). The ledgers the driver writes every round were left out of that split, so the record and the working tree disagree about what is content. Measured 2026-12-03 17:37 in C:/Users/kevin/fc, after the c1-3-json-cli round landed at 16:47: `git status --porcelain` lists M logs/plan-notify.txt, M logs/rounds.log, D logs/run-plan.pid, M logs/runs.log, and `git ls-files logs` shows all four tracked beside the real evidence (logs/brief-*.md, logs/gate-*.txt). The cost is measured in the manager's own reads: every plan-status since shows 'uncommitted: 4 path(s)', manager cycle 4 had to write 'four uncommitted logs/ paths belong to the driver's own bookkeeping; not staged', and the fleet record carries bookkeeping commits such as ccad610 'plan: bookkeeping (released )' that exist only to carry ledger noise. A person reading the tree cannot tell the round's work from the driver's own writes, which is the confusion the 2026-12-01 split removed for status. Fix: ignore the four ledger paths and `git rm --cached` them (history keeps what it has; no rewrite), leaving briefs and gate outputs tracked as evidence. Queued by manager cycle 6 (docs/MANAGER-CYCLE-2026-12-03.md).",
+  "files": [
+    "tools\\plan-ledgers-test.mjs",
+    ".gitignore",
+    "logs"
+  ],
+  "kind": "fix",
+  "size": "small",
+  "budget": 25,
+  "origin": "manager",
+  "position": 13
+}
