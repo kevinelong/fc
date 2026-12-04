@@ -5,8 +5,33 @@ Started: 2026-12-04 00:39
 
 ## What this turn changed
 
+- tools/checks.mjs: one new `sdk-scenario` entry after `sdk-cli` - runs
+  `node spec/sdk/scenario-test.mjs`, `min: 59`, summary regex
+  `scenario: (\d+)/\1 checks pass`. No second guard written.
+- docs/evidence/c2-1-register-the-scenario-guard.md: the measurements below.
+
 ## What was measured
+
+- `node spec/sdk/scenario-test.mjs` -> exit 0, summary
+  `scenario: 59/59 checks pass - 3 envelope, 5 determinism, 3 verdict, 17 assertions,
+  2 order, 28 strict, 1 safety`.
+- `node tools/checks.mjs --only sdk-scenario` -> `sdk-scenario ok 0.7s`,
+  1 passed / 0 failed, exit 0.
+- Red proof: temporarily set `player.x` expected value 53 -> 54 in
+  spec/sdk/scenarios/request.test.pass.json; the entry then reported
+  `sdk-scenario FAIL exit 1` with the guard's own `expected 54, got 53` line and
+  `scenario: 57/59 checks pass`. Fixture restored; tree after restore shows only
+  tools/checks.mjs modified, and both commands re-ran green.
 
 ## Not done, and why
 
+- docs/RESUME.md and docs/LINEAGE-PLAN.md named in the brief do not exist in this
+  repository (git ls-files matches neither). Nothing to read; row file used instead.
+- No version bump: this repo states no version and the brief forbids inventing one.
+- Row status left alone; the driver records done after merge.
+
 ## What is now fragile
+
+- The 59 case count is pinned in tools/checks.mjs (`min: 59`). If the scenario guard
+  legitimately gains or loses cases below 59, the entry must be updated in the same
+  change, or the aggregate goes red for the right reason (a real drift) one step late.
