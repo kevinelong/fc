@@ -1,1 +1,33 @@
 task c3-2-register-the-guard: Register the agent-adapter guard in the aggregate
+store: linked 'node_modules' from C:\Users\kevin\fc\node_modules as a junction at C:\Users\kevin\fc-work\c3-2-register-the-guard\node_modules - this round did not install it
+store: linked 'apid/node_modules' from C:\Users\kevin\fc\apid\node_modules as a junction at C:\Users\kevin\fc-work\c3-2-register-the-guard\apid\node_modules - this round did not install it
+store: linked 'huntd/node_modules' from C:\Users\kevin\fc\huntd\node_modules as a junction at C:\Users\kevin\fc-work\c3-2-register-the-guard\huntd\node_modules - this round did not install it
+store: linked 'spec/port/spike/target' from C:\Users\kevin\fc\spec\port\spike\target as a junction at C:\Users\kevin\fc-work\c3-2-register-the-guard\spec\port\spike\target - this round did not install it
+budget: 25 minute(s) for c3-2-register-the-guard (size small; the loop's -Minutes is 60)
+wall: c3-2-register-the-guard ran 80.8 s (session start to exit)
+tree settled: c3-2-register-the-guard was read 2 time(s) over 570 ms and gave two identical readings 500 ms apart; 0 path(s) in it
+Done. Committed as `e569ad4` on `plan/c3-2-register-the-guard`; tree clean.
+
+**Change:** one entry in `tools/checks.mjs`, after `sdk-capability`:
+
+```js
+{ name: 'sdk-mcp', cwd: ROOT, run: 'node spec/sdk/mcp-test.mjs', min: 52,
+  expect: same(`mcp: (\\d+)/\\1 checks pass`) },
+```
+
+Registered, not restated GÇö the aggregate runs the guard and asserts its own summary, so a silent or 0/0 run fails there.
+
+**Checks run after the last edit:**
+- `node spec/sdk/mcp-test.mjs` GåÆ `mcp: 52/52 checks pass`, exit 0
+- `node tools/checks.mjs --only sdk-mcp` GåÆ `sdk-mcp ok 0.3s`, exit 0 (re-run post-commit)
+- `node tools/checks.mjs --list` GåÆ `sdk-mcp` listed with the five earlier SDK guards
+- Red proof: deleted `if (errors.length) return refused(...)` from `runTool` in `sdk/adapters/mcp.mjs` GåÆ guard `mcp: 48/52`, exit 1; aggregate `sdk-mcp FAIL exit 1` (unknown field, missing field, refusal-before-execution, `outputFile`); file restored with `git checkout --`, leaving only `tools/checks.mjs`
+
+Evidence at `docs/evidence/c3-2-register-the-guard.md`; turn note at `notes/2026-12-04-c3-2-register-the-guard-worker.txt`. Row status untouched (`running`); its one-line result written to `plan_rows.result_note` GÇö `scripts/plan-status.ps1` does not exist in this repo, so the note was written directly to `logs/plan-state.db` (git-ignored).
+
+Summary: `sdk-mcp` registered in `tools/checks.mjs` (min 52, `mcp: N/N`), green alone and in the aggregate, red at 48/52 when the schema refusal is removed.
+
+Working...
+
+exit=0 minutes=1
+measured: c3-2-register-the-guard ran 80.8 s - the ledger records 1.35 minute(s), minutes_source=measured
