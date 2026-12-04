@@ -1,0 +1,7 @@
+x is 4
+to update
+  increase x by 4
+to draw
+  clear screen to black
+  draw rect at x, 64 size 8, 8 in red
+run game with update and draw

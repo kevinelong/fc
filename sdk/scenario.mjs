@@ -16,12 +16,11 @@
 //
 // Nothing here reads a clock, the network, the environment or a file, and nothing writes.
 
-import crypto from 'node:crypto';
-
 import * as protocol from './protocol.mjs';
 import {
-  refused, response, diagnostic, canonical, checkEvents, runProgram, outcome,
+  refused, response, diagnostic, canonical, checkEvents, runProgram, outcome, drawHashOf,
 } from './runtime-adapter.mjs';
+import { rasterize, pixelHashOf } from './raster.mjs';
 
 const isInt = (v) => Number.isInteger(v);
 const own = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
@@ -150,9 +149,6 @@ function lookup(vars, text) {
   return { exists: true, value: at };
 }
 
-const sha256 = (text) => crypto.createHash('sha256').update(text, 'utf8').digest('hex');
-const drawHashOf = (draws) => sha256(JSON.stringify(canonical(draws)));
-
 // Returns { ok, detail, message } - `message` is null when the assertion passes, and is
 // the fixed wording a failure prints. Detail fields are the machine-readable form of the
 // same fact, so a caller never parses prose.
@@ -221,18 +217,19 @@ function evaluate(assertion, index, ctx) {
       };
     }
     case 'pixelHash':
-    default:
-      // The only per-pixel renderer in this repository is the page's (index.html's canvas
-      // and 3x5 font); hashing the draw ops would report a different fact under this
-      // name, and a second rasterizer in sdk/ could never be validated against the page's
-      // pixels. So a pixelHash assertion is a named failure, never a silent pass, until
-      // C2.3 render supplies pixels.
+    default: {
+      // The pixels are the SDK's deterministic raster of this frame's draw ops
+      // (sdk/raster.mjs) - the same raster `render` reports and turns into a PNG. The hash
+      // is over the raw RGBA bytes, so a draw-op change and a colour/coverage change are
+      // distinguishable facts.
+      if (ctx.pixelHash === undefined) ctx.pixelHash = pixelHashOf(rasterize(ctx.draws));
+      const ok = ctx.pixelHash === assertion.sha256;
       return {
-        ok: false,
-        unsupported: true,
-        detail: { expected: assertion.sha256 },
-        message: `${at} pixelHash: this version has no renderer, so rendered pixels cannot be hashed; C2.3 render supplies the pixel path`,
+        ok,
+        detail: { expected: assertion.sha256, actual: ctx.pixelHash },
+        message: ok ? null : `${at} pixelHash: expected ${assertion.sha256}, got ${ctx.pixelHash}`,
       };
+    }
   }
 }
 
@@ -268,13 +265,9 @@ export function test(request) {
     const assertion = scenario.assertions[i];
     const result = evaluate(assertion, i, ctx);
     const entry = Object.assign({ index: i, kind: assertion.kind, ok: result.ok }, result.detail);
-    if (result.unsupported) entry.unsupported = true;
     assertions.push(entry);
     if (!result.ok) {
-      failures.push(diagnostic(
-        result.unsupported ? 'fc.assertion.unsupported' : 'fc.assertion.failed',
-        'error', result.message,
-      ));
+      failures.push(diagnostic('fc.assertion.failed', 'error', result.message));
     }
   }
 

@@ -1,10 +1,16 @@
-// sdk/cli.mjs - the version 1 JSON CLI: validate, repair, run, trace, test.
+// sdk/cli.mjs - the version 1 JSON CLI: validate, repair, run, trace, render, test.
 //
 //   node sdk/cli.mjs validate spec/sdk/valid/request.validate.json --json
 //   node sdk/cli.mjs validate --json < request.json
 //   node sdk/cli.mjs run - --json < request.json
 //   node sdk/cli.mjs trace spec/sdk/valid/request.trace.json --json
+//   node sdk/cli.mjs render spec/sdk/valid/request.render.json --json
+//   node sdk/cli.mjs render spec/sdk/valid/request.render.json --json --out frame.png
 //   node sdk/cli.mjs test spec/sdk/scenarios/request.test.pass.json --json
+//
+// `render` takes no output path in the frozen request schema; --out names it on the
+// command line, and without it render writes nothing (stdout still carries the draw ops
+// and both hashes).
 //
 // Input is one request document (sdk/schemas/request.schema.json), taken from the file
 // named as the second argument or from stdin when that argument is "-" or absent. In
@@ -22,16 +28,18 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import * as protocol from './protocol.mjs';
-import { validate, repair, run, trace, refused } from './runtime-adapter.mjs';
+import { validate, repair, run, render, trace, refused } from './runtime-adapter.mjs';
 import { test } from './scenario.mjs';
 
-const COMMANDS = ['validate', 'repair', 'run', 'trace', 'test'];
-const OPERATIONS = { validate, repair, run, trace, test };
-const USAGE = `usage: node sdk/cli.mjs <${COMMANDS.join('|')}> [file|-] [--json]
+const COMMANDS = ['validate', 'repair', 'run', 'trace', 'render', 'test'];
+const OPERATIONS = { validate, repair, run, trace, render, test };
+const USAGE = `usage: node sdk/cli.mjs <${COMMANDS.join('|')}> [file|-] [--json] [--out FILE]
 
   Reads one request document (sdk/schemas/request.schema.json) from the given file, or
   from stdin when the argument is "-" or omitted. --json writes exactly one JSON
   document - the response envelope - to stdout; the default is a concise human view.
+  --out FILE (render only) writes the frame's PNG to exactly that path; without it
+  render writes nothing.
   Exit codes: 0 passed, 1 failed, 2 invalid request or usage, 3 internal error.`;
 
 // ---------------------------------------------------------------------------
@@ -46,19 +54,28 @@ function parseArgs(argv) {
   let json = false;
   let help = false;
   let unknown = null;
-  for (const arg of argv) {
+  let out = null;
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
     if (arg === '--json') json = true;
     else if (arg === '--help' || arg === '-h') help = true;
-    else if (arg.length > 1 && arg.startsWith('-') && arg !== '-') { if (!unknown) unknown = arg; }
+    else if (arg === '--out' || arg.startsWith('--out=')) {
+      const value = arg === '--out' ? argv[++i] : arg.slice('--out='.length);
+      if (value === undefined || value.length === 0) { if (!unknown) unknown = '--out needs a file path'; }
+      else out = value;
+    } else if (arg.length > 1 && arg.startsWith('-') && arg !== '-') { if (!unknown) unknown = `unknown option "${arg}"`; }
     else positional.push(arg);
   }
   const command = COMMANDS.includes(positional[0]) ? positional[0] : null;
   if (help) return { help: true, json, command };
-  if (unknown) return { problem: `unknown option "${unknown}"`, json, command };
+  if (unknown) return { problem: unknown, json, command };
+  if (out !== null && command !== 'render') {
+    return { problem: 'option "--out" only applies to render', json, command };
+  }
   if (positional.length === 0) return { problem: `no command: expected one of ${COMMANDS.join(', ')}`, json, command };
   if (!command) return { problem: `unknown command "${positional[0]}": expected one of ${COMMANDS.join(', ')}`, json, command };
   if (positional.length > 2) return { problem: `unexpected argument "${positional[2]}"`, json, command };
-  return { command, input: positional[1] === undefined ? '-' : positional[1], json };
+  return { command, input: positional[1] === undefined ? '-' : positional[1], json, out };
 }
 
 // ---------------------------------------------------------------------------
@@ -90,6 +107,13 @@ function human(env) {
     facts.push(result.exitReason || '?');
     facts.push(`${env.metrics.framesCompleted}/${env.metrics.framesRequested} frames`);
     facts.push(`${Array.isArray(t.events) ? t.events.length : 0} events${t.truncated ? ' (truncated)' : ''}`);
+  } else if (env.operation === 'render') {
+    if (result.exitReason) facts.push(result.exitReason);
+    if (typeof result.targetFrame === 'number') {
+      facts.push(`frame ${result.targetFrame}${result.reached ? '' : ' (not reached)'}`);
+    }
+    if (Array.isArray(result.drawOps)) facts.push(`${result.drawOps.length} ops`);
+    if (env.artifacts.length) facts.push(`wrote ${env.artifacts[0].path}`);
   } else if (env.operation === 'test') {
     facts.push(`${result.passed}/${result.total} assertions`);
     facts.push(result.exitReason || '?');
@@ -166,8 +190,11 @@ export function runCli(argv, io) {
   catch (e) { return invalid(`the request is not valid JSON: ${messageOf(e)}`); }
 
   let env;
-  try { env = world.operations[parsed.command](request); }
-  catch (e) { return fail(`internal error: ${messageOf(e)}`, protocol.EXIT_CODES.internal); }
+  try {
+    env = parsed.command === 'render'
+      ? world.operations.render(request, parsed.out === null ? undefined : { outputFile: parsed.out })
+      : world.operations[parsed.command](request);
+  } catch (e) { return fail(`internal error: ${messageOf(e)}`, protocol.EXIT_CODES.internal); }
 
   emit(env);
   out.code = exitCodeFor(env);

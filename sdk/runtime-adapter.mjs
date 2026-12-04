@@ -1,4 +1,4 @@
-// sdk/runtime-adapter.mjs - the version 1 runtime behind validate, repair, run and trace.
+// sdk/runtime-adapter.mjs - the version 1 runtime behind validate, repair, run, render and trace.
 //
 // This module is wiring, not language code. It imports the repository's existing engines
 // and creates no second interpreter:
@@ -34,6 +34,7 @@ import {
   parse, Runtime, __CMDS, __step, __setKey, __setMouse, __bindRT,
 } from '../spec/port/spike/fc-core-record.mjs';
 import { lint, heal } from '../spec/heal/healer.mjs';
+import { rasterize, pngBytes, pixelHashOf } from './raster.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -78,7 +79,7 @@ function diagnostic(code, severity, message, extra) {
   return Object.assign({ code, severity, message }, extra || {});
 }
 
-function response(operation, ok, diagnostics, result, metrics) {
+function response(operation, ok, diagnostics, result, metrics, artifacts) {
   return canonical({
     schemaVersion: protocol.SCHEMA_VERSION,
     runtimeVersion: RUNTIME_VERSION,
@@ -86,9 +87,16 @@ function response(operation, ok, diagnostics, result, metrics) {
     ok,
     diagnostics,
     result,
-    artifacts: [],
+    artifacts: artifacts || [],
     metrics,
   });
+}
+
+// The one draw-hash rule: sha256 over the canonical JSON of a frame's draw commands.
+// `scenario.mjs`'s drawHash assertion and `render`'s result use this same function, so the
+// two cannot judge draw ops by different bytes.
+export function drawHashOf(draws) {
+  return crypto.createHash('sha256').update(JSON.stringify(canonical(draws)), 'utf8').digest('hex');
 }
 
 // Exported for sdk/cli.mjs. A refusal raised before an operation can run (input that is
@@ -183,8 +191,10 @@ function snapshotVars(vars) {
 // Executes `source` with `seed`, applying each event before the frame it names (frame 0
 // is the frame the game loop runs inside exec). Returns the frame count actually run,
 // the final state, the say buffer, the engine's own error lines, and the draw ops of the
-// last frame it stepped (a script with no game loop draws in frame 0).
-function runProgram(source, seed, frames, events) {
+// last frame it stepped (a script with no game loop draws in frame 0). `collectFrames`
+// additionally keeps every executed frame's ops, which is what `render` indexes by
+// `targetFrame`; the other operations pay nothing for a copy they do not read.
+function runProgram(source, seed, frames, events, collectFrames = false) {
   return seeded(seed, () => {
     __CMDS.length = 0;
     const rt = new Runtime();
@@ -201,7 +211,11 @@ function runProgram(source, seed, frames, events) {
 
     // A copy, never a live reference: __CMDS is module state the next run clears.
     let draws = [];
-    const takeDraws = () => { draws = JSON.parse(JSON.stringify(__CMDS)); };
+    const frameDraws = collectFrames ? [] : null;
+    const takeDraws = () => {
+      draws = JSON.parse(JSON.stringify(__CMDS));
+      if (frameDraws) frameDraws.push(draws);
+    };
 
     let completed = 0;
     let threw = null;
@@ -230,6 +244,7 @@ function runProgram(source, seed, frames, events) {
       say: (rt.sayBuffer || []).slice(),
       errors: (rt.errors || []).slice(),
       draws,
+      frameDraws,
       beyond,
       threw,
     };
@@ -385,6 +400,90 @@ export function run(request) {
       eventsApplied,
     },
     { framesRequested: request.frames, framesCompleted: out.completed, operations: 0 },
+  );
+}
+
+// ---------------------------------------------------------------------------
+// render
+// ---------------------------------------------------------------------------
+
+// Run as `run` does, then answer for one frame: its canonical draw commands, the two
+// hashes over them (SHA-256 of the canonical JSON; SHA-256 of the rasterized RGBA), and -
+// only when the caller names a file - the PNG artifact. The draw commands come first, as
+// the plan says, because they are the machine contract; the PNG is an artifact for people.
+//
+// Writing is opt-in twice over: no file is opened unless `options.outputFile` is a
+// non-empty string, and that string is the only path ever written. The request schema
+// deliberately carries no output path (it was frozen at C1.1), so the CLI supplies the
+// name with `--out`; the library takes it as the second argument.
+export function render(request, options) {
+  const problem = checkSource('render', request);
+  if (problem) return refused('render', problem);
+  if (!isInt(request.seed) || request.seed < 0 || request.seed > protocol.SEED_MAX) {
+    return refused('render', `seed must be an integer in 0..${protocol.SEED_MAX}`);
+  }
+  if (!isInt(request.frames) || request.frames < 1) return refused('render', 'frames must be a positive integer');
+  if (!isInt(request.targetFrame) || request.targetFrame < 0 || request.targetFrame >= request.frames) {
+    return refused('render', `targetFrame must be an integer in 0..${request.frames - 1}`);
+  }
+  const eventProblem = checkEvents(request.events);
+  if (eventProblem) return refused('render', eventProblem);
+
+  const outputFile = options && options.outputFile !== undefined ? options.outputFile : null;
+  if (outputFile !== null && (typeof outputFile !== 'string' || outputFile.length === 0)) {
+    return refused('render', 'outputFile must be a non-empty string');
+  }
+
+  const out = runProgram(request.source, request.seed, request.frames, request.events, true);
+  const { exitReason, diagnostics, eventsApplied } = outcome(out, request.frames, request.events.length);
+
+  // A target the program never reached is an error, not an empty frame: a script with no
+  // game loop executes only frame 0, and a program that stops itself executes fewer. An
+  // empty PNG would look like a successful render of a blank screen.
+  const reached = request.targetFrame < out.frameDraws.length;
+  if (!reached) {
+    diagnostics.push(diagnostic(
+      'fc.render.unreached', 'error',
+      `targetFrame ${request.targetFrame} was not reached: the program ran ${out.frameDraws.length} frame(s)`,
+    ));
+  }
+  const drawOps = reached ? out.frameDraws[request.targetFrame] : [];
+  const rgba = reached ? rasterize(drawOps) : null;
+  const png = rgba === null ? null : pngBytes(rgba);
+  const pixelHash = rgba === null ? null : pixelHashOf(rgba);
+
+  const artifacts = [];
+  if (reached && outputFile) {
+    try {
+      fs.writeFileSync(outputFile, png);
+      artifacts.push({ path: outputFile, sha256: crypto.createHash('sha256').update(png).digest('hex') });
+    } catch (e) {
+      diagnostics.push(diagnostic(
+        'fc.render.write', 'error',
+        `cannot write "${outputFile}": ${(e && e.message) || String(e)}`,
+      ));
+    }
+  }
+
+  const ok = !hasError(diagnostics);
+  return response(
+    'render', ok, diagnostics,
+    {
+      exitReason,
+      eventsApplied,
+      targetFrame: request.targetFrame,
+      reached,
+      drawOps,
+      drawHash: reached ? drawHashOf(drawOps) : null,
+      pixelHash,
+      png: png === null ? null : {
+        width: protocol.SCREEN.width,
+        height: protocol.SCREEN.height,
+        sha256: crypto.createHash('sha256').update(png).digest('hex'),
+      },
+    },
+    { framesRequested: request.frames, framesCompleted: out.completed, operations: drawOps.length },
+    artifacts,
   );
 }
 

@@ -1,8 +1,8 @@
 # fc SDK
 
 `sdk/` is version 1 of fc's machine surface: one request document in, one response
-envelope out. It is headless - nothing here renders, opens a window, touches the network,
-or writes a file it was not asked for.
+envelope out. It is headless - `render` rasterizes in-process, nothing opens a window or
+touches the network, and nothing writes a file it was not explicitly asked for.
 
 ## Shapes
 
@@ -23,7 +23,7 @@ invented here.
 
 ## Library
 
-`sdk/index.mjs` exports exactly five functions:
+`sdk/index.mjs` exports exactly six functions:
 
 | Export | Request needs | Result |
 |---|---|---|
@@ -31,6 +31,7 @@ invented here.
 | `repair(request)` | `source` | `{ source, unchanged, changes }` - a suggestion, never applied |
 | `run(request)` | `source`, `seed`, `frames`, `events` | `{ exitReason, vars, say, eventsApplied }` |
 | `trace(request)` | `source`, `seed`, `frames`, `events`, `traceLimit` | `{ exitReason, vars, say, eventsApplied, trace }` - see below |
+| `render(request[, { outputFile }])` | `source`, `seed`, `frames`, `events`, `targetFrame` | `{ exitReason, targetFrame, reached, drawOps, drawHash, pixelHash, png }` plus one `artifact` when a file is named - see below |
 | `test(request)` | `scenario` | `{ total, passed, failed, exitReason, eventsApplied, assertions }` |
 
 Each returns the envelope with every object's keys sorted recursively (arrays keep their
@@ -80,11 +81,13 @@ the document and both values, e.g.
 `assertions[0] value "player.x": expected 54, got 53`; the same fact is structured in
 `result.assertions[i]` (`expected`, `actual`, `ok`, `index`, `kind`).
 
-`pixelHash` hashes rendered pixels, and version 1 has no renderer in this process: the
-only per-pixel renderer is the page's (`index.html`). A draw-op hash would be a different
-assertion under that name, and a second rasterizer here could never be validated against
-the page's pixels, so a `pixelHash` assertion is a named failure
-(`fc.assertion.unsupported`, exit 1) until C2.3 render supplies the pixel path.
+`pixelHash` hashes the raw RGBA of the last frame's draw ops rasterized by
+`sdk/raster.mjs` - the same raster `render` reports as `pixelHash` and turns into a PNG.
+It is a different fact from `drawHash`: a colour or coverage change can move it while the
+ops stay identical. The rasterizer samples each pixel centre once (no Skia anti-aliasing),
+so its hashes are stable across machines and Node versions, and are not comparable to the
+page canvas's pixels; `tools/visual-golden.cjs` remains the oracle for the page's own
+pixels.
 
 ## Trace
 
@@ -121,6 +124,34 @@ without that last snapshot the final line's effect would be invisible.
 - `result.vars` is the final state, captured raw like `run`'s (not the formatted panel
   strings); `result.trace.events` is the debugger's view.
 
+## Render
+
+`render` runs the same frame budget as `run` and answers for one frame - the plan's
+"same as `run` plus target frame". The draw operations come first because they are the
+machine contract; a PNG is an optional artifact for people.
+
+- **`targetFrame` is required** and must be inside the budget (`0..frames - 1`). Frame 0
+  is the setup frame (a script with no game loop draws there); later frames are loop
+  passes. The result names `targetFrame` and `reached`.
+- **A target the program never reached is an error** (`fc.render.unreached`, `ok: false`,
+  exit 1), not an empty frame: a stopped program may have run fewer frames than the
+  budget, and a blank PNG would look like a successful render.
+- **`drawOps`** is that frame's canonical draw-command list - the engine's own ops, including
+  effects such as `sound`/`flash` that are not paint. **`drawHash`** is SHA-256 over their
+  canonical JSON, the same rule `drawHash` assertions use. **`pixelHash`** is SHA-256 of
+  the rasterized RGBA (see the assertion note above). **`png`** carries the artifact's
+  width, height and SHA-256 even when nothing is written.
+- **The PNG is written only when the caller names the file.** The frozen request schema
+  has no output field, so `node sdk/cli.mjs render … --out frame.png` names it on the
+  command line and `render(request, { outputFile })` names it in the library. Without it,
+  `artifacts` is empty and no file is opened - the operation's only side effect is the one
+  explicit path, and it is reported as `{ path, sha256 }`.
+- **The rasterizer is deterministic, not Skia.** `sdk/raster.mjs` paints pixel centres
+  once (rects, circles, 1px lines, and the page's own 3x5 glyph table), then encodes an
+  8-bit RGBA PNG with filter 0 and one fixed zlib stream. Identical pixels therefore give
+  identical bytes on a given Node, which is the repeated-PNG acceptance; the page's
+  anti-aliased pixels remain `tools/visual-golden.cjs`'s business.
+
 ## CLI
 
 ```sh
@@ -128,11 +159,13 @@ node sdk/cli.mjs validate spec/sdk/valid/request.validate.json --json
 node sdk/cli.mjs validate --json < spec/sdk/valid/request.validate.json
 node sdk/cli.mjs run - --json < spec/sdk/valid/request.run.json
 node sdk/cli.mjs trace spec/sdk/valid/request.trace.json --json
+node sdk/cli.mjs render spec/sdk/valid/request.render.json --json
+node sdk/cli.mjs render spec/sdk/valid/request.render.json --json --out frame.png
 node sdk/cli.mjs test spec/sdk/scenarios/request.test.pass.json --json
 ```
 
 ```text
-usage: node sdk/cli.mjs <validate|repair|run|trace|test> [file|-] [--json]
+usage: node sdk/cli.mjs <validate|repair|run|trace|render|test> [file|-] [--json] [--out FILE]
 ```
 
 - **Input** is one request document, the same shape the library takes. Name a file as the
@@ -144,9 +177,12 @@ usage: node sdk/cli.mjs <validate|repair|run|trace|test> [file|-] [--json]
   verdict, a failed one, a refused request, and an internal error. Nothing else is ever
   written to stdout, and stderr never carries JSON, so a reader that takes stdout gets
   one document or none.
-- **Default (no flag)**: a concise human view - the verdict, the frames (and for `trace`
-  the recorded event count and whether it was truncated; the assertion counts for `test`),
-  one line per diagnostic, and for `repair` the suggested source. Exit codes are the same.
+- **`--out FILE`** names `render`'s PNG and applies to no other command. A missing value
+  is a usage refusal; the file is written only on this flag.
+- **Default (no flag)**: a concise human view - the verdict, the frames (for `render` the
+  target frame, op count and written path; for `trace` the recorded event count and whether
+  it was truncated; the assertion counts for `test`), one line per diagnostic, and for
+  `repair` the suggested source. Exit codes are the same.
 - **An unknown or missing command** names no operation, and the envelope's `operation` is
   a closed enum with no "none", so that refusal goes to stderr with the usage and stdout
   stays empty. Every other refusal is an envelope.
@@ -169,6 +205,7 @@ why they are distinct.
 node spec/sdk/cli-test.mjs     # the CLI: input channels, one-document stdout, exit codes
 node spec/sdk/scenario-test.mjs  # the test operation: assertions, determinism, refusals
 node spec/sdk/trace-test.mjs   # the trace operation: debugger parity, the limit, determinism
+node spec/sdk/render-test.mjs  # the render operation: engine goldens, frame choice, PNG bytes
 ```
 
 `cli-test.mjs` spawns the CLI as a process for stdin and file input, the one-document
@@ -176,8 +213,17 @@ stdout rule, the human view, and every exit-code path; the exit-3 path drives th
 `runCli` with a throwing operation, since a spawn cannot make the real adapter throw on
 demand. `scenario-test.mjs` proves the scenario acceptance - three runs byte-identical in
 one process and in three processes, a wrong assertion naming its position and both values,
-same-frame event order, every assertion kind, the announced `pixelHash` gap, and the
-closed-field refusals - and that `test` performs no writes and no network.
+same-frame event order, every assertion kind (including `pixelHash` against render's own
+hash), and the closed-field refusals - and that `test` performs no writes and no network.
+
+`render-test.mjs` proves the render acceptance. Its oracle is the repository's engine
+stepped directly (`spec/port/spike/fc-core-record.mjs`), never the SDK: on the pinned cases
+in `spec/sdk/render-goldens.json` (two fixtures and four examples) the engine's ops, the
+pinned `drawHash`, and render's `drawOps`/`drawHash` must all agree. It also pins frame
+selection and reachability, the PNG's signature and 128x128 RGBA header, byte-identical
+PNGs across repeated library calls and across separate CLI processes, the 3x5 text raster,
+and the write boundary (`--out` writes exactly one named file; without it nothing is
+written and no network is touched).
 
 `trace-test.mjs` proves the trace acceptance: on `spec/sdk/traces/*.fc`, the SDK's lines
 and variable snapshots equal the page debugger's `runDebugTrace`, entry for entry, and the
@@ -190,4 +236,4 @@ determinism, both CLI channels, and read-only operation.
 envelope for input it rejects before an operation runs; `response`, `diagnostic`,
 `canonical`, `checkEvents`, `runProgram` and `outcome` are exported as the internal seam
 `sdk/scenario.mjs` builds on, so the operations share one event checker and one run
-verdict. The public library surface remains the five functions above.
+verdict. The public library surface remains the six functions above.
