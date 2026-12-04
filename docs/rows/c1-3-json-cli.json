@@ -11,5 +11,6 @@
     "depends_on":  [
                        "c1-2-runtime-adapter"
                    ],
-    "position":  4
+    "position":  4,
+    "note":  "Added sdk/cli.mjs (the validate/repair/run CLI: one request document from a file or stdin, exactly one response envelope on stdout in --json mode, human view by default, exit codes 0/1/2/3 from sdk/protocol.mjs), sdk/README.md, and the guard spec/sdk/cli-test.mjs (21 checks: both input channels, a BOM-prefixed document, one-document stdout, stderr carrying no JSON, and every exit-code path, exit 3 driven through the exported runCli with a throwing operation). runtime-adapter.mjs exports its existing refusal builder so the CLI emits the same envelope for input it rejects before an operation runs; sdk/index.mjs still exports exactly validate, repair, run. The plan names tools/sdk-e2e.mjs, but this row declares only sdk/ and spec/sdk/, so the guard lives in spec/sdk/ and C1.4 must resolve the same conflict before registering it. Measured: cli 21/21, runtime-adapter 251/251, schema-check 129/129, checks --strict 31/31."
 }
