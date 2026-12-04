@@ -1,15 +1,20 @@
 {
-    "id":  "c1-4-register-the-guard",
-    "title":  "C1.4 Register the guard",
-    "acceptance":  "The plan\u0027s own acceptance, verbatim: the normal dry run exits 0; each deliberately mismatched version is refused by name. The guard is registered rather than reimplemented.",
-    "files":  [
-                  "sdk/",
-                  "spec/sdk/"
-              ],
-    "size":  "medium",
-    "origin":  "human",
-    "depends_on":  [
-                       "c1-3-json-cli"
-                   ],
-    "position":  5
+  "id": "c1-4-register-the-guard",
+  "title": "C1.4 Register the guard",
+  "acceptance": "The plan's own acceptance, verbatim: the normal dry run exits 0; each deliberately mismatched version is refused by name. The guard is registered rather than reimplemented.",
+  "files": [
+    "sdk/",
+    "spec/sdk/",
+    "tools\\checks.mjs",
+    "CONTRIBUTING.md",
+    "docs\\HANDOFF.md",
+    "docs\\STATUS.md"
+  ],
+  "size": "medium",
+  "origin": "human",
+  "depends_on": [
+    "c1-3-json-cli"
+  ],
+  "position": 5,
+  "note": " Declaration widened 2026-12-03 18:20: the guard is registered in tools/checks.mjs and the contributor/status documents, none of which sdk/ covers; the driver compares a branch against the trunk's copy, so the widening belongs here and the row was blocked twice for it."
 }
