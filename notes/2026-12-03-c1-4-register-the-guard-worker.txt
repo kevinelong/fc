@@ -1,0 +1,12 @@
+# C1.4 Register the guard - c1-4-register-the-guard
+
+Task: c1-4-register-the-guard
+Started: 2026-12-03 17:52
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
