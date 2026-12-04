@@ -13,3 +13,6 @@ Working...
 exit=0 minutes=11
 measured: c2-4-standalone-export ran 675.4 s - the ledger records 11.26 minute(s), minutes_source=measured
 bookkeeping: committed logs/brief-c2-4-standalone-export-20261204-025659.md, logs/nightly.log, logs/plan-20261204-025658-c2-4-standalone-export.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured c2-4-standalone-export)'
+bookkeeping: committed logs/gate-c2-4-standalone-export-20261204-030817-274.txt, logs/plan-20261204-025658-c2-4-standalone-export.log as 'plan: bookkeeping (before merging c2-4-standalone-export)'
+installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
+row: c2-4-standalone-export is done at 643c50925, the commit main carries - the status and its evidence in one write
