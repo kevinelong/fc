@@ -1,1 +1,16 @@
 task c3-2-agent-adapter: C3.2 Agent adapter
+store: linked 'node_modules' from C:\Users\kevin\fc\node_modules as a junction at C:\Users\kevin\fc-work\c3-2-agent-adapter\node_modules - this round did not install it
+store: linked 'apid/node_modules' from C:\Users\kevin\fc\apid\node_modules as a junction at C:\Users\kevin\fc-work\c3-2-agent-adapter\apid\node_modules - this round did not install it
+store: linked 'huntd/node_modules' from C:\Users\kevin\fc\huntd\node_modules as a junction at C:\Users\kevin\fc-work\c3-2-agent-adapter\huntd\node_modules - this round did not install it
+store: linked 'spec/port/spike/target' from C:\Users\kevin\fc\spec\port\spike\target as a junction at C:\Users\kevin\fc-work\c3-2-agent-adapter\spec\port\spike\target - this round did not install it
+budget: 40 minute(s) for c3-2-agent-adapter (size medium; the loop's -Minutes is 60)
+wall: c3-2-agent-adapter ran 534.3 s (session start to exit)
+tree settled: c3-2-agent-adapter was read 2 time(s) over 569 ms and gave two identical readings 500 ms apart; 0 path(s) in it
+That grep confirms the only `-Set`-capable scripts are the `%TEMP%\diag3` diagnostic copies GÇö the one I used, whose `-Status` defaults to `done`. Nothing further to act on: the row is back to `running` with the result note intact, worktree is clean at `f6524bb`, and the checks from the previous turn still stand (mcp 52/52, schema-check 129/129).
+
+One-line summary: `C3.2 agent adapter delivered at f6524bb; plan row restored to running with its note - no further changes.`
+
+Working...
+
+exit=0 minutes=9
+measured: c3-2-agent-adapter ran 534.3 s - the ledger records 8.9 minute(s), minutes_source=measured

@@ -1,9 +1,9 @@
 {
-    "task":  "c3-1-register-the-guard",
-    "branch":  "plan/c3-1-register-the-guard",
-    "tree":  "C:\\Users\\kevin\\fc-work\\c3-1-register-the-guard",
-    "started":  "2026-12-04 03:42:22",
-    "elapsed":  75,
-    "pid":  42080,
+    "task":  "c3-2-agent-adapter",
+    "branch":  "plan/c3-2-agent-adapter",
+    "tree":  "C:\\Users\\kevin\\fc-work\\c3-2-agent-adapter",
+    "started":  "2026-12-04 03:52:22",
+    "elapsed":  527,
+    "pid":  28644,
     "alive":  true
 }
