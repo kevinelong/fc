@@ -12,13 +12,13 @@ mark truncation in the result; reaching the limit is explicit and deterministic.
 
 | File | Lines | What it is |
 |---|---|---|
-| `sdk/runtime-adapter.mjs` | +191 | `traceProgram` (the engine's own recorder over the debugger's span) and the `trace` operation; `outcome` gains the trace-limit branch and an exact `eventsApplied` |
+| `sdk/runtime-adapter.mjs` | +190/-5 | `traceProgram` (the engine's own recorder over the debugger's span) and the `trace` operation; `outcome` gains the trace-limit branch and an exact `eventsApplied` |
 | `sdk/index.mjs` | 9 | the public surface is now `validate, repair, run, trace, test` |
-| `sdk/cli.mjs` | +10 | the `trace` command and its human view (`trace: ok - frames-exhausted, 12/12 frames, 7 events`) |
-| `sdk/README.md` | +36 | the trace contract, the limit rule, and the guard list |
-| `spec/sdk/trace-test.mjs` | 477 | the guard: 36 checks over envelope, debugger parity, frames, limit, verdict, strict, determinism, CLI, safety |
+| `sdk/cli.mjs` | +10/-4 | the `trace` command and its human view (`trace: ok - frames-exhausted, 12/12 frames, 7 events`) |
+| `sdk/README.md` | +52/-7 | the trace contract, the limit rule, and the guard list |
+| `spec/sdk/trace-test.mjs` | 490 | the guard: 36 checks over envelope, debugger parity, frames, limit, verdict, strict, determinism, CLI, safety |
 | `spec/sdk/traces/` | 3 + 3 | three fixture sources and their pinned traces, taken from the debugger |
-| `spec/sdk/scenario-test.mjs` | 2 | its public-surface assertion names the fifth export |
+| `spec/sdk/scenario-test.mjs` | 2/-2 | its public-surface assertion names the fifth export |
 
 No version number is written or bumped: this repository states none.
 
