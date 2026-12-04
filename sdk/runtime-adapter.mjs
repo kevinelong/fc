@@ -91,8 +91,12 @@ function response(operation, ok, diagnostics, result, metrics) {
   });
 }
 
-function refused(operation, message) {
-  return response(operation, false, [diagnostic('fc.request.invalid', 'error', message)], {}, zeroMetrics());
+// Exported for sdk/cli.mjs. A refusal raised before an operation can run (input that is
+// not JSON, an unreadable file) and a caught internal throw are the same envelope shape
+// with a different code, so the CLI's stdout is one JSON document on every path that has
+// a command to name. sdk/index.mjs still exports exactly validate, repair, run.
+export function refused(operation, message, code = 'fc.request.invalid') {
+  return response(operation, false, [diagnostic(code, 'error', message)], {}, zeroMetrics());
 }
 
 // ---------------------------------------------------------------------------
