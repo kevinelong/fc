@@ -1,0 +1,12 @@
+# Two gate runs in one repository no longer collide on a fixed port or on apid/data - the-gate-runs-beside-a-gate
+
+Task: the-gate-runs-beside-a-gate
+Started: 2026-12-04 04:19
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
