@@ -1,0 +1,15 @@
+{
+  "id": "c2-4-register-the-export-guard",
+  "title": "Register the export guard in the aggregate",
+  "acceptance": "`node spec/sdk/export-test.mjs` passes alone (26/26, exit 0, with Chrome present); one entry is added to `tools/checks.mjs` with `needs: ['chrome']` whose summary regex matches `export: N/N checks pass` with a minimum of 26; `node tools/checks.mjs --only sdk-export` reports it ok on a machine with Chrome and SKIP naming chrome on one without; a deliberately wrong pinned `htmlSha256` in `spec/sdk/export-goldens.json` makes that entry red.",
+  "files": [
+    "tools\\checks.mjs"
+  ],
+  "size": "small",
+  "origin": "worker",
+  "depends_on": [
+    "c2-4-standalone-export"
+  ],
+  "position": 16,
+  "note": "Discovered while landing C2.4: that row's declared files are sdk/ and spec/sdk/ only, so spec/sdk/export-test.mjs (26 checks: the page's own exporter wrapped and compared with the cited transpiler mirror, two pinned documents, the write boundary, refusals, and two headless Chrome opens with the network offline and DNS dead) could not be registered in tools/checks.mjs, and a bare `node tools/checks.mjs` never runs it - the same dead-guard gap C1.4, c2-1-register-the-scenario-guard, c2-2-register-the-trace-guard and c2-3-register-the-render-guard closed for the other SDK guards. This row only adds the entry; it writes no new guard. The entry needs Chrome because half the acceptance is a browser fact, and the guard itself exits 2 without a browser rather than passing on half a measurement."
+}

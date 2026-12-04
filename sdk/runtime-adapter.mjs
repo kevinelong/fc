@@ -41,8 +41,8 @@ const ROOT = path.resolve(HERE, '..');
 
 // What executes, named by content rather than by a version this repository does not
 // state. Stable for identical bytes; changes exactly when the engine or the healer does.
-const ENGINE_FILES = ['spec/port/spike/fc-core-record.mjs', 'spec/heal/healer.mjs'];
-const RUNTIME_VERSION = (() => {
+export const ENGINE_FILES = ['spec/port/spike/fc-core-record.mjs', 'spec/heal/healer.mjs'];
+export const RUNTIME_VERSION = (() => {
   const hash = crypto.createHash('sha256');
   for (const rel of ENGINE_FILES) {
     hash.update(rel);
@@ -112,7 +112,10 @@ export function refused(operation, message, code = 'fc.request.invalid') {
 // ---------------------------------------------------------------------------
 const isInt = (v) => Number.isInteger(v);
 
-function checkSource(operation, request) {
+// The one source check: every source-only operation validates the same four facts, so a
+// refusal cannot differ by operation. Exported for sdk/export.mjs, whose `export-html`
+// takes a source and nothing else.
+export function checkSource(operation, request) {
   if (!request || typeof request !== 'object' || Array.isArray(request)) return 'the request must be a JSON object';
   if (request.schemaVersion !== protocol.SCHEMA_VERSION) return `schemaVersion must be "${protocol.SCHEMA_VERSION}"`;
   if (request.operation !== operation) return `operation must be "${operation}"`;

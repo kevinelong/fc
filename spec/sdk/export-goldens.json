@@ -1,0 +1,16 @@
+{
+  "examples/pong.fc": {
+    "sourceSha256": "df8e78c0c3279c72a6f5e40300d16f2fc5e56282a86f317a4c5badd3c6f1c817",
+    "htmlSha256": "a19c0c6532de95a379d5c8a5b61b03b8d3334fd4a95b446aaf1b9e75d89c2b3f",
+    "htmlBytes": 10391,
+    "shimSha256": "17fbb6da08caa1433b86d2a574b07dc373c6870459ba44b3d444ace683ff3778",
+    "transpilerSha256": "0484b4814f1717841acd94cb783b43c4d9bc6654cec17172d311be3d58bc6f78"
+  },
+  "spec/sdk/exports/unsupported.fc": {
+    "sourceSha256": "1ba22391609ccd12735a4e638a0c5d497518236284b01521670eb1f7e54ecf65",
+    "htmlSha256": "cbdc601bc66dfefc4c92f6e571db9b6ac57441f26b78e0ed3bb565b13d031f51",
+    "htmlBytes": 9390,
+    "shimSha256": "17fbb6da08caa1433b86d2a574b07dc373c6870459ba44b3d444ace683ff3778",
+    "transpilerSha256": "0484b4814f1717841acd94cb783b43c4d9bc6654cec17172d311be3d58bc6f78"
+  }
+}

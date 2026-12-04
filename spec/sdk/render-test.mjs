@@ -124,10 +124,10 @@ const FRAMES = sourceOf('spec/sdk/renders/frames.fc');
 // ---------------------------------------------------------------------------
 // 1. surface and envelope
 // ---------------------------------------------------------------------------
-check('surface', 'index.mjs exports render beside the other five operations', () => {
+check('surface', 'index.mjs exports render beside the other six operations', () => {
   assert(typeof sdk.render === 'function', 'render is not exported');
   const names = Object.keys(sdk).sort();
-  assert(same(names, ['render', 'repair', 'run', 'test', 'trace', 'validate']), `exports ${names}`);
+  assert(same(names, ['exportHtml', 'render', 'repair', 'run', 'test', 'trace', 'validate']), `exports ${names}`);
 });
 
 check('envelope', 'render returns the version 1 envelope with its own operation', () => {
@@ -363,7 +363,7 @@ check('cli', '--out is refused for another command, and a missing value is refus
   const validate = cli(['validate', '--json', '--out', tmp('x.png')], JSON.stringify({ schemaVersion: '1', operation: 'validate', source: 'x is 1' }));
   assert(validate.code === protocol.EXIT_CODES.invalidRequest, `exit ${validate.code}`);
   const doc = oneDoc(validate);
-  assert(doc.diagnostics[0].message.includes('only applies to render'), doc.diagnostics[0].message);
+  assert(doc.diagnostics[0].message.includes('applies to render and export-html only'), doc.diagnostics[0].message);
 
   const missing = cli(['render', '--json', '--out'], canonText(renderRequest(SHAPES)));
   assert(missing.code === protocol.EXIT_CODES.invalidRequest, `exit ${missing.code}`);

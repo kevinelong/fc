@@ -2,11 +2,56 @@
 
 Task: c2-4-standalone-export
 Started: 2026-12-04 02:56
+Turn: 1 (worker)
 
 ## What this turn changed
 
+- `sdk/export.mjs` (new): the `export-html` operation. Reads the page's own exporter out of
+  `index.html` - the FC-TRANSPILE transpiler region, the `#fc-runtime-src` shim and
+  `buildExportHtml()` - compiles the transpiler region with `new Function`, and calls the
+  page's function with a `document` stub answering `editor` and `fc-runtime-src`. Result
+  carries `source {sha256,bytes}`, `runtime {version,files}`, `shipped {page,pageSha256,
+  shimSha256,transpilerSha256}`, `html {bytes,sha256,text}`; one artifact when a path is
+  named; write failure is `fc.export.write`.
+- `sdk/index.mjs`: seventh export `exportHtml`.
+- `sdk/cli.mjs`: `export-html` command; `--out` now applies to `render` and `export-html`
+  (one `WRITES_OUTPUT` list, new refusal wording); human view for the operation.
+- `sdk/runtime-adapter.mjs`: `ENGINE_FILES`, `RUNTIME_VERSION`, `checkSource` exported.
+- `spec/sdk/export-test.mjs` (new, 26 checks), `spec/sdk/export-goldens.json` (new pins),
+  `spec/sdk/exports/unsupported.fc` (new fixture using the shim's documented no-ops).
+- `spec/sdk/{render,scenario,trace}-test.mjs`: pinned public-surface lists gain `exportHtml`;
+  render-test follows the new `--out` refusal wording.
+- `sdk/README.md`: export section, library/CLI/guard lists.
+- `docs/evidence/c2-4-standalone-export.md`: the measured record.
+- `docs/rows/c2-4-register-the-export-guard.json`: filed the aggregate registration (needs
+  Chrome), since `tools/checks.mjs` is outside this row's declared files.
+
 ## What was measured
+
+- `node spec/sdk/export-test.mjs` -> `export: 26/26 checks pass ...; 2 documents opened in
+  headless Chrome offline, 2 browser warning(s)`, exit 0, ~4.1 s.
+  pong: frames 9->62, 8/8 distinct canvas signatures, 1 request (0 remote), 0 errors;
+  unsupported fixture: frames 8->61, 8/8, 1 request (0 remote), 0 errors.
+- Pins: pong 10391 bytes `a19c0c65...`; unsupported 9390 bytes `cbdc601b...`;
+  shim `17fbb6da...`, transpiler `0484b481...`.
+- CLI path: same document sha as the library (`a19c0c65...`), 0 occurrences of `http`.
+- Regressions: cli 21/21, render 34/34, scenario 59/59, trace 36/36, schema-check 129/129.
 
 ## Not done, and why
 
+- No registration in `tools/checks.mjs` (outside declared files) - row filed instead.
+- No pixel comparison against the page canvas (Chrome's pixels are pinned nowhere; the
+  acceptance asks only that the canvas changes; visual-golden remains the page oracle).
+- No run-before-export: the shipped button only transpiles.
+- The `null` return of `buildExportHtml` is unreachable for any parseable source (measured:
+  the parser accepts every malformed input tried, the transpiler has a labelled fallback),
+  so no `fc.export.build` verdict path was kept - a non-string from the page is `fc.internal`.
+
 ## What is now fragile
+
+- Pins move with any shim/transpiler/wrapper edit; re-pin with `--update` and review.
+- Two extraction heuristics: `  }` closes `buildExportHtml`; the shim is the slice before
+  the next `</script>`. Both fail loudly, naming the marker.
+- Documents mix CRLF (page shim) and LF (wrapper) bytes - pins are over bytes.
+- `new Function` assumes only function declarations in the transpiler region (true, pinned).
+- "Changes the canvas" is a sampling fact: 8 samples over ~1 s on unthrottled headless rAF.
