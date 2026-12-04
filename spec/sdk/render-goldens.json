@@ -1,0 +1,59 @@
+{
+  "note": "Draw-op goldens for `render`, computed from the current engine (fc-core-record) by direct frame stepping - not through the SDK - so render is checked against the engine rather than against itself. frames/seed/targetFrame are the request; drawHash is sha256 of the canonical JSON of that frame's draw ops.",
+  "cases": [
+    {
+      "name": "shapes",
+      "file": "spec/sdk/renders/shapes.fc",
+      "seed": 0,
+      "frames": 1,
+      "targetFrame": 0,
+      "drawHash": "2de7570b656d70768b9b0254cc09ca2f7940548157d956407fb7ae38db1809a4",
+      "operations": 5
+    },
+    {
+      "name": "frames",
+      "file": "spec/sdk/renders/frames.fc",
+      "seed": 0,
+      "frames": 4,
+      "targetFrame": 2,
+      "drawHash": "b8ecc1b87fb9890ae2f7ca31a45bbdce99e2434d22c3978e3b3c358026b5faf9",
+      "operations": 2
+    },
+    {
+      "name": "example-pong",
+      "file": "examples/pong.fc",
+      "seed": 0,
+      "frames": 30,
+      "targetFrame": 10,
+      "drawHash": "dc65c0b19359d6dc3cc5ee720d4d41624a08c75557001f25cd8b41d0997578f7",
+      "operations": 6
+    },
+    {
+      "name": "example-snake",
+      "file": "examples/snake.fc",
+      "seed": 0,
+      "frames": 30,
+      "targetFrame": 10,
+      "drawHash": "d38fe8e5287cfa2c697c0fa4d9739d951f5e09849f2fd81972feca72cf5816b9",
+      "operations": 4
+    },
+    {
+      "name": "example-flappy",
+      "file": "examples/flappy.fc",
+      "seed": 0,
+      "frames": 30,
+      "targetFrame": 10,
+      "drawHash": "2bd1cc050ded281af2378aa683e685be07054a2b4730cfe6630c2dbbc5bed7ea",
+      "operations": 36
+    },
+    {
+      "name": "example-breakout",
+      "file": "examples/breakout.fc",
+      "seed": 0,
+      "frames": 30,
+      "targetFrame": 10,
+      "drawHash": "df430eea3ff1aa286d179a2f688775ac48dea8c52e464faa3a47eb91f90c4c68",
+      "operations": 44
+    }
+  ]
+}

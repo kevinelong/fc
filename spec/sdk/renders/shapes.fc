@@ -1,0 +1,6 @@
+clear screen to black
+draw rect at 8, 8 size 16, 12 in red
+draw circle at 96, 32 size 12 in blue
+draw line from 0, 127 to 127, 0 in white
+write "A1" at 40, 96 in yellow
+run game with draw

@@ -5,8 +5,53 @@ Started: 2026-12-04 02:09
 
 ## What this turn changed
 
+- sdk/runtime-adapter.mjs: the `render` operation. Runs the same budget as `run`, keeps
+  every executed frame's draw ops (opt-in `collectFrames` in runProgram), and answers for
+  `targetFrame` with canonical `drawOps`, `drawHash` (shared rule), `pixelHash` and the
+  PNG's sha256. `response()` now takes artifacts; a PNG is written only for an explicitly
+  named `options.outputFile`. An unreached target is `fc.render.unreached`, ok:false, no
+  artifact.
+- sdk/raster.mjs (new): deterministic 128x128 RGBA raster - rect/circle/1px line via
+  pixel-centre sampling, text from the page's 3x5 FONT_DATA - and a fixed PNG encoder
+  (8-bit RGBA, filter 0, one zlib stream). No browser, no network, no deps.
+- sdk/scenario.mjs: pixelHash now hashes the rendered last frame (was
+  fc.assertion.unsupported); drawHash uses the shared drawHashOf.
+- sdk/index.mjs: six exports (render added). sdk/cli.mjs: render command, --out FILE,
+  human view, usage. sdk/README.md: render contract, pixelHash meaning, guard list.
+- spec/sdk/render-test.mjs (34 checks) + spec/sdk/renders/{shapes,frames}.fc +
+  spec/sdk/render-goldens.json (6 pinned engine hashes). scenario-test and trace-test
+  surface assertions updated; scenario-test's pixelHash expectation follows the new
+  behaviour.
+- New pending row docs/rows/c2-3-register-the-render-guard.json: tools/checks.mjs is
+  outside this row's declaration, so the guard is not in the aggregate yet.
+
 ## What was measured
+
+- render: 34/34 checks pass (1 surface, 2 envelope, 6 goldens, 3 frames, 6 strict,
+  5 png, 2 scenario, 6 cli, 1 determinism, 2 safety).
+- Goldens: the engine oracle (fc-core-record stepped directly, not through the SDK)
+  reproduces every pinned hash and render matches ops+hash: shapes 2de7570b..., frames
+  b8ecc1b8..., pong dc65c0b1..., snake d38fe8e5..., flappy 2bd1cc05..., breakout df430eea...
+  Target selection: frames.fc targets 0..3 -> rect x [8,12,16,20].
+- PNG: two CLI processes on shapes.fc wrote 638 bytes each, equal, sha
+  045304c6a6e49847d0c44f356092d5f5d3fbb573093bf61ce193b4ad0421425d; signature/IHDR
+  128x128 RGBA(6) checked; artifact.sha256 == file sha == result.png.sha256.
+- Regressions: scenario 59/59, trace 36/36, cli 21/21, schema-check 129/129,
+  core-copy-check OK.
 
 ## Not done, and why
 
+- No registration in tools/checks.mjs: outside sdk/ + spec/sdk/; filed as a pending row.
+- No page-pixel parity: the SDK raster samples pixel centres; Chrome's anti-aliased
+  canvas stays tools/visual-golden.cjs's oracle. Requiring a browser inside the SDK would
+  reintroduce the dependency and Chrome-build-dependent PNG bytes the acceptance rules out.
+- No batch render; no schema change; no version; no merge or push.
+
 ## What is now fragile
+
+- PNG bytes are deflate-deterministic per Node/zlib version, not across versions.
+- sdk/raster.mjs carries a copy of index.html's FONT_DATA; a glyph edit must be mirrored
+  (the guard checks one glyph only).
+- The pinned goldens pin the engine's draw ops at those frames; an engine change re-pins
+  them deliberately.
+- `render` writes the exact path it is given; output-directory confinement is Gate 3 work.

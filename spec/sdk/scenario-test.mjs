@@ -11,8 +11,8 @@
 //   * malformed scenarios exit 2 (a refusal envelope, never a silent weaker test);
 //   * events at the same frame are applied in document order, deterministically.
 //
-// It also exercises all eight version 1 assertion kinds, including the announced
-// unsupported pixelHash, and checks the `test` op stays read-only.
+// It also exercises all eight version 1 assertion kinds - pixelHash now hashes the
+// rendered last frame (C2.3 render) - and checks the `test` op stays read-only.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -71,8 +71,8 @@ function assertCanonical(env) {
   walk(env, '$');
 }
 
-check('envelope', 'the public surface is validate, repair, run, trace, test', () => {
-  assert(canonText(Object.keys(sdk).sort()) === canonText(['repair', 'run', 'test', 'trace', 'validate']),
+check('envelope', 'the public surface is validate, repair, run, trace, render, test', () => {
+  assert(canonText(Object.keys(sdk).sort()) === canonText(['render', 'repair', 'run', 'test', 'trace', 'validate']),
     `sdk/index.mjs exports ${Object.keys(sdk)}`);
 });
 
@@ -241,14 +241,23 @@ check('assertions', 'diagnosticsInclude can pin a real engine error', () => {
   assert(env.diagnostics.filter((d) => d.code === 'fc.runtime.error').length === 2, canonText(env.diagnostics));
 });
 
-check('assertions', 'pixelHash is an announced failure, never a silent pass', () => {
+check('assertions', 'pixelHash hashes the rendered last frame', () => {
+  // C2.3 render supplies the pixel path: the hash is render's `pixelHash` for the same
+  // frame, and a wrong pin fails as an ordinary assertion rather than as unsupported.
+  const rendered = sdk.render({
+    schemaVersion: '1', operation: 'render', source: SOURCE, seed: 0, frames: 6,
+    events: EVENTS, targetFrame: 5,
+  });
+  const good = sdk.test(scenario([{ kind: 'pixelHash', sha256: rendered.result.pixelHash }]));
+  assert(good.ok, canonText(good.diagnostics));
+  assert(good.result.assertions[0].actual === rendered.result.pixelHash, 'the assertion reports a different hash');
+
   const env = sdk.test(scenario([{ kind: 'pixelHash', sha256: PINNED_DRAW }, { kind: 'exitReason', reason: 'frames-exhausted' }]));
   assert(env.ok === false, 'pixelHash must not pass');
-  assert(env.result.assertions[0].unsupported === true, 'the unsupported marker is missing');
   assert(env.result.assertions[1].ok === true, 'the other assertion still runs');
-  const d = env.diagnostics.find((x) => x.code === 'fc.assertion.unsupported');
+  const d = env.diagnostics.find((x) => x.code === 'fc.assertion.failed');
   assert(d && d.severity === 'error', canonText(env.diagnostics));
-  assert(/assertions\[0\] pixelHash: this version has no renderer/.test(d.message), `message ${d.message}`);
+  assert(/assertions\[0\] pixelHash: expected/.test(d.message), `message ${d.message}`);
   const res = cli(['test', '--json'], canonText(scenario([{ kind: 'pixelHash', sha256: PINNED_DRAW }])));
   assert(res.code === protocol.EXIT_CODES.assertionFailed, `CLI exit ${res.code}`);
 });
