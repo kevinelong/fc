@@ -5,8 +5,25 @@ Started: 2026-12-04 02:44
 
 ## What this turn changed
 
+- tools/checks.mjs: one entry, `sdk-render` -> `node spec/sdk/render-test.mjs`, min 34,
+  expect `render: N/N checks pass`, placed after `sdk-trace`. No other product file.
+- docs/evidence/c2-3-register-the-render-guard.md: this turn's evidence.
+
 ## What was measured
+
+- `node spec/sdk/render-test.mjs` -> `render: 34/34 checks pass`, exit 0.
+- `node tools/checks.mjs --only sdk-render` -> ok, 0.8s, exit 0; `--list` names it.
+- Wrong first pinned drawHash (zeroed body, goldens restored after) -> entry FAIL, exit 1,
+  `render: 33/34 checks pass`; `git status` clean of the goldens afterwards.
 
 ## Not done, and why
 
+- No full `node tools/checks.mjs` sweep: outside the acceptance and unchanged by one
+  appended array element; the selection and summary are proven directly.
+
 ## What is now fragile
+
+- Floor 34, not equality: a legitimate new check keeps the entry green; an accidental loss
+  only bites below 34 (same trade as sdk-cli/scenario/trace).
+- The regex depends on the harness's `render: ` summary prefix; a rename fails loudly as
+  "no summary line", which is the intended direction.
