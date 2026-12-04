@@ -1,0 +1,12 @@
+# Register the scenario guard in the aggregate - c2-1-register-the-scenario-guard
+
+Task: c2-1-register-the-scenario-guard
+Started: 2026-12-04 00:39
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
