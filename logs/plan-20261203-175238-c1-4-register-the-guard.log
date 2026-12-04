@@ -33,3 +33,4 @@ Working...
 
 exit=0 minutes=5
 measured: c1-4-register-the-guard ran 295.5 s - the ledger records 4.93 minute(s), minutes_source=measured
+bookkeeping: committed logs/brief-c1-4-register-the-guard-20261203-175239.md, logs/plan-20261203-175238-c1-4-register-the-guard.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured c1-4-register-the-guard)'
