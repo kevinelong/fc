@@ -55,6 +55,11 @@ const CHECKS = [
   { name: 'mirror', cwd: SPIKE, run: 'node transpile-mirror.mjs', min: 1, expect: same('transpile-mirror: .*· OK$') },
   { name: 'fuzz', cwd: SPIKE, run: 'node fuzz.mjs 500 1', min: 400, expect: same(`fuzz: (\\d+)/\\1 programs match`) },
   { name: 'heal', cwd: ROOT, run: 'node spec/heal/eval.mjs', min: 0, expect: same(`Phase 3 floor: .*(valid|matches)`) },
+  // The SDK contract (C1.1-C1.3) grew a guard - spec/sdk/cli-test.mjs - that nothing but a
+  // person typing its path ran, so a regression could sit green. C1.4 registers that guard
+  // rather than restating its cases: one entry, its own summary, and a minimum so a silent
+  // or 0/0 run fails here as it would anywhere else.
+  { name: 'sdk-cli', cwd: ROOT, run: 'node spec/sdk/cli-test.mjs', min: 21, expect: same(`cli: (\\d+)/\\1 checks pass`) },
   // The WASM ABI doc drifted from the core once (a binary buffer it never emitted), and both
   // sides are machine-readable — the emitted `op` set and the exports the host calls — so the
   // mismatch is checked rather than trusted.

@@ -5,6 +5,24 @@ and the commit. Plans are marked in place (`✅ SHIPPED` / `⬜ remaining`) as t
 complete; this file tracks the cross-plan view. Blocking decisions live in
 [OPEN-QUESTIONS.md](./OPEN-QUESTIONS.md).
 
+## 2026-12-03 — the SDK CLI guard joins the aggregate (32 checks)
+
+**(a) `spec/sdk/cli-test.mjs` was a guard no aggregate ran.** It proved stdin/file input, one JSON
+document on stdout, and every exit-code path (21/21, exit 0), but nothing except a person typing
+its path executed it, so a regression in `sdk/` could pass unnoticed. `tools/checks.mjs` now carries
+one entry — `{ name: 'sdk-cli', cwd: ROOT, run: 'node spec/sdk/cli-test.mjs', min: 21 }` — with the
+guard's own summary as the assertion; the guard's cases are not copied or reimplemented.
+
+**(b) Measured, with the probes that make the entry bite.** `node tools/checks.mjs --only sdk-cli`
+→ `sdk-cli ok`, `1 passed · 0 failed · 0 skipped of 1`, exit 0. A silent `cli: 0/0 checks pass`
+summary fails with `0 cases (min 21)`; disabling the adapter (`sdk/index.mjs`) makes the guard fail
+and the aggregate report `sdk-cli FAIL`, so the entry is not a rubber stamp. `--list` is 32 entries.
+Evidence: `docs/evidence/c1-4-register-the-guard.md`. (this commit)
+
+**(c) Count claims updated where this row declares them** — `CONTRIBUTING.md` and the
+pick-up view in `docs/HANDOFF.md` now say 32. README's `31/31` is outside this row's declaration and
+is left to the driver rather than written into a path the scope gate would block.
+
 ## 2026-12-01 — the checks gate is green on this machine again: two harnesses fixed, nothing relaxed
 
 **(a) `spike-golden` never saw the page, because this Chrome writes nothing for `--dump-dom`.** The
