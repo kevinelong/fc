@@ -34,3 +34,4 @@ measured: c1-4-register-the-guard - kept, because it already records 4.93 minute
 bookkeeping: committed logs/brief-c1-4-register-the-guard-20261203-230454.md, logs/gate-c1-4-register-the-guard-20261203-230746-670.txt, logs/plan-20261203-230452-c1-4-register-the-guard.log, logs/plan-heartbeat.json as 'plan: bookkeeping (before merging c1-4-register-the-guard)'
 installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
 row: c1-4-register-the-guard is done at 4d24a55af, the commit main carries - the status and its evidence in one write
+bookkeeping: committed logs/gate-c1-4-register-the-guard-merged-20261203-230957-730.txt, logs/plan-20261203-230452-c1-4-register-the-guard.log as 'plan: bookkeeping (done c1-4-register-the-guard at 4d24a55af, runner 58ab1b987)'
