@@ -104,14 +104,19 @@ function exitCodeFor(env) {
 function human(env) {
   const result = env.result || {};
   const facts = [];
+  // A refusal before execution (a denied capability, a malformed request) carries no
+  // verdict and no program state, so those facts are omitted rather than printed as "?"
+  // or "undefined" - the diagnostics below are the whole answer.
   if (env.operation === 'run') {
-    facts.push(result.exitReason || '?');
+    if (result.exitReason) facts.push(result.exitReason);
     facts.push(`${env.metrics.framesCompleted}/${env.metrics.framesRequested} frames`);
   } else if (env.operation === 'trace') {
-    const t = result.trace || {};
-    facts.push(result.exitReason || '?');
+    if (result.exitReason) facts.push(result.exitReason);
     facts.push(`${env.metrics.framesCompleted}/${env.metrics.framesRequested} frames`);
-    facts.push(`${Array.isArray(t.events) ? t.events.length : 0} events${t.truncated ? ' (truncated)' : ''}`);
+    if (result.trace) {
+      const t = result.trace;
+      facts.push(`${Array.isArray(t.events) ? t.events.length : 0} events${t.truncated ? ' (truncated)' : ''}`);
+    }
   } else if (env.operation === 'render') {
     if (result.exitReason) facts.push(result.exitReason);
     if (typeof result.targetFrame === 'number') {
@@ -124,8 +129,8 @@ function human(env) {
     if (result.source && result.source.sha256) facts.push(`source ${result.source.sha256.slice(0, 12)}`);
     if (env.artifacts.length) facts.push(`wrote ${env.artifacts[0].path}`);
   } else if (env.operation === 'test') {
-    facts.push(`${result.passed}/${result.total} assertions`);
-    facts.push(result.exitReason || '?');
+    if (typeof result.total === 'number') facts.push(`${result.passed}/${result.total} assertions`);
+    if (result.exitReason) facts.push(result.exitReason);
   } else if (env.operation === 'repair') {
     const n = Array.isArray(result.changes) ? result.changes.length : 0;
     facts.push(n === 0 ? 'no changes' : `${n} change${n === 1 ? '' : 's'}`);

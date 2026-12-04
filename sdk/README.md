@@ -188,6 +188,39 @@ drift.
   from `file://` in headless Chrome with the network emulated offline and every DNS
   lookup refused, and asserts zero non-`file://` requests while the canvas changes.
 
+## Capabilities
+
+Version 1 grants no external effect, and the plan's rule is deny-by-default: network,
+storage, multiplayer, audio and hosted mutations are refused unless a request asks for one,
+and version 1 refuses it even then. `sdk/capability.mjs` is the one enforcement point and
+`sdk/protocol.mjs` names the five.
+
+| Capability | What asks for it |
+|---|---|
+| `network` | `join game "x" room "y"` - the relay socket |
+| `storage` | `save ... as ...`, and `load` in an expression - the device store |
+| `multiplayer` | `join game`, `broadcast` |
+| `audio` | `play sound`, `play music`, `stop sound`, `stop music`, `define sound`, `song` |
+| `hostedMutations` | a request or scenario declaration; version 1's language has no construct that would mutate hosted state |
+
+A denial is a verdict, not a malformed request: the envelope is `ok: false` with one
+`fc.capability.denied` error per refused capability - the name quoted in the message, and
+the source line when the source is what asked - and the CLI exits 1. A refused envelope's
+metrics are all zero and it carries no program state, so nothing ran and no effect can have
+fallen through to a live host. Declaring `true` for any of the five is refused the same way
+in every operation, so neither source text nor a declaration can enable one.
+
+Every result carries `capabilities`: `requested` (declared `true`), `used` (a construct the
+source contains), `denied` (refused for this request) and `granted` (always empty in
+version 1). `validate`, `run`, `trace` and `test` refuse a source use, because their verdict
+is the program's own behaviour. The artifact operations say so in the record instead:
+`render` refuses `storage` - a program that writes the engine's process store would make two
+identical requests return different pixels - and reports `audio`, `network` and
+`multiplayer` as used, because it never performs them; `export-html` transpiles and writes a
+document and executes nothing, so it reports `used` and refuses only declarations; `repair`
+only suggests text. `sdk/capability.mjs`'s header records why that split is the one the
+frozen C2.3 and C2.4 pins allow.
+
 ## CLI
 
 ```sh
@@ -246,6 +279,7 @@ node spec/sdk/scenario-test.mjs  # the test operation: assertions, determinism, 
 node spec/sdk/trace-test.mjs   # the trace operation: debugger parity, the limit, determinism
 node spec/sdk/render-test.mjs  # the render operation: engine goldens, frame choice, PNG bytes
 node spec/sdk/export-test.mjs  # the export operation: the page's exporter, pins, headless open, no network
+node spec/sdk/capability-test.mjs  # capabilities: the five names, source uses, declarations, exit codes
 ```
 
 `cli-test.mjs` spawns the CLI as a process for stdin and file input, the one-document

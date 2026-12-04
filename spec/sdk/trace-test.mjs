@@ -141,7 +141,7 @@ check('envelope', 'a trace is one canonical envelope with the trace payload', ()
   const env = sdk.trace(request(sourceOf('game.fc')));
   assertEnvelope(env, 'trace');
   assertCanonical(env);
-  assert(canonText(Object.keys(env.result)) === canonText(['eventsApplied', 'exitReason', 'say', 'trace', 'vars']),
+  assert(canonText(Object.keys(env.result)) === canonText(['capabilities', 'eventsApplied', 'exitReason', 'say', 'trace', 'vars']),
     `result keys ${Object.keys(env.result)}`);
   assert(canonText(Object.keys(env.result.trace)) === canonText(TRACE_KEYS), `trace keys ${Object.keys(env.result.trace)}`);
   assert(Array.isArray(env.result.trace.events), 'trace.events is not an array');

@@ -5,8 +5,61 @@ Started: 2026-12-04 03:24
 
 ## What this turn changed
 
+- `sdk/capability.mjs` (new): `checkCapabilities`, `scanSource` (AST -> capability, with
+  line), `capabilityGate` (refusals + the record), `CONSTRUCTS`, `DENIED_CODE`.
+- `sdk/runtime-adapter.mjs`: `checkSource` validates `capabilities`; validate, repair, run,
+  trace, render call the gate before executing; results carry `capabilities`;
+  `capabilityRefusal` is exported as the internal seam.
+- `sdk/scenario.mjs`: `test` gates on request and scenario declarations; its local
+  `checkCapabilities` copy deleted (one implementation now).
+- `sdk/export.mjs`: reports `used`, refuses declarations, executes nothing.
+- `sdk/cli.mjs`: a refusal's human view no longer prints `?` / `undefined` for facts it
+  does not have (run/trace/test); the diagnostic line is the answer.
+- `sdk/README.md`: Capabilities section + the guard in the list.
+- `spec/sdk/capability-test.mjs` (new): 50 checks.
+- `spec/sdk/scenario-test.mjs`, `trace-test.mjs`, `export-test.mjs`: result-key assertions
+  now include `capabilities` (the key set changed; nothing loosened).
+- `docs/rows/c3-1-register-the-guard.json` (new, pending, worker): tools/checks.mjs is
+  outside this row's declaration.
+
+No schema changed, no version written. Operation split: conduct operations
+(validate/run/trace/test) refuse all five; render refuses storage only (process store ->
+non-deterministic frames) and reports audio/network/multiplayer; export-html and repair
+refuse declarations only. Reason in sdk/capability.mjs's header: the frozen C2.3/C2.4 pins
+render/export programs that use audio and broadcast, and neither operation performs those
+effects.
+
 ## What was measured
+
+- `node spec/sdk/capability-test.mjs` -> `50/50 checks pass - 16 names, 15 refused,
+  12 declarations, 5 determinism, 2 safety`, exit 0.
+- Before (main tree, HEAD 5a90bc4): `run` of `join game` -> `ok=true vars={peers:[],score:7}`;
+  `capabilities:{network:true,teleport:true}` accepted silently. After: refused with
+  `fc.capability.denied` (exit 1) and `fc.request.invalid` for `teleport`.
+- Probes: delete run's gate -> 35/50 (15 failures); allow audio -> 44/50 (6); drop the name
+  from the message -> 26/50 (24).
+- Unchanged: schema-check 129/129 + 16 contract checks; cli 21/21; scenario 59/59;
+  trace 36/36; render 34/34; export 25/26 here (26/26 with the fixture at its stored LF
+  bytes - pre-existing CRLF pin, proof in the evidence file).
+- Cost: scanSource 0.037/0.178/0.310 ms for 7/72/155-line sources (200 runs each).
 
 ## Not done, and why
 
+- `tools/checks.mjs` entry: outside the declaration -> filed as
+  `docs/rows/c3-1-register-the-guard.json` (min 50, no chrome needed).
+- The export guard's CRLF source pin: pre-existing, already fixed-and-blocked on
+  `c2-4-register-the-export-guard` (f39728d) for touching files outside its declaration.
+  Reported in the evidence, not fixed here.
+- Granting a capability: version 1 grants none, so `granted` is always `[]`. Deliberate.
+
 ## What is now fragile
+
+- `render`'s audio exemption is a policy choice tied to the C2.3 pins; if a later row
+  re-pins render on capability-free examples, reconsider it in one place (capability.mjs).
+- The result-key assertions in three guards list `capabilities`; a new result key breaks
+  them by design (they are exact-set, intentionally).
+- `scanSource` keys on parser node types; a parser rename (`net_join`, `play_sound`, ...)
+  silently drops that construct from the table. `capability-test.mjs`'s names group is the
+  tripwire - it compares the construct table with the five names, but it cannot see a node
+  type that stopped existing. A parse-only change would need a new construct spelling added
+  there too.

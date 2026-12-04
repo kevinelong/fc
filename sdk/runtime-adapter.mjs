@@ -30,6 +30,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 import * as protocol from './protocol.mjs';
+import { capabilityGate, checkCapabilities } from './capability.mjs';
 import {
   parse, Runtime, __CMDS, __step, __setKey, __setMouse, __bindRT,
 } from '../spec/port/spike/fc-core-record.mjs';
@@ -107,6 +108,17 @@ export function refused(operation, message, code = 'fc.request.invalid') {
   return response(operation, false, [diagnostic(code, 'error', message)], {}, zeroMetrics());
 }
 
+// A capability denial is a verdict, not a malformed request: the envelope is ok:false with
+// one `fc.capability.denied` error per refused capability, and the zero metrics are the
+// proof the operation never executed. `sdk/capability.mjs` owns the rule; this is its
+// envelope.
+function capabilityRefusal(operation, gate, extra) {
+  return response(
+    operation, false, gate.diagnostics,
+    Object.assign({ capabilities: gate.record }, extra || {}), zeroMetrics(),
+  );
+}
+
 // ---------------------------------------------------------------------------
 // input checks
 // ---------------------------------------------------------------------------
@@ -120,7 +132,7 @@ export function checkSource(operation, request) {
   if (request.schemaVersion !== protocol.SCHEMA_VERSION) return `schemaVersion must be "${protocol.SCHEMA_VERSION}"`;
   if (request.operation !== operation) return `operation must be "${operation}"`;
   if (typeof request.source !== 'string' || request.source.length === 0) return 'source must be a non-empty string';
-  return null;
+  return checkCapabilities(request.capabilities, 'capabilities');
 }
 
 // The event shapes are closed per type (request.schema.json#/$defs/event): a misspelled
@@ -289,6 +301,9 @@ export function validate(request) {
   const problem = checkSource('validate', request);
   if (problem) return refused('validate', problem);
 
+  const gate = capabilityGate('validate', [request.capabilities], request.source);
+  if (gate.diagnostics.length) return capabilityRefusal('validate', gate, { valid: false });
+
   const diagnostics = lint(request.source).map(lintDiagnostic);
   const out = runProgram(request.source, 0, VALIDATE_FRAMES, []);
   if (out.threw) diagnostics.push(diagnostic('fc.runtime.error', 'error', `the program threw: ${out.threw}`));
@@ -296,7 +311,7 @@ export function validate(request) {
 
   const ok = !hasError(diagnostics);
   return response(
-    'validate', ok, diagnostics, { valid: ok },
+    'validate', ok, diagnostics, { valid: ok, capabilities: gate.record },
     { framesRequested: VALIDATE_FRAMES, framesCompleted: out.completed, operations: 0 },
   );
 }
@@ -312,6 +327,9 @@ export function repair(request) {
   const problem = checkSource('repair', request);
   if (problem) return refused('repair', problem);
 
+  const gate = capabilityGate('repair', [request.capabilities], request.source);
+  if (gate.diagnostics.length) return capabilityRefusal('repair', gate);
+
   const { code, changes, remaining } = heal(request.source);
   const diagnostics = changes.map((c) => diagnostic(
     'fc.repair.change', 'info', c.reason, { line: c.line },
@@ -325,6 +343,7 @@ export function repair(request) {
       source: code,
       unchanged: changes.length === 0,
       changes: changes.map((c) => ({ line: c.line, from: c.from, to: c.to, reason: c.reason })),
+      capabilities: gate.record,
     },
     zeroMetrics(),
   );
@@ -390,6 +409,9 @@ export function run(request) {
   const eventProblem = checkEvents(request.events);
   if (eventProblem) return refused('run', eventProblem);
 
+  const gate = capabilityGate('run', [request.capabilities], request.source);
+  if (gate.diagnostics.length) return capabilityRefusal('run', gate);
+
   const out = runProgram(request.source, request.seed, request.frames, request.events);
   const { exitReason, diagnostics, eventsApplied } = outcome(out, request.frames, request.events.length);
 
@@ -401,6 +423,7 @@ export function run(request) {
       vars: out.vars,
       say: out.say,
       eventsApplied,
+      capabilities: gate.record,
     },
     { framesRequested: request.frames, framesCompleted: out.completed, operations: 0 },
   );
@@ -436,6 +459,9 @@ export function render(request, options) {
   if (outputFile !== null && (typeof outputFile !== 'string' || outputFile.length === 0)) {
     return refused('render', 'outputFile must be a non-empty string');
   }
+
+  const gate = capabilityGate('render', [request.capabilities], request.source);
+  if (gate.diagnostics.length) return capabilityRefusal('render', gate);
 
   const out = runProgram(request.source, request.seed, request.frames, request.events, true);
   const { exitReason, diagnostics, eventsApplied } = outcome(out, request.frames, request.events.length);
@@ -484,6 +510,7 @@ export function render(request, options) {
         height: protocol.SCREEN.height,
         sha256: crypto.createHash('sha256').update(png).digest('hex'),
       },
+      capabilities: gate.record,
     },
     { framesRequested: request.frames, framesCompleted: out.completed, operations: drawOps.length },
     artifacts,
@@ -639,6 +666,9 @@ export function trace(request) {
       `traceLimit must be an integer in 1..${protocol.TRACE_LIMIT_MAX} - the limit is explicit, never defaulted`);
   }
 
+  const gate = capabilityGate('trace', [request.capabilities], request.source);
+  if (gate.diagnostics.length) return capabilityRefusal('trace', gate);
+
   const out = traceProgram(request.source, request.seed, request.frames, request.events, request.traceLimit);
   const { exitReason, diagnostics, eventsApplied } = outcome(out, request.frames, request.events.length);
 
@@ -656,6 +686,7 @@ export function trace(request) {
         limit: request.traceLimit,
         truncated: out.truncated,
       },
+      capabilities: gate.record,
     },
     {
       framesRequested: request.frames,
@@ -671,4 +702,4 @@ export function trace(request) {
 // Exported so the scenario runner validates and executes with exactly the rules above
 // (one event checker, one canonical envelope, one run verdict) instead of a copy that
 // can drift. sdk/index.mjs still exposes only the public operations.
-export { response, diagnostic, canonical, checkEvents, runProgram, outcome };
+export { response, diagnostic, canonical, checkEvents, runProgram, outcome, capabilityRefusal };

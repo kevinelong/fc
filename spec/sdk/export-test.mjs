@@ -280,7 +280,7 @@ check('surface', 'the result records the source and runtime identities', () => {
   const source = sourceOf(PONG);
   const env = sdk.exportHtml(exportRequest(source));
   const r = env.result;
-  assert(same(Object.keys(r), ['html', 'runtime', 'shipped', 'source']), `result keys ${Object.keys(r)}`);
+  assert(same(Object.keys(r), ['capabilities', 'html', 'runtime', 'shipped', 'source']), `result keys ${Object.keys(r)}`);
   assert(r.source.sha256 === sha256(Buffer.from(source, 'utf8')), `source.sha256 ${r.source.sha256}`);
   assert(r.source.bytes === Buffer.byteLength(source, 'utf8'), `source.bytes ${r.source.bytes}`);
   assert(r.runtime.version === RUNTIME_VERSION, `runtime.version ${r.runtime.version} != ${RUNTIME_VERSION}`);
