@@ -35,3 +35,4 @@ bookkeeping: committed logs/brief-c3-2-register-the-guard-20261204-040946.md, lo
 bookkeeping: committed logs/gate-c3-2-register-the-guard-20261204-041108-737.txt, logs/plan-20261204-040945-c3-2-register-the-guard.log as 'plan: bookkeeping (before merging c3-2-register-the-guard)'
 installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
 row: c3-2-register-the-guard is done at 2080a53f0, the commit main carries - the status and its evidence in one write
+bookkeeping: committed logs/gate-c3-2-register-the-guard-merged-20261204-041320-067.txt, logs/plan-20261204-040945-c3-2-register-the-guard.log as 'plan: bookkeeping (done c3-2-register-the-guard at 2080a53f0, runner dc1f2cfd5)'
