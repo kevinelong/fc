@@ -1,1 +1,1 @@
-agent-plan-loop: 0 task(s) done, master tests RED
+agent-plan-loop: 0 task(s) done, master tests green; refused (a kept tree holds real work): c1-3-json-cli
