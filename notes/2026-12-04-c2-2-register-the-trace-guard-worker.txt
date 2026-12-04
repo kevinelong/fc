@@ -1,0 +1,12 @@
+# Register the trace guard in the aggregate - c2-2-register-the-trace-guard
+
+Task: c2-2-register-the-trace-guard
+Started: 2026-12-04 01:45
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
