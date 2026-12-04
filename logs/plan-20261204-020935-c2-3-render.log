@@ -32,3 +32,4 @@ bookkeeping: committed logs/brief-c2-3-render-20261204-020936.md, logs/plan-2026
 bookkeeping: committed logs/gate-c2-3-render-20261204-021616-121.txt, logs/plan-20261204-020935-c2-3-render.log as 'plan: bookkeeping (before merging c2-3-render)'
 installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
 row: c2-3-render is done at 9aef17a6f, the commit main carries - the status and its evidence in one write
+bookkeeping: committed logs/gate-c2-3-render-merged-20261204-021825-496.txt, logs/plan-20261204-020935-c2-3-render.log as 'plan: bookkeeping (done c2-3-render at 9aef17a6f, runner 1538cdab8)'
