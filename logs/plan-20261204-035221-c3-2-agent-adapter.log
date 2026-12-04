@@ -15,3 +15,6 @@ Working...
 exit=0 minutes=9
 measured: c3-2-agent-adapter ran 534.3 s - the ledger records 8.9 minute(s), minutes_source=measured
 bookkeeping: committed logs/brief-c3-2-agent-adapter-20261204-035222.md, logs/plan-20261204-035221-c3-2-agent-adapter.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured c3-2-agent-adapter)'
+bookkeeping: committed logs/gate-c3-2-agent-adapter-20261204-040118-787.txt, logs/plan-20261204-035221-c3-2-agent-adapter.log as 'plan: bookkeeping (before merging c3-2-agent-adapter)'
+installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
+row: c3-2-agent-adapter is done at 4c736efd9, the commit main carries - the status and its evidence in one write

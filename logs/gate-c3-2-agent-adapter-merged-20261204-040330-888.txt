@@ -1,0 +1,40 @@
+﻿
+check            detail
+tokenize       ok    0.1s
+ast            ok    0.2s
+exec           ok    0.1s
+draw           ok    0.1s
+examples       ok    0.9s
+dump-vars      ok    0.5s
+frames         ok    0.1s
+smoke          ok    0.6s
+mp-smoke       ok    0.2s
+shape          ok    0.1s
+err            ok    0.3s
+transpile      ok    0.1s
+embed          ok    0.1s
+core-copy      ok    0.1s
+mirror         ok    0.1s
+fuzz           ok    0.1s
+heal           ok    0.2s
+sdk-cli        ok    1.0s
+sdk-scenario   ok    0.7s
+sdk-trace      ok    0.5s
+sdk-render     ok    0.8s
+sdk-capability ok    0.4s
+wasm-doc       ok    0.1s
+learn-recipes  ok    0.1s
+reference-docs ok    0.1s
+release-check  ok    0.4s
+a11y           ok    8.8s
+visual-golden  ok    15.2s
+visual-golden-cvdok    15.3s
+spike-golden   ok    2.3s
+huntd-limits   ok    2.4s
+ui-check       ok    49.2s
+class-e2e      ok    12.3s
+share-e2e      ok    1.2s
+api-e2e        ok    1.2s
+app-api-e2e    ok    14.1s
+
+36 passed ┬╖ 0 failed ┬╖ 0 skipped of 36
