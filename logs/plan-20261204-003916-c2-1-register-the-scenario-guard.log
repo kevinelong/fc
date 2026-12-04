@@ -26,3 +26,4 @@ bookkeeping: committed logs/brief-c2-1-register-the-scenario-guard-20261204-0039
 bookkeeping: committed logs/gate-c2-1-register-the-scenario-guard-20261204-004106-316.txt, logs/plan-20261204-003916-c2-1-register-the-scenario-guard.log as 'plan: bookkeeping (before merging c2-1-register-the-scenario-guard)'
 installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
 row: c2-1-register-the-scenario-guard is done at 6605a7922, the commit main carries - the status and its evidence in one write
+bookkeeping: committed logs/gate-c2-1-register-the-scenario-guard-merged-20261204-004316-493.txt, logs/plan-20261204-003916-c2-1-register-the-scenario-guard.log as 'plan: bookkeeping (done c2-1-register-the-scenario-guard at 6605a7922, runner bc5955302)'
