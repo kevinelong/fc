@@ -1,9 +1,9 @@
 {
-    "task":  "c2-1-register-the-scenario-guard",
-    "branch":  "plan/c2-1-register-the-scenario-guard",
-    "tree":  "C:\\Users\\kevin\\fc-work\\c2-1-register-the-scenario-guard",
-    "started":  "2026-12-04 00:39:18",
-    "elapsed":  105,
-    "pid":  9988,
+    "task":  "c2-2-trace",
+    "branch":  "plan/c2-2-trace",
+    "tree":  "C:\\Users\\kevin\\fc-work\\c2-2-trace",
+    "started":  "2026-12-04 01:08:37",
+    "elapsed":  511,
+    "pid":  32060,
     "alive":  true
 }

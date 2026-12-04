@@ -1,1 +1,24 @@
 task c2-2-trace: C2.2 Trace
+store: linked 'node_modules' from C:\Users\kevin\fc\node_modules as a junction at C:\Users\kevin\fc-work\c2-2-trace\node_modules - this round did not install it
+store: linked 'apid/node_modules' from C:\Users\kevin\fc\apid\node_modules as a junction at C:\Users\kevin\fc-work\c2-2-trace\apid\node_modules - this round did not install it
+store: linked 'huntd/node_modules' from C:\Users\kevin\fc\huntd\node_modules as a junction at C:\Users\kevin\fc-work\c2-2-trace\huntd\node_modules - this round did not install it
+store: linked 'spec/port/spike/target' from C:\Users\kevin\fc\spec\port\spike\target as a junction at C:\Users\kevin\fc-work\c2-2-trace\spec\port\spike\target - this round did not install it
+budget: 40 minute(s) for c2-2-trace (size medium; the loop's -Minutes is 60)
+wall: c2-2-trace ran 525.2 s (session start to exit)
+tree settled: c2-2-trace was read 2 time(s) over 569 ms and gave two identical readings 500 ms apart; 0 path(s) in it
+C2.2 landed on `plan/c2-2-trace` (3 commits, tree clean), with the tree's status note recorded in the loop's store.
+
+**What it does.** `trace` exposes the step debugger's own statement trace: the engine's `_trace` recording (one `{line, vars}` per top-level statement, `_snapshotVars`' display strings, plus the debugger's `final` end-state entry) over the debugger's span GÇö setup, then the game loop's function bodies, not a live frame GÇö with each entry stamped with its frame and the request's required `traceLimit` enforced by the recorder (`sdk/runtime-adapter.mjs`, `sdk/index.mjs`, `sdk/cli.mjs`, `sdk/README.md`).
+
+**Why that span.** Measured on `f_frames.fc`: a live frame's first snapshot carries `peers`/`connected` and applies animations; the debugger's does not. So only the debugger's span can satisfy the acceptance, and the README states what that means (a `when key` handler is not stepped, because the debugger does not step it).
+
+**Verification, run after the last edit:** `node spec/sdk/trace-test.mjs` **36/36** (2 envelope, 5 debugger, 4 frames, 6 limit, 5 verdict, 8 strict, 1 determinism, 4 cli, 1 safety); the guard compares SDK trace == a transcription of `index.html:5942-5979` == the committed `spec/sdk/traces/*.trace.json`, entry for entry. Limit: `traceLimit: 4` on `game.fc` records 4 events + the end-state entry, `truncated: true`, framesTraced 1, one `fc.warning.trace`, `ok: true`; `6000` records 6000 in 32 ms; `6001` and undefined/0/1.5/`"10"` refused; three in-process and three CLI processes byte-identical. Regressions: scenario 59/59, runtime-adapter 251/251, cli 21/21, schema-check 129/129, core-copy-check OK. Evidence: `docs/evidence/c2-2-trace.md`.
+
+**Filed, not done:** `docs/rows/c2-2-register-the-trace-guard.json` (pending, worker) GÇö `tools/checks.mjs` is outside this row's declaration, so the new guard is not yet in the aggregate. No version, no merge, no push.
+
+C2.2 trace landed: engine-recorded statement lines and formatted snapshots over the debugger's span, entry-for-entry equal to `runDebugTrace` on pinned fixtures, with a required limit and explicit truncation; 36/36 guard, all neighbouring guards green.
+
+Working...
+
+exit=0 minutes=9
+measured: c2-2-trace ran 525.2 s - the ledger records 8.75 minute(s), minutes_source=measured
