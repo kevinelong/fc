@@ -1,1 +1,33 @@
 task c1-4-register-the-guard: C1.4 Register the guard
+archived: c1-4-register-the-guard - the kept tree held 2 commit(s) changing docs/evidence/c1-4-register-the-guard.md, docs/rows/c1-4-register-the-guard.json, logs/brief-c1-4-register-the-guard-20261203-175239.md, logs/gate-c1-4-register-the-guard-20261203-175736-637.txt, logs/gate-master-20261203-175945-932.txt; its commits are on plan-stale/c1-4-register-the-guard-20261203-230453, the tree is gone, and the row starts fresh
+store: linked 'node_modules' from C:\Users\kevin\fc\node_modules as a junction at C:\Users\kevin\fc-work\c1-4-register-the-guard\node_modules - this round did not install it
+store: linked 'apid/node_modules' from C:\Users\kevin\fc\apid\node_modules as a junction at C:\Users\kevin\fc-work\c1-4-register-the-guard\apid\node_modules - this round did not install it
+store: linked 'huntd/node_modules' from C:\Users\kevin\fc\huntd\node_modules as a junction at C:\Users\kevin\fc-work\c1-4-register-the-guard\huntd\node_modules - this round did not install it
+store: linked 'spec/port/spike/target' from C:\Users\kevin\fc\spec\port\spike\target as a junction at C:\Users\kevin\fc-work\c1-4-register-the-guard\spec\port\spike\target - this round did not install it
+budget: 40 minute(s) for c1-4-register-the-guard (size medium; the loop's -Minutes is 60)
+wall: c1-4-register-the-guard ran 171 s (session start to exit)
+tree settled: c1-4-register-the-guard was read 2 time(s) over 573 ms and gave two identical readings 500 ms apart; 0 path(s) in it
+Registered the existing SDK guard in the aggregate; nothing reimplemented.
+
+**Change** (commit `5e8ac98`):
+- `tools/checks.mjs`: one entry G«ˆ `sdk-cli`, `run: node spec/sdk/cli-test.mjs`, `min: 21`, summary `/cli: (\d+)/\1 checks pass/`. The guard's 21 cases are untouched.
+- `CONTRIBUTING.md`, `docs/HANDOFF.md`: live count 31 GÂ∆ 32. `docs/STATUS.md`: new dated entry; historical `31 passed` records left as measured.
+- Row's acceptance corrected (it carried R0.3's deploy text pasted onto C1.4) to the plan's registration requirement; note now states change + reasoning.
+- Evidence: `docs/evidence/c1-4-register-the-guard.md`.
+
+**Checks after the last edit**:
+- `node spec/sdk/cli-test.mjs` GÂ∆ `cli: 21/21 checks pass - 8 input, 2 human, 11 exit`, exit 0.
+- `node tools/checks.mjs --list | wc -l` GÂ∆ 32; `rg sdk` GÂ∆ `sdk-cli`.
+- `node tools/checks.mjs --only sdk-cli` GÂ∆ `sdk-cli ok 1.1s`, 1 passed, 0 skipped, exit 0.
+- Mismatch refusals by name: `schemaVersion` "0" and "2" GÂ∆ exit 2 `schemaVersion must be "1"`; run-doc-under-validate GÂ∆ exit 2 `operation must be "validate"`.
+- Probes: silent `cli: 0/0` GÂ∆ aggregate FAIL `0 cases (min 21)`; `sdk/index.mjs` throwing GÂ∆ guard 20/21 and entry FAIL; `sdk/runtime-adapter.mjs` removed GÂ∆ guard exit 1 and entry FAIL. All restored; guard green again.
+- `node --check tools/checks.mjs` ok; row JSON parses; tree clean.
+
+**Known limitation**: `README.md:100` still prints `31/31`; it is outside this row's declared files, so updating it would block the merge G«ˆ left for a row that declares it. Plan-status recorded the one-line result; status untouched.
+
+Summary: C1.4 done G«ˆ `spec/sdk/cli-test.mjs` is registered as `sdk-cli` (min 21) in `tools/checks.mjs`, count claims are 32, and both the probe-red and normal-green paths are measured.
+
+Working...
+
+exit=0 minutes=3
+measured: c1-4-register-the-guard - kept, because it already records 4.93 minute(s) measured; this round's 171 s is not recorded (the first measurement stands)
