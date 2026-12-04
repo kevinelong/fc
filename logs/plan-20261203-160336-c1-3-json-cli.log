@@ -1,1 +1,28 @@
 task c1-3-json-cli: C1.3 JSON CLI
+store: linked 'node_modules' from C:\Users\kevin\fc\node_modules as a junction at C:\Users\kevin\fc-work\c1-3-json-cli\node_modules - this round did not install it
+store: 'apid' was already in C:\Users\kevin\fc-work\c1-3-json-cli\apid; this round linked nothing for it
+store: 'huntd' was already in C:\Users\kevin\fc-work\c1-3-json-cli\huntd; this round linked nothing for it
+budget: 40 minute(s) for c1-3-json-cli (size medium; the loop's -Minutes is 60)
+wall: c1-3-json-cli ran 336.3 s (session start to exit)
+tree settled: c1-3-json-cli was read 2 time(s) over 563 ms and gave two identical readings 500 ms apart; 0 path(s) in it
+Work is committed on `plan/c1-3-json-cli` (`51e4e99`), tree clean; the row's result note is in the store with its status untouched.
+
+**What landed**
+- `sdk/cli.mjs` GÇö `validate`, `repair`, `run`; request from a file argument, stdin, or `-`; `--json` = exactly one canonical envelope on stdout with an empty stderr; human view otherwise; exit codes from `protocol.EXIT_CODES` mapped from the envelope's diagnostic codes (`fc.request.invalid` GåÆ 2, `fc.internal` GåÆ 3, else verdict 0/1).
+- `sdk/runtime-adapter.mjs` GÇö one new writer, `failedEnvelope(operation, code, message)`, shared by the adapter's refusals and the CLI's own non-verdicts; `sdk/index.mjs` still exports exactly three operations.
+- `spec/sdk/cli-test.mjs` GÇö the guard. Exit 3 is reached with a temporary six-module mirror plus one added `throw`, because 3000 fuzzed programs made the adapter throw nothing.
+- `sdk/README.md`, `docs/evidence/c1-3-json-cli.md`, turn note.
+
+**Checks after the last edit**
+- `node spec/sdk/cli-test.mjs` GåÆ `cli: 102/102 checks pass - 8 exit 0, 3 exit 1, 8 exit 2, 1 exit 3`, exit 0. Assertions include: file vs stdin stdout byte-identical for validate and run; every machine-mode call is `stdout === JSON.stringify(JSON.parse(stdout)) + "\n"` with `stderr === ''`; all four exit codes exercised.
+- Probes AGÇôD (extra newline, exit-2 mapping removed, stderr note, BOM not stripped) each failed the guard, then reverted and `cmp`-verified.
+- `node spec/sdk/schema-check.mjs` GåÆ `129/129 GÇª 16 contract checks OK`; `node spec/sdk/runtime-adapter-test.mjs` GåÆ `251/251 checks pass`.
+
+**Deviation flagged for the next row:** the guard is `spec/sdk/cli-test.mjs`, not the plan's `tools/sdk-e2e.mjs`, because this row declares only `sdk/` and `spec/sdk/` and the merge gate names any stray path. C1.4 edits `tools/checks.mjs` but its row declares the same two directories GÇö it needs `tools/checks.mjs` added before it is claimed, or it will block at merge.
+
+C1.3 JSON CLI lands with stdin/file parity, one canonical envelope and clean stderr in `--json`, and all four exit-code paths proved by `spec/sdk/cli-test.mjs` (102/102).
+
+Working...
+
+exit=0 minutes=6
+measured: c1-3-json-cli ran 336.3 s - the ledger records 5.61 minute(s), minutes_source=measured

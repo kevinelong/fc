@@ -1,9 +1,9 @@
 {
-    "task":  "c1-2-runtime-adapter",
-    "branch":  "plan/c1-2-runtime-adapter",
-    "tree":  "C:\\Users\\kevin\\fc-work\\c1-2-runtime-adapter",
-    "started":  "2026-12-03 15:35:52",
-    "elapsed":  602,
-    "pid":  55344,
+    "task":  "c1-3-json-cli",
+    "branch":  "plan/c1-3-json-cli",
+    "tree":  "C:\\Users\\kevin\\fc-work\\c1-3-json-cli",
+    "started":  "2026-12-03 16:03:37",
+    "elapsed":  331,
+    "pid":  62356,
     "alive":  true
 }
