@@ -1,1 +1,14 @@
 task c2-4-standalone-export: C2.4 Standalone export
+store: linked 'node_modules' from C:\Users\kevin\fc\node_modules as a junction at C:\Users\kevin\fc-work\c2-4-standalone-export\node_modules - this round did not install it
+store: linked 'apid/node_modules' from C:\Users\kevin\fc\apid\node_modules as a junction at C:\Users\kevin\fc-work\c2-4-standalone-export\apid\node_modules - this round did not install it
+store: linked 'huntd/node_modules' from C:\Users\kevin\fc\huntd\node_modules as a junction at C:\Users\kevin\fc-work\c2-4-standalone-export\huntd\node_modules - this round did not install it
+store: linked 'spec/port/spike/target' from C:\Users\kevin\fc\spec\port\spike\target as a junction at C:\Users\kevin\fc-work\c2-4-standalone-export\spec\port\spike\target - this round did not install it
+budget: 40 minute(s) for c2-4-standalone-export (size medium; the loop's -Minutes is 60)
+wall: c2-4-standalone-export ran 675.4 s (session start to exit)
+tree settled: c2-4-standalone-export was read 2 time(s) over 563 ms and gave two identical readings 500 ms apart; 0 path(s) in it
+Confirmed by the job: the `plan-state.db` writer is the loop's `scripts/plan-status.ps1` (copies under `iimage/` and its worktrees); `iimage/scripts/plan-status.ps1` is what I ran, and it recorded the row result into `C:\Users\kevin\fc\logs\plan-state.db` GÇö the repository the brief named. No second write needed, and that file is git-ignored, so the branch stays as committed (`ea2a2f8`, clean tree).
+
+Working...
+
+exit=0 minutes=11
+measured: c2-4-standalone-export ran 675.4 s - the ledger records 11.26 minute(s), minutes_source=measured
