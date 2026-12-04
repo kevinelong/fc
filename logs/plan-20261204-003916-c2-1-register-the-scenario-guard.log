@@ -23,3 +23,6 @@ Working...
 exit=0 minutes=2
 measured: c2-1-register-the-scenario-guard ran 106.8 s - the ledger records 1.78 minute(s), minutes_source=measured
 bookkeeping: committed logs/brief-c2-1-register-the-scenario-guard-20261204-003918.md, logs/plan-20261204-003916-c2-1-register-the-scenario-guard.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured c2-1-register-the-scenario-guard)'
+bookkeeping: committed logs/gate-c2-1-register-the-scenario-guard-20261204-004106-316.txt, logs/plan-20261204-003916-c2-1-register-the-scenario-guard.log as 'plan: bookkeeping (before merging c2-1-register-the-scenario-guard)'
+installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
+row: c2-1-register-the-scenario-guard is done at 6605a7922, the commit main carries - the status and its evidence in one write
