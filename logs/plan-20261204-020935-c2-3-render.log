@@ -1,1 +1,30 @@
 task c2-3-render: C2.3 Render
+store: linked 'node_modules' from C:\Users\kevin\fc\node_modules as a junction at C:\Users\kevin\fc-work\c2-3-render\node_modules - this round did not install it
+store: linked 'apid/node_modules' from C:\Users\kevin\fc\apid\node_modules as a junction at C:\Users\kevin\fc-work\c2-3-render\apid\node_modules - this round did not install it
+store: linked 'huntd/node_modules' from C:\Users\kevin\fc\huntd\node_modules as a junction at C:\Users\kevin\fc-work\c2-3-render\huntd\node_modules - this round did not install it
+store: linked 'spec/port/spike/target' from C:\Users\kevin\fc\spec\port\spike\target as a junction at C:\Users\kevin\fc-work\c2-3-render\spec\port\spike\target - this round did not install it
+budget: 40 minute(s) for c2-3-render (size medium; the loop's -Minutes is 60)
+wall: c2-3-render ran 398 s (session start to exit)
+tree settled: c2-3-render was read 2 time(s) over 561 ms and gave two identical readings 500 ms apart; 0 path(s) in it
+Landed C2.3 Render on `plan/c2-3-render`, commit `88b8b6b`; tree clean.
+
+What shipped:
+- `render` operation (`sdk/runtime-adapter.mjs`, `sdk/index.mjs`, `sdk/cli.mjs`): runs the `run` budget, returns the target frame's canonical `drawOps`, `drawHash`, `pixelHash`, PNG metadata; writes a PNG only for an explicitly named path (library `{ outputFile }`, CLI `--out FILE`). Unreached target = `fc.render.unreached`, `ok:false`, no artifact.
+- `sdk/raster.mjs`: deterministic 128+ù128 raster (rect/circle/1px line by pixel-centre sampling, page 3+ù5 glyph table) and fixed 8-bit RGBA PNG encoder (filter 0, one zlib stream). No browser, network, or dependencies.
+- `pixelHash` assertions now hash the rendered last frame (previously `fc.assertion.unsupported`).
+- `spec/sdk/render-test.mjs` (34 checks), `spec/sdk/renders/*.fc`, `spec/sdk/render-goldens.json` (6 engine-generated pinned hashes). README, evidence, notes updated.
+- Registration outside `sdk/`/`spec/sdk/` filed as pending row `c2-3-register-the-render-guard`.
+
+Checks after last edit:
+- `render-test` 34/34 GÇö engine oracle (fc-core-record stepped directly) == pinned hash == render for 6 cases; repeated PNGs byte-identical across library calls and two CLI processes (638 bytes, sha `045304c6GÇª`); IHDR 128+ù128 RGBA verified.
+- `scenario-test` 59/59, `trace-test` 36/36, `cli-test` 21/21, `schema-check` 129/129, `core-copy-check` OK.
+- Result recorded via `plan-status.ps1 -Set c2-3-render -Note GÇª` (no status change, no commit).
+
+Evidence: `docs/evidence/c2-3-render.md`.
+
+Summary: C2.3 render implemented with engine-pinned draw hashes and byte-identical repeated PNGs, 34/34 guard green and all SDK regressions passing on `plan/c2-3-render`.
+
+Working...
+
+exit=0 minutes=7
+measured: c2-3-render ran 398 s - the ledger records 6.63 minute(s), minutes_source=measured
