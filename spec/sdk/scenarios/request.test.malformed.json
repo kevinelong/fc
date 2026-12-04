@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "1",
+  "operation": "test",
+  "scenario": {
+    "schemaVersion": "1",
+    "source": "score is 0\nrun game with draw",
+    "seed": 0,
+    "frames": 2,
+    "events": [],
+    "assertions": [
+      { "kind": "value", "path": "score", "value": 0, "code": "fc.runtime.error" }
+    ]
+  }
+}

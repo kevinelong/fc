@@ -112,6 +112,16 @@ function checkSource(operation, request) {
   return null;
 }
 
+// The event shapes are closed per type (request.schema.json#/$defs/event): a misspelled
+// field is a refusal, not an ignored key, because an ignored input is a test that looks
+// applied and never was.
+const EVENT_FIELDS = Object.freeze({
+  keyDown: ['frame', 'type', 'key'],
+  keyUp: ['frame', 'type', 'key'],
+  mouseMove: ['frame', 'type', 'x', 'y'],
+  mouseClick: ['frame', 'type', 'x', 'y'],
+});
+
 function checkEvents(events) {
   if (!Array.isArray(events)) return 'events must be an array';
   for (let i = 0; i < events.length; i++) {
@@ -120,6 +130,8 @@ function checkEvents(events) {
     if (!ev || typeof ev !== 'object' || Array.isArray(ev)) return `${at} must be an object`;
     if (!isInt(ev.frame) || ev.frame < 0) return `${at}.frame must be a non-negative integer`;
     if (!protocol.EVENT_TYPES.includes(ev.type)) return `${at}.type must be one of ${protocol.EVENT_TYPES.join(', ')}`;
+    const unknown = Object.keys(ev).find((k) => !EVENT_FIELDS[ev.type].includes(k));
+    if (unknown) return `${at}: unknown field "${unknown}"`;
     if (ev.type === 'keyDown' || ev.type === 'keyUp') {
       if (!protocol.EVENT_KEYS.includes(ev.key)) return `${at}.key must be one of ${protocol.EVENT_KEYS.join(', ')}`;
     } else if (!isInt(ev.x) || !isInt(ev.y) ||
@@ -170,7 +182,8 @@ function snapshotVars(vars) {
 
 // Executes `source` with `seed`, applying each event before the frame it names (frame 0
 // is the frame the game loop runs inside exec). Returns the frame count actually run,
-// the final state, the say buffer, and the engine's own error lines.
+// the final state, the say buffer, the engine's own error lines, and the draw ops of the
+// last frame it stepped (a script with no game loop draws in frame 0).
 function runProgram(source, seed, frames, events) {
   return seeded(seed, () => {
     __CMDS.length = 0;
@@ -186,20 +199,27 @@ function runProgram(source, seed, frames, events) {
       byFrame.get(ev.frame).push(ev);
     }
 
+    // A copy, never a live reference: __CMDS is module state the next run clears.
+    let draws = [];
+    const takeDraws = () => { draws = JSON.parse(JSON.stringify(__CMDS)); };
+
     let completed = 0;
     let threw = null;
     try {
       for (const ev of (byFrame.get(0) || [])) applyEvent(rt, ev);
       rt.exec(parse(source));
+      takeDraws();
       if (rt.gameLoop) completed = 1;
       for (let f = 1; f < frames && rt.gameLoop && !rt.stopped; f++) {
         for (const ev of (byFrame.get(f) || [])) applyEvent(rt, ev);
         __CMDS.length = 0;
         __step();
+        takeDraws();
         if (rt.gameLoop) completed++;
       }
     } catch (e) {
       threw = String((e && e.message) || e);
+      takeDraws();
     }
 
     const out = {
@@ -209,6 +229,7 @@ function runProgram(source, seed, frames, events) {
       vars: snapshotVars(rt.vars),
       say: (rt.sayBuffer || []).slice(),
       errors: (rt.errors || []).slice(),
+      draws,
       beyond,
       threw,
     };
@@ -292,6 +313,39 @@ export function repair(request) {
 }
 
 // ---------------------------------------------------------------------------
+// the run verdict, shared with scenario.mjs
+// ---------------------------------------------------------------------------
+
+// One program outcome, one verdict: the exit reason and the diagnostics that explain it.
+// `run` and `test` both use this, so a scenario cannot judge a program by a different
+// rule than the run operation reports.
+function outcome(out, frames, eventCount) {
+  const diagnostics = [];
+  if (out.threw) diagnostics.push(diagnostic('fc.runtime.error', 'error', `the program threw: ${out.threw}`));
+  for (const text of out.errors) diagnostics.push(engineDiagnostic(text));
+
+  let exitReason;
+  if (out.threw) exitReason = 'error';
+  else if (out.stopped) exitReason = 'stopped';
+  else if (out.gameLoop) exitReason = 'frames-exhausted';
+  else exitReason = 'completed';
+
+  if (exitReason === 'frames-exhausted') {
+    diagnostics.push(diagnostic(
+      'fc.warning.budget', 'warning',
+      `stopped at the frame budget (${frames} frames)`,
+    ));
+  }
+  if (out.beyond > 0) {
+    diagnostics.push(diagnostic(
+      'fc.warning.events', 'warning',
+      `${out.beyond} event(s) at or beyond the frame budget were not applied`,
+    ));
+  }
+  return { exitReason, diagnostics, eventsApplied: eventCount - out.beyond };
+}
+
+// ---------------------------------------------------------------------------
 // run
 // ---------------------------------------------------------------------------
 
@@ -309,29 +363,7 @@ export function run(request) {
   if (eventProblem) return refused('run', eventProblem);
 
   const out = runProgram(request.source, request.seed, request.frames, request.events);
-
-  const diagnostics = [];
-  if (out.threw) diagnostics.push(diagnostic('fc.runtime.error', 'error', `the program threw: ${out.threw}`));
-  for (const text of out.errors) diagnostics.push(engineDiagnostic(text));
-
-  let exitReason;
-  if (out.threw) exitReason = 'error';
-  else if (out.stopped) exitReason = 'stopped';
-  else if (out.gameLoop) exitReason = 'frames-exhausted';
-  else exitReason = 'completed';
-
-  if (exitReason === 'frames-exhausted') {
-    diagnostics.push(diagnostic(
-      'fc.warning.budget', 'warning',
-      `stopped at the frame budget (${request.frames} frames)`,
-    ));
-  }
-  if (out.beyond > 0) {
-    diagnostics.push(diagnostic(
-      'fc.warning.events', 'warning',
-      `${out.beyond} event(s) at or beyond the frame budget were not applied`,
-    ));
-  }
+  const { exitReason, diagnostics, eventsApplied } = outcome(out, request.frames, request.events.length);
 
   const ok = !hasError(diagnostics);
   return response(
@@ -340,8 +372,16 @@ export function run(request) {
       exitReason,
       vars: out.vars,
       say: out.say,
-      eventsApplied: request.events.length - out.beyond,
+      eventsApplied,
     },
     { framesRequested: request.frames, framesCompleted: out.completed, operations: 0 },
   );
 }
+
+// ---------------------------------------------------------------------------
+// the internal seam sdk/scenario.mjs builds on
+// ---------------------------------------------------------------------------
+// Exported so the scenario runner validates and executes with exactly the rules above
+// (one event checker, one canonical envelope, one run verdict) instead of a copy that
+// can drift. sdk/index.mjs still exposes only the public operations.
+export { response, diagnostic, canonical, checkEvents, runProgram, outcome };

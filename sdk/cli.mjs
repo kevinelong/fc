@@ -1,8 +1,9 @@
-// sdk/cli.mjs - the version 1 JSON CLI: validate, repair, run.
+// sdk/cli.mjs - the version 1 JSON CLI: validate, repair, run, test.
 //
 //   node sdk/cli.mjs validate spec/sdk/valid/request.validate.json --json
 //   node sdk/cli.mjs validate --json < request.json
 //   node sdk/cli.mjs run - --json < request.json
+//   node sdk/cli.mjs test spec/sdk/scenarios/request.test.pass.json --json
 //
 // Input is one request document (sdk/schemas/request.schema.json), taken from the file
 // named as the second argument or from stdin when that argument is "-" or absent. In
@@ -21,9 +22,10 @@ import { pathToFileURL } from 'node:url';
 
 import * as protocol from './protocol.mjs';
 import { validate, repair, run, refused } from './runtime-adapter.mjs';
+import { test } from './scenario.mjs';
 
-const COMMANDS = ['validate', 'repair', 'run'];
-const OPERATIONS = { validate, repair, run };
+const COMMANDS = ['validate', 'repair', 'run', 'test'];
+const OPERATIONS = { validate, repair, run, test };
 const USAGE = `usage: node sdk/cli.mjs <${COMMANDS.join('|')}> [file|-] [--json]
 
   Reads one request document (sdk/schemas/request.schema.json) from the given file, or
@@ -82,6 +84,9 @@ function human(env) {
   if (env.operation === 'run') {
     facts.push(result.exitReason || '?');
     facts.push(`${env.metrics.framesCompleted}/${env.metrics.framesRequested} frames`);
+  } else if (env.operation === 'test') {
+    facts.push(`${result.passed}/${result.total} assertions`);
+    facts.push(result.exitReason || '?');
   } else if (env.operation === 'repair') {
     const n = Array.isArray(result.changes) ? result.changes.length : 0;
     facts.push(n === 0 ? 'no changes' : `${n} change${n === 1 ? '' : 's'}`);

@@ -1,0 +1,15 @@
+{
+  "id": "c2-1-register-the-scenario-guard",
+  "title": "Register the scenario guard in the aggregate",
+  "acceptance": "`node spec/sdk/scenario-test.mjs` passes alone (59/59, exit 0); one entry is added to `tools/checks.mjs` whose summary regex matches `scenario: N/N checks pass` with a minimum of 59, and `node tools/checks.mjs --only sdk-scenario` reports it ok; a deliberately wrong assertion in a scenario fixture makes that entry red.",
+  "files": [
+    "tools\\checks.mjs"
+  ],
+  "size": "small",
+  "origin": "worker",
+  "depends_on": [
+    "c2-1-scripted-inputs-and-assertions"
+  ],
+  "position": 11,
+  "note": "Discovered while landing C2.1: that row's declared files are sdk/ and spec/sdk/ only, so spec/sdk/scenario-test.mjs (59 checks) could not be registered in tools/checks.mjs, and a bare `node tools/checks.mjs` never runs it - the same dead-guard gap C1.4 closed for spec/sdk/cli-test.mjs. This row only adds the entry; it writes no new guard."
+}
