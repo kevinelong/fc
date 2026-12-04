@@ -1,1 +1,34 @@
 task c2-4-register-the-export-guard: Register the export guard in the aggregate
+store: linked 'node_modules' from C:\Users\kevin\fc\node_modules as a junction at C:\Users\kevin\fc-work\c2-4-register-the-export-guard\node_modules - this round did not install it
+store: linked 'apid/node_modules' from C:\Users\kevin\fc\apid\node_modules as a junction at C:\Users\kevin\fc-work\c2-4-register-the-export-guard\apid\node_modules - this round did not install it
+store: linked 'huntd/node_modules' from C:\Users\kevin\fc\huntd\node_modules as a junction at C:\Users\kevin\fc-work\c2-4-register-the-export-guard\huntd\node_modules - this round did not install it
+store: linked 'spec/port/spike/target' from C:\Users\kevin\fc\spec\port\spike\target as a junction at C:\Users\kevin\fc-work\c2-4-register-the-export-guard\spec\port\spike\target - this round did not install it
+budget: 25 minute(s) for c2-4-register-the-export-guard (size small; the loop's -Minutes is 60)
+wall: c2-4-register-the-export-guard ran 212.5 s (session start to exit)
+tree settled: c2-4-register-the-export-guard was read 2 time(s) over 560 ms and gave two identical readings 500 ms apart; 0 path(s) in it
+Registered the guard, and fixed the defect registration exposed.
+
+**Changed** (`f39728d`, branch `plan/c2-4-register-the-export-guard`):
+- `tools/checks.mjs`: one `sdk-export` entry GÇö `node spec/sdk/export-test.mjs`, `min: 26`, `needs: ['chrome']`, expect `export: N/N checks pass`.
+- `spec/sdk/export-test.mjs`: `sourceOf` normalizes CRLFGåÆLF (same rule `render-test.mjs` uses).
+- `spec/sdk/export-goldens.json`: pong `sourceSha256` repinned to its committed blob hash `72eb533bGÇª`; document hashes/bytes unchanged.
+- Row JSON declares those two `spec/sdk/` paths plus the measured reason.
+
+**Why the extra files:** the guard as landed was red before registration GÇö pins hashed working-tree bytes, pong pinned CRLF (`df8e78c0GÇª`) so Linux/CI failed, `unsupported.fc` pinned LF (`1ba22391GÇª`) so this CRLF worktree failed; 25/26 both ways. Registering it unchanged would have put `--strict` CI red.
+
+**Verified after last edit:**
+- `node spec/sdk/export-test.mjs` GåÆ 26/26, exit 0.
+- `node tools/checks.mjs --only sdk-export` GåÆ ok 3.9s, exit 0; `--list` shows `sdk-export chrome`.
+- Same runner with a `findChrome() GåÆ null` stub GåÆ `sdk-export skip needs chrome`, exit 0.
+- Zeroed pong `htmlSha256` GåÆ entry FAIL `html hash moved`, exit 1; goldens restored.
+- `node tools/checks.mjs --only sdk-` GåÆ 5 passed, 0 failed, 0 skipped.
+- Row JSON parses; worktree clean.
+
+Evidence: `docs/evidence/c2-4-register-the-export-guard.md`; turn note updated; row status left alone (one-line result recorded via `plan-status.ps1`).
+
+Summary: sdk-export is registered and green because the export guard's line-ending-dependent pins were normalized and repinned first.
+
+Working...
+
+exit=0 minutes=4
+measured: c2-4-register-the-export-guard ran 212.5 s - the ledger records 3.54 minute(s), minutes_source=measured
