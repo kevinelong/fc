@@ -31,3 +31,6 @@ Working...
 exit=0 minutes=8
 measured: the-gate-runs-beside-a-gate ran 453.7 s - the ledger records 7.56 minute(s), minutes_source=measured
 bookkeeping: committed logs/brief-the-gate-runs-beside-a-gate-20261204-041935.md, logs/plan-20261204-041934-the-gate-runs-beside-a-gate.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured the-gate-runs-beside-a-gate)'
+bookkeeping: committed logs/gate-the-gate-runs-beside-a-gate-20261204-042711-199.txt, logs/plan-20261204-041934-the-gate-runs-beside-a-gate.log as 'plan: bookkeeping (before merging the-gate-runs-beside-a-gate)'
+installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
+row: the-gate-runs-beside-a-gate is done at becf9697c, the commit main carries - the status and its evidence in one write
