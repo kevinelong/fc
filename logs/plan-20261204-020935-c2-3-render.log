@@ -28,3 +28,4 @@ Working...
 
 exit=0 minutes=7
 measured: c2-3-render ran 398 s - the ledger records 6.63 minute(s), minutes_source=measured
+bookkeeping: committed logs/brief-c2-3-render-20261204-020936.md, logs/plan-20261204-020935-c2-3-render.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured c2-3-render)'
