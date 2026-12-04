@@ -1,0 +1,12 @@
+# C3.2 Agent adapter - c3-2-agent-adapter
+
+Task: c3-2-agent-adapter
+Started: 2026-12-04 03:52
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
