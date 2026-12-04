@@ -5,8 +5,38 @@ Started: 2026-12-03 17:33
 
 ## What this turn changed
 
+- .gitignore: the plan-loop block (the one carrying logs/plan-state.db and docs/PLAN.json)
+  now also names /logs/run-plan.pid, /logs/rounds.log, /logs/runs.log, /logs/plan-notify.txt.
+- Untracked those four with `git rm --cached`; the files remain on disk so the live driver
+  keeps its ledgers, but git no longer carries them.
+- New tools/plan-ledgers-test.mjs: four named cases - none of the four tracked, all four
+  ignored in the plan-loop block, logs/brief-* and logs/gate-* still tracked, and a temporary
+  bad repository where case 1 must fail and name the tracked path.
+
 ## What was measured
+
+- node tools/plan-ledgers-test.mjs -> 4/4 cases pass, exit 0.
+  Case 4 named logs/run-plan.pid as the tracked path in the bad repository; cases 2 and 3
+  held there.
+- git ls-files -- logs: 76 entries before, 72 after; the four removed are exactly the
+  ledgers, while 8 brief-* and 42 gate-* files remain tracked.
+- git check-ignore -v matches all four at .gitignore lines 40-43.
+- node tools/checks.mjs --strict -> 31 passed, 0 failed, 0 skipped of 31, exit 0, 131.9 s.
 
 ## Not done, and why
 
+- Did not touch docs/RESUME.md (does not exist here) or docs/STATUS.md: neither is declared
+  by this row, and status is runtime/shared state.
+- Did not register the test in tools/checks.mjs: not in the row's declared files, and the
+  acceptance does not ask for it.
+- logs/nightly.log, logs/plan-heartbeat.json, logs/plan-dispatch.log and
+  logs/plan-run-done.json are also driver-written and still tracked; they were clean this
+  round, so they are a separate row if they dirty status later.
+
 ## What is now fragile
+
+- Case 2 finds the block by the `# The plan loop` comment: rewording the comment fails the
+  test loudly rather than skipping the check. The block must keep logs/plan-state.db and
+  docs/PLAN.json beside the four ledgers.
+- Untracking does not delete the files: anything reading the ledgers locally still works, but
+  a fresh clone has no logs/rounds.log until the driver writes one. That is intended.
