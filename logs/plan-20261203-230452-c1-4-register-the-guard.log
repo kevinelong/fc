@@ -31,3 +31,6 @@ Working...
 
 exit=0 minutes=3
 measured: c1-4-register-the-guard - kept, because it already records 4.93 minute(s) measured; this round's 171 s is not recorded (the first measurement stands)
+bookkeeping: committed logs/brief-c1-4-register-the-guard-20261203-230454.md, logs/gate-c1-4-register-the-guard-20261203-230746-670.txt, logs/plan-20261203-230452-c1-4-register-the-guard.log, logs/plan-heartbeat.json as 'plan: bookkeeping (before merging c1-4-register-the-guard)'
+installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
+row: c1-4-register-the-guard is done at 4d24a55af, the commit main carries - the status and its evidence in one write
