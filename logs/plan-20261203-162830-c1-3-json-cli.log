@@ -1,1 +1,2 @@
 task c1-3-json-cli: C1.3 JSON CLI
+refused: c1-3-json-cli - C:\Users\kevin\fc-work\c1-3-json-cli exists but is not a worktree of C:\Users\kevin\fc, so it is not this driver's to remove; move it aside or add it back with git -C C:\Users\kevin\fc worktree add C:\Users\kevin\fc-work\c1-3-json-cli plan/c1-3-json-cli
