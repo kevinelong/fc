@@ -29,3 +29,6 @@ Working...
 exit=0 minutes=4
 measured: c2-3-register-the-render-guard ran 211.9 s - the ledger records 3.53 minute(s), minutes_source=measured
 bookkeeping: committed logs/brief-c2-3-register-the-render-guard-20261204-024453.md, logs/plan-20261204-024451-c2-3-register-the-render-guard.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured c2-3-register-the-render-guard)'
+bookkeeping: committed logs/gate-c2-3-register-the-render-guard-20261204-024826-683.txt, logs/plan-20261204-024451-c2-3-register-the-render-guard.log as 'plan: bookkeeping (before merging c2-3-register-the-render-guard)'
+installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
+row: c2-3-register-the-render-guard is done at ab09510dd, the commit main carries - the status and its evidence in one write
