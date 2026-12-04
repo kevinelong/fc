@@ -1,1 +1,28 @@
 task c3-1-capability-enforcement: C3.1 Capability enforcement
+store: linked 'node_modules' from C:\Users\kevin\fc\node_modules as a junction at C:\Users\kevin\fc-work\c3-1-capability-enforcement\node_modules - this round did not install it
+store: linked 'apid/node_modules' from C:\Users\kevin\fc\apid\node_modules as a junction at C:\Users\kevin\fc-work\c3-1-capability-enforcement\apid\node_modules - this round did not install it
+store: linked 'huntd/node_modules' from C:\Users\kevin\fc\huntd\node_modules as a junction at C:\Users\kevin\fc-work\c3-1-capability-enforcement\huntd\node_modules - this round did not install it
+store: linked 'spec/port/spike/target' from C:\Users\kevin\fc\spec\port\spike\target as a junction at C:\Users\kevin\fc-work\c3-1-capability-enforcement\spec\port\spike\target - this round did not install it
+budget: 40 minute(s) for c3-1-capability-enforcement (size medium; the loop's -Minutes is 60)
+wall: c3-1-capability-enforcement ran 578 s (session start to exit)
+tree settled: c3-1-capability-enforcement was read 2 time(s) over 557 ms and gave two identical readings 500 ms apart; 0 path(s) in it
+Done on branch `plan/c3-1-capability-enforcement`, one commit `f5d2c92`, tree clean.
+
+**What changed** GÇö `sdk/capability.mjs` is the single gate: `checkCapabilities` (the closed declaration set in code), `scanSource` (the program's own AST GåÆ the capability a construct needs, with the line a person wrote), `capabilityGate` (per-operation refusal + the `requested/used/denied/granted` record every result carries). Version 1 grants none of `network, storage, multiplayer, audio, hostedMutations`, so a `true` declaration is refused in all seven operations and a source use is refused by `validate`, `run`, `trace`, `test` GÇö plus `render` for `storage` (a written process store makes two identical requests return different pixels). `render` reports audio/network/multiplayer as `used`; `export-html` reports source uses and executes nothing: neither performs the effect, and the frozen C2.3/C2.4 pins render/export audio- and `broadcast`-bearing programs.
+
+**Checks run after the last edit**
+- `node spec/sdk/capability-test.mjs` GåÆ `50/50 checks pass - 16 names, 15 refused, 12 declarations, 5 determinism, 2 safety`, exit 0.
+- `schema-check` 129/129 + 16 contract checks; `cli` 21/21; `scenario` 59/59; `trace` 36/36; `render` 34/34.
+- `export-test` 25/26 here, 26/26 with `spec/sdk/exports/unsupported.fc` at its stored LF bytes. The one red is pre-existing: `core.autocrlf=true` writes CRLF into that checkout while the pin hashes the LF blob (`1ba2239GÇª` vs `bc30abeGÇª`). The same fix already sits on the blocked `c2-4-register-the-export-guard` branch (`f39728d`); recorded in the evidence, not fixed here.
+- Probes on the final guard: delete `run`'s gate GåÆ 35/50 (15 fails); allow `audio` GåÆ 44/50 (6); drop the capability name from the message GåÆ 26/50 (24).
+- Baseline at HEAD: `run` of `join game` GåÆ `ok:true vars={"peers":[],"score":7}`; `capabilities:{network:true,teleport:true}` silently accepted. Now refused (exit 1) and `fc.request.invalid`.
+- Cost: `scanSource` 0.037 / 0.178 / 0.310 ms on 7 / 72 / 155-line sources.
+
+Three guards' exact result-key sets now include `capabilities` (real contract change, nothing loosened); the CLI refusal view no longer prints `?`/`undefined`. `tools/checks.mjs` is outside this row's declaration, so the aggregate entry is filed as pending `docs/rows/c3-1-register-the-guard.json` (min 50, no Chrome). Result recorded in `logs/plan-state.db` with status left alone; evidence in `docs/evidence/c3-1-capability-enforcement.md`.
+
+Summary: deny-by-default capability gate landed GÇö five capabilities refused with `fc.capability.denied` naming each, 50/50 guard, all other SDK guards green except the pre-existing CRLF export pin.
+
+Working...
+
+exit=0 minutes=10
+measured: c3-1-capability-enforcement ran 578 s - the ledger records 9.63 minute(s), minutes_source=measured

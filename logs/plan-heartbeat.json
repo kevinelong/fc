@@ -1,9 +1,9 @@
 {
-    "task":  "c2-4-register-the-export-guard",
-    "branch":  "plan/c2-4-register-the-export-guard",
-    "tree":  "C:\\Users\\kevin\\fc-work\\c2-4-register-the-export-guard",
-    "started":  "2026-12-04 03:16:41",
-    "elapsed":  211,
-    "pid":  59944,
+    "task":  "c3-1-capability-enforcement",
+    "branch":  "plan/c3-1-capability-enforcement",
+    "tree":  "C:\\Users\\kevin\\fc-work\\c3-1-capability-enforcement",
+    "started":  "2026-12-04 03:24:14",
+    "elapsed":  572,
+    "pid":  42684,
     "alive":  true
 }
