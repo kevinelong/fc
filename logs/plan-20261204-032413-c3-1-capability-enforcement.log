@@ -30,3 +30,4 @@ bookkeeping: committed logs/brief-c3-1-capability-enforcement-20261204-032414.md
 bookkeeping: committed logs/gate-c3-1-capability-enforcement-20261204-033354-327.txt, logs/plan-20261204-032413-c3-1-capability-enforcement.log as 'plan: bookkeeping (before merging c3-1-capability-enforcement)'
 installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
 row: c3-1-capability-enforcement is done at 72dbf075b, the commit main carries - the status and its evidence in one write
+bookkeeping: committed logs/gate-c3-1-capability-enforcement-merged-20261204-033604-261.txt, logs/plan-20261204-032413-c3-1-capability-enforcement.log as 'plan: bookkeeping (done c3-1-capability-enforcement at 72dbf075b, runner dc1f2cfd5)'
