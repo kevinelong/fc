@@ -1,9 +1,9 @@
 {
-    "task":  "c2-1-scripted-inputs-and-assertions",
-    "branch":  "plan/c2-1-scripted-inputs-and-assertions",
-    "tree":  "C:\\Users\\kevin\\fc-work\\c2-1-scripted-inputs-and-assertions",
-    "started":  "2026-12-04 00:05:17",
-    "elapsed":  451,
-    "pid":  56112,
+    "task":  "c2-1-register-the-scenario-guard",
+    "branch":  "plan/c2-1-register-the-scenario-guard",
+    "tree":  "C:\\Users\\kevin\\fc-work\\c2-1-register-the-scenario-guard",
+    "started":  "2026-12-04 00:39:18",
+    "elapsed":  105,
+    "pid":  9988,
     "alive":  true
 }

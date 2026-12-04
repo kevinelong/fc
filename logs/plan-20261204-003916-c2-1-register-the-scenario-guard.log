@@ -1,1 +1,24 @@
 task c2-1-register-the-scenario-guard: Register the scenario guard in the aggregate
+store: linked 'node_modules' from C:\Users\kevin\fc\node_modules as a junction at C:\Users\kevin\fc-work\c2-1-register-the-scenario-guard\node_modules - this round did not install it
+store: linked 'apid/node_modules' from C:\Users\kevin\fc\apid\node_modules as a junction at C:\Users\kevin\fc-work\c2-1-register-the-scenario-guard\apid\node_modules - this round did not install it
+store: linked 'huntd/node_modules' from C:\Users\kevin\fc\huntd\node_modules as a junction at C:\Users\kevin\fc-work\c2-1-register-the-scenario-guard\huntd\node_modules - this round did not install it
+store: linked 'spec/port/spike/target' from C:\Users\kevin\fc\spec\port\spike\target as a junction at C:\Users\kevin\fc-work\c2-1-register-the-scenario-guard\spec\port\spike\target - this round did not install it
+budget: 25 minute(s) for c2-1-register-the-scenario-guard (size small; the loop's -Minutes is 60)
+wall: c2-1-register-the-scenario-guard ran 106.8 s (session start to exit)
+tree settled: c2-1-register-the-scenario-guard was read 2 time(s) over 560 ms and gave two identical readings 500 ms apart; 0 path(s) in it
+Done. `tools/checks.mjs` gained one `sdk-scenario` entry (`node spec/sdk/scenario-test.mjs`, `min: 59`, regex `scenario: (\d+)/\1 checks pass`) G«ˆ registration only, no second guard.
+
+Verification after the last edit/restore:
+- `node spec/sdk/scenario-test.mjs` GÂ∆ exit 0, `scenario: 59/59 checks pass`
+- `node tools/checks.mjs --only sdk-scenario` GÂ∆ `sdk-scenario ok 0.6s`, 1 passed / 0 failed, exit 0
+- Red proof: temporarily set `player.x` expected `53`GÂ∆`54` in `request.test.pass.json` GÂ∆ entry `FAIL exit 1` (`expected 54, got 53`, `57/59`); fixture restored, re-ran green
+- Worktree clean at commit `24512f2`; result note recorded in `plan-state.db` (status untouched)
+
+Evidence: `docs/evidence/c2-1-register-the-scenario-guard.md`. Row stays pending; driver records done after merge.
+
+Summary: registered the existing 59-check scenario guard in the aggregate (min 59), proven green and proven to go red on a wrong scenario assertion; committed as 24512f2 on `plan/c2-1-register-the-scenario-guard`.
+
+Working...
+
+exit=0 minutes=2
+measured: c2-1-register-the-scenario-guard ran 106.8 s - the ledger records 1.78 minute(s), minutes_source=measured
