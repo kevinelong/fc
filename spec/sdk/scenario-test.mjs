@@ -71,8 +71,8 @@ function assertCanonical(env) {
   walk(env, '$');
 }
 
-check('envelope', 'the public surface is validate, repair, run, test', () => {
-  assert(canonText(Object.keys(sdk).sort()) === canonText(['repair', 'run', 'test', 'validate']),
+check('envelope', 'the public surface is validate, repair, run, trace, test', () => {
+  assert(canonText(Object.keys(sdk).sort()) === canonText(['repair', 'run', 'test', 'trace', 'validate']),
     `sdk/index.mjs exports ${Object.keys(sdk)}`);
 });
 

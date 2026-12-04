@@ -1,0 +1,53 @@
+{
+  "note": "Pinned from the page step debugger (index.html runDebugTrace, 2026-12-04); regenerated only when the debugger or the engine deliberately changes.",
+  "source": "game.fc",
+  "frames": 2,
+  "events": [],
+  "trace": [
+    {
+      "line": 1,
+      "vars": {}
+    },
+    {
+      "line": 8,
+      "vars": {
+        "player": "{\"x\":50,\"y\":60}"
+      }
+    },
+    {
+      "line": 3,
+      "vars": {
+        "player": "{\"x\":50,\"y\":60}"
+      }
+    },
+    {
+      "line": 4,
+      "vars": {
+        "player": "{\"x\":50,\"y\":60}",
+        "tick": "1"
+      }
+    },
+    {
+      "line": 6,
+      "vars": {
+        "player": "{\"x\":51,\"y\":60}",
+        "tick": "1"
+      }
+    },
+    {
+      "line": 7,
+      "vars": {
+        "player": "{\"x\":51,\"y\":60}",
+        "tick": "1"
+      }
+    },
+    {
+      "line": 7,
+      "vars": {
+        "player": "{\"x\":51,\"y\":60}",
+        "tick": "1"
+      },
+      "final": true
+    }
+  ]
+}

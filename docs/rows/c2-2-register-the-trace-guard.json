@@ -1,0 +1,15 @@
+{
+  "id": "c2-2-register-the-trace-guard",
+  "title": "Register the trace guard in the aggregate",
+  "acceptance": "`node spec/sdk/trace-test.mjs` passes alone (35/35, exit 0); one entry is added to `tools/checks.mjs` whose summary regex matches `trace: N/N checks pass` with a minimum of 35, and `node tools/checks.mjs --only sdk-trace` reports it ok; a deliberately wrong pinned trace makes that entry red.",
+  "files": [
+    "tools\\checks.mjs"
+  ],
+  "size": "small",
+  "origin": "worker",
+  "depends_on": [
+    "c2-2-trace"
+  ],
+  "position": 14,
+  "note": "Discovered while landing C2.2: that row's declared files are sdk/ and spec/sdk/ only, so spec/sdk/trace-test.mjs (35 checks, including the debugger-parity comparison) could not be registered in tools/checks.mjs, and a bare `node tools/checks.mjs` never runs it - the same dead-guard gap C1.4 closed for spec/sdk/cli-test.mjs and c2-1-register-the-scenario-guard closed for spec/sdk/scenario-test.mjs. This row only adds the entry; it writes no new guard."
+}

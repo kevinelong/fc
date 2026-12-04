@@ -1,0 +1,5 @@
+score is 0
+repeat 2 times
+  increase score by 1
+end
+name is "fc"

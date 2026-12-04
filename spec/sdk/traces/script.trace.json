@@ -1,0 +1,50 @@
+{
+  "note": "Pinned from the page step debugger (index.html runDebugTrace, 2026-12-04); regenerated only when the debugger or the engine deliberately changes.",
+  "source": "script.fc",
+  "frames": 2,
+  "events": [],
+  "trace": [
+    {
+      "line": 1,
+      "vars": {}
+    },
+    {
+      "line": 2,
+      "vars": {
+        "score": "0"
+      }
+    },
+    {
+      "line": 3,
+      "vars": {
+        "score": "0"
+      }
+    },
+    {
+      "line": 3,
+      "vars": {
+        "score": "1"
+      }
+    },
+    {
+      "line": 4,
+      "vars": {
+        "score": "2"
+      }
+    },
+    {
+      "line": 5,
+      "vars": {
+        "score": "2"
+      }
+    },
+    {
+      "line": 5,
+      "vars": {
+        "score": "2",
+        "name": "\"fc\""
+      },
+      "final": true
+    }
+  ]
+}
