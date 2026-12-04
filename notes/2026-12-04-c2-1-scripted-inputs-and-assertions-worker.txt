@@ -1,0 +1,12 @@
+# C2.1 Scripted inputs and assertions - c2-1-scripted-inputs-and-assertions
+
+Task: c2-1-scripted-inputs-and-assertions
+Started: 2026-12-04 00:05
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
