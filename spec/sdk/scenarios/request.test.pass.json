@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "1",
+  "operation": "test",
+  "scenario": {
+    "schemaVersion": "1",
+    "source": "player is {x: 50, y: 64}\nto update\n  if key \"right\" is held\n    increase player.x by 1\n  end\nto draw\n  clear screen to black\nrun game with update and draw",
+    "seed": 0,
+    "frames": 6,
+    "events": [
+      { "frame": 0, "type": "keyDown", "key": "right" },
+      { "frame": 3, "type": "keyUp", "key": "right" }
+    ],
+    "assertions": [
+      { "kind": "value", "path": "player.x", "value": 53 },
+      { "kind": "exists", "path": "player.y" },
+      { "kind": "missing", "path": "ghost" },
+      { "kind": "diagnosticsInclude", "code": "fc.warning.budget" },
+      { "kind": "diagnosticsExclude", "code": "fc.runtime.error" },
+      { "kind": "exitReason", "reason": "frames-exhausted" },
+      { "kind": "drawHash", "sha256": "e8facf8bad93d6461119c0aa6be434e52bb4964b1b5801fbcc8d85963130689a" }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "1",
+  "operation": "test",
+  "scenario": {
+    "schemaVersion": "1",
+    "source": "player is {x: 50, y: 64}\nto update\n  if key \"right\" is held\n    increase player.x by 1\n  end\nto draw\n  clear screen to black\nrun game with update and draw",
+    "seed": 0,
+    "frames": 6,
+    "events": [
+      { "frame": 0, "type": "keyDown", "key": "right" },
+      { "frame": 3, "type": "keyUp", "key": "right" }
+    ],
+    "assertions": [
+      { "kind": "value", "path": "player.x", "value": 54 },
+      { "kind": "exitReason", "reason": "completed" }
+    ]
+  }
+}

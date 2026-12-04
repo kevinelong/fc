@@ -2,11 +2,52 @@
 
 Task: c2-1-scripted-inputs-and-assertions
 Started: 2026-12-04 00:05
+Finished: 2026-12-04
 
 ## What this turn changed
 
+- sdk/scenario.mjs (new): the `test` operation - strict request/scenario/assertion/event/
+  capability validation with closed field sets, run through the shared driver, the eight
+  version 1 assertion kinds evaluated in document order, one verdict.
+- sdk/index.mjs: the public surface is validate, repair, run, test.
+- sdk/cli.mjs: `test` command, human view `test: ok|failed - N/M assertions, <exitReason>`.
+- sdk/runtime-adapter.mjs: runProgram returns the last frame's draw ops; the run verdict is
+  one `outcome()` shared with `test`; checkEvents now enforces each event type's closed
+  field set (also tightens `run`); exports response/diagnostic/canonical/checkEvents/
+  runProgram/outcome as the internal seam.
+- sdk/README.md: scenario contract, assertion table, pixelHash statement, test CLI, guards.
+- spec/sdk/scenario-test.mjs (new): 59 checks.
+- spec/sdk/scenarios/: pass, wrong, malformed request fixtures.
+- docs/rows/c2-1-register-the-scenario-guard.json (new, pending, worker): the guard is not
+  in tools/checks.mjs because tools/ is outside this row's declaration.
+
 ## What was measured
+
+node spec/sdk/scenario-test.mjs -> scenario: 59/59 checks pass - 3 envelope, 5 determinism,
+3 verdict, 17 assertions, 2 order, 28 strict, 1 safety (exit 0).
+Regression: runtime-adapter 251/251, cli 21/21, schema-check 129/129, core-copy-check OK.
+Determinism: three in-process runs and three CLI processes byte-identical, CLI equal to the
+library envelope; stdin/`-`/file input identical. Wrong assertion:
+`assertions[0] value "player.x": expected 54, got 53` with exit 1, exact-string asserted.
+Malformed -> exit 2 (fc.request.invalid). Same-frame order: keyDown,keyUp at frame 0 -> x=50;
+keyUp,keyDown -> x=54 (four frames), pinned.
 
 ## Not done, and why
 
+- pixelHash: no in-process renderer exists (only the page's canvas + 3x5 font). It is an
+  announced fc.assertion.unsupported failure (exit 1), not a silent pass; C2.3 render owns
+  pixels. A second rasterizer in sdk/ would pin a renderer that can never be validated
+  against the page's pixels.
+- No registration in tools/checks.mjs (outside sdk/, spec/sdk/); filed as the pending row
+  above.
+- No capability enforcement (C3.1), no trace (C2.2), no render (C2.3).
+- No docs/PLAN.json, README.md or docs/RESUME.md edit; no version number; no merge/push.
+
 ## What is now fragile
+
+- drawHash pins the recording core's op shape for the pass fixture; a presentation change
+  that alters an op field changes the hash and the pin must be re-taken deliberately.
+- spec/sdk/valid/request.test.json (C1.1's schema fixture) asserts exitReason "completed"
+  for a source with a game loop, so it fails if run as a scenario; it stays a shape fixture.
+- The engine's module-global STORE stub is still not resettable from outside the core (C1.2
+  caveat): a scenario reading a value an earlier call saved is not deterministic by design.
