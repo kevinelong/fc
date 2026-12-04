@@ -26,3 +26,4 @@ bookkeeping: committed logs/brief-c2-2-trace-20261204-010837.md, logs/plan-20261
 bookkeeping: committed logs/gate-c2-2-trace-20261204-011724-222.txt, logs/plan-20261204-010835-c2-2-trace.log as 'plan: bookkeeping (before merging c2-2-trace)'
 installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
 row: c2-2-trace is done at a5ecfa3fb, the commit main carries - the status and its evidence in one write
+bookkeeping: committed logs/gate-c2-2-trace-merged-20261204-011939-231.txt, logs/plan-20261204-010835-c2-2-trace.log as 'plan: bookkeeping (done c2-2-trace at a5ecfa3fb, runner 2fb7705c0)'
