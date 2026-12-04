@@ -34,3 +34,4 @@ bookkeeping: committed logs/brief-the-gate-runs-beside-a-gate-20261204-041935.md
 bookkeeping: committed logs/gate-the-gate-runs-beside-a-gate-20261204-042711-199.txt, logs/plan-20261204-041934-the-gate-runs-beside-a-gate.log as 'plan: bookkeeping (before merging the-gate-runs-beside-a-gate)'
 installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
 row: the-gate-runs-beside-a-gate is done at becf9697c, the commit main carries - the status and its evidence in one write
+bookkeeping: committed logs/gate-the-gate-runs-beside-a-gate-merged-20261204-042938-149.txt, logs/plan-20261204-041934-the-gate-runs-beside-a-gate.log as 'plan: bookkeeping (done the-gate-runs-beside-a-gate at becf9697c, runner dc1f2cfd5)'
