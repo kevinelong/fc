@@ -1,8 +1,9 @@
-// sdk/cli.mjs - the version 1 JSON CLI: validate, repair, run, test.
+// sdk/cli.mjs - the version 1 JSON CLI: validate, repair, run, trace, test.
 //
 //   node sdk/cli.mjs validate spec/sdk/valid/request.validate.json --json
 //   node sdk/cli.mjs validate --json < request.json
 //   node sdk/cli.mjs run - --json < request.json
+//   node sdk/cli.mjs trace spec/sdk/valid/request.trace.json --json
 //   node sdk/cli.mjs test spec/sdk/scenarios/request.test.pass.json --json
 //
 // Input is one request document (sdk/schemas/request.schema.json), taken from the file
@@ -21,11 +22,11 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 import * as protocol from './protocol.mjs';
-import { validate, repair, run, refused } from './runtime-adapter.mjs';
+import { validate, repair, run, trace, refused } from './runtime-adapter.mjs';
 import { test } from './scenario.mjs';
 
-const COMMANDS = ['validate', 'repair', 'run', 'test'];
-const OPERATIONS = { validate, repair, run, test };
+const COMMANDS = ['validate', 'repair', 'run', 'trace', 'test'];
+const OPERATIONS = { validate, repair, run, trace, test };
 const USAGE = `usage: node sdk/cli.mjs <${COMMANDS.join('|')}> [file|-] [--json]
 
   Reads one request document (sdk/schemas/request.schema.json) from the given file, or
@@ -84,6 +85,11 @@ function human(env) {
   if (env.operation === 'run') {
     facts.push(result.exitReason || '?');
     facts.push(`${env.metrics.framesCompleted}/${env.metrics.framesRequested} frames`);
+  } else if (env.operation === 'trace') {
+    const t = result.trace || {};
+    facts.push(result.exitReason || '?');
+    facts.push(`${env.metrics.framesCompleted}/${env.metrics.framesRequested} frames`);
+    facts.push(`${Array.isArray(t.events) ? t.events.length : 0} events${t.truncated ? ' (truncated)' : ''}`);
   } else if (env.operation === 'test') {
     facts.push(`${result.passed}/${result.total} assertions`);
     facts.push(result.exitReason || '?');

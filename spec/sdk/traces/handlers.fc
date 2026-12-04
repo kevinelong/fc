@@ -1,0 +1,8 @@
+jumps is 0
+when "space" is pressed
+  add 1 to jumps
+to update
+  tick is 1
+to draw
+  clear screen to black
+run game with update and draw

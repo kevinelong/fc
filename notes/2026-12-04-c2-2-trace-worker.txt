@@ -5,8 +5,55 @@ Started: 2026-12-04 01:08
 
 ## What this turn changed
 
+- sdk/runtime-adapter.mjs: `traceProgram` + the `trace` operation. The recording is the
+  engine's own `_trace` (one {line, vars} per top-level statement, `_snapshotVars`'
+  formatted values, one `final` end-state entry, exactly as index.html's runDebugTrace).
+  The recorder is a length-carrying object so the request's `traceLimit` is enforced
+  instead of the engine's 6000 cap; each entry is stamped with the frame it ran in.
+  `outcome()` gains a trace-limit branch and exact `eventsApplied`; run/test unchanged.
+- sdk/index.mjs exports `trace` (five operations); sdk/cli.mjs gains the `trace` command
+  and a human view; sdk/README.md documents the span, the frame mapping, the limit rule
+  and the shared verdict.
+- spec/sdk/trace-test.mjs (36 checks) + spec/sdk/traces/ (3 sources, 3 pinned traces taken
+  from the debugger). scenario-test's export-list assertion names the fifth export.
+- New pending row docs/rows/c2-2-register-the-trace-guard.json: tools/checks.mjs is
+  outside this row's declaration, so the guard is not in the aggregate yet.
+
 ## What was measured
+
+- trace: 36/36 checks pass (2 envelope, 5 debugger, 4 frames, 6 limit, 5 verdict,
+  8 strict, 1 determinism, 4 cli, 1 safety).
+- Debugger parity: SDK trace == the index.html:5942-5979 transcription == the pinned
+  *.trace.json, entry for entry, on script.fc (6 statements), game.fc (lines 1,8,3,4,6,7),
+  handlers.fc (5 entries, handler body absent).
+- Limit: game.fc frames 2 limit 4 -> 4 recorded + final, truncated, framesTraced 1,
+  operations 4, one fc.warning.trace "trace truncated at 4 events (limit 4); 1 of 1
+  frame(s) after setup were traced", ok true. limit 5 extends by one and keeps the prefix.
+  limit == event count counts as reached (script.fc 6 vs 7); a limit reached during setup
+  steps no frame (game.fc limit 1 -> framesTraced 0, 0 of 1 frames);
+  6000 on a 6010-statement
+  program records 6000 in 32 ms; 6001 refused. undefined/0/-1/1.5/"10" refused.
+- Regressions: scenario 59/59, runtime-adapter 251/251, cli 21/21, schema-check 129/129,
+  core-copy-check OK.
+- Design fact: a live frame's first snapshot carries peers/connected and applies
+  animations (measured on frame-tests/f_frames.fc), so only the debugger's span matches
+  the acceptance; that is what trace steps.
 
 ## Not done, and why
 
+- No live-frame trace (event handlers, gravity, behaviours, collisions, screen functions):
+  the current debugger does not step them, and the acceptance pins the debugger.
+- No draw ops in the trace result: render (C2.3) owns them.
+- No registration in tools/checks.mjs: outside sdk/ and spec/sdk/; filed as a pending row.
+- No schema change (trace shapes were frozen at C1.1), no version, no merge or push.
+
 ## What is now fragile
+
+- The debugger oracle is a transcription of index.html; if the page's debugger changes,
+  the transcription and the pinned traces must be re-taken together, deliberately.
+- The pinned snapshots pin `_snapshotVars`' display formatting (64-char truncation, [N
+  items] arrays); a formatting change is a re-pin.
+- `keyState` is module state shared across calls (the C1.2 caveat); fixtures pair
+  keyDown/keyUp or use no keys.
+- A throwing program ends its trace at the throw; the page's debugger catches per body.
+  No fixture throws and no engine source tried here threw.

@@ -23,13 +23,14 @@ invented here.
 
 ## Library
 
-`sdk/index.mjs` exports exactly four functions:
+`sdk/index.mjs` exports exactly five functions:
 
 | Export | Request needs | Result |
 |---|---|---|
 | `validate(request)` | `source` | `{ valid }` plus lint and engine diagnostics |
 | `repair(request)` | `source` | `{ source, unchanged, changes }` - a suggestion, never applied |
 | `run(request)` | `source`, `seed`, `frames`, `events` | `{ exitReason, vars, say, eventsApplied }` |
+| `trace(request)` | `source`, `seed`, `frames`, `events`, `traceLimit` | `{ exitReason, vars, say, eventsApplied, trace }` - see below |
 | `test(request)` | `scenario` | `{ total, passed, failed, exitReason, eventsApplied, assertions }` |
 
 Each returns the envelope with every object's keys sorted recursively (arrays keep their
@@ -85,17 +86,53 @@ assertion under that name, and a second rasterizer here could never be validated
 the page's pixels, so a `pixelHash` assertion is a named failure
 (`fc.assertion.unsupported`, exit 1) until C2.3 render supplies the pixel path.
 
+## Trace
+
+`trace` exposes the step debugger's own statement trace - the one behind the page's 🐞
+step button (`index.html`, `runDebugTrace`) - as one canonical envelope. The recording is
+the engine's: one entry per top-level statement, `{ frame, line, vars }`, with `vars`
+formatted exactly as the debugger's variable panel formats it (`_snapshotVars`), plus one
+end-state entry flagged `final` - every entry snapshots state *before* its line runs, so
+without that last snapshot the final line's effect would be invisible.
+
+- **What is stepped is what the debugger steps**: the program's setup, then the game
+  loop's own function bodies directly - not a live frame. A live frame also runs event
+  handlers, gravity, behaviours, animations and collisions, and injects `peers` and
+  `connected`; its snapshots are not the debugger's. The task's acceptance is that source
+  lines and snapshots match the current debugger, so that is the execution traced, and
+  `spec/sdk/trace-test.mjs` compares the result entry for entry with the debugger's code.
+- **`frames`** is the frame budget, mapped as in `run`: frame 0 is the setup, then
+  `frames - 1` loop passes. `frames: 2` is exactly the page debugger's setup + one frame;
+  every entry carries the frame it ran in, which the page's one-frame scrubber cannot.
+- **`events`** apply before the frame they name, as in `run`. The debugger's span does not
+  execute `when key` handlers (they belong to a live frame), so an event changes a trace
+  only through statements that read the key state directly.
+- **`traceLimit` is required** (`1..protocol.TRACE_LIMIT_MAX`); it is never defaulted.
+  Reaching it records exactly that many statement events, appends the end-state entry,
+  stops stepping the remaining frames, sets `trace.truncated: true`, and reports one
+  `fc.warning.trace` diagnostic. Reaching the limit counts as truncation - the page
+  debugger's rule (`trace.length >= 6000`) - so a program with exactly `limit` statements
+  also reports `truncated`: the recorder cannot know it had no more.
+- **The verdict** uses the same vocabulary and rule as `run` (`completed`,
+  `frames-exhausted`, `stopped`, `error`). A truncated trace whose loop was still live
+  reports `frames-exhausted` and replaces the budget warning with `fc.warning.trace`.
+  `metrics.operations` counts the statement events recorded;
+  `metrics.framesCompleted` is the setup frame plus the loop passes traced.
+- `result.vars` is the final state, captured raw like `run`'s (not the formatted panel
+  strings); `result.trace.events` is the debugger's view.
+
 ## CLI
 
 ```sh
 node sdk/cli.mjs validate spec/sdk/valid/request.validate.json --json
 node sdk/cli.mjs validate --json < spec/sdk/valid/request.validate.json
 node sdk/cli.mjs run - --json < spec/sdk/valid/request.run.json
+node sdk/cli.mjs trace spec/sdk/valid/request.trace.json --json
 node sdk/cli.mjs test spec/sdk/scenarios/request.test.pass.json --json
 ```
 
 ```text
-usage: node sdk/cli.mjs <validate|repair|run|test> [file|-] [--json]
+usage: node sdk/cli.mjs <validate|repair|run|trace|test> [file|-] [--json]
 ```
 
 - **Input** is one request document, the same shape the library takes. Name a file as the
@@ -107,9 +144,9 @@ usage: node sdk/cli.mjs <validate|repair|run|test> [file|-] [--json]
   verdict, a failed one, a refused request, and an internal error. Nothing else is ever
   written to stdout, and stderr never carries JSON, so a reader that takes stdout gets
   one document or none.
-- **Default (no flag)**: a concise human view - the verdict, the frames (or the assertion
-  counts for `test`), one line per diagnostic, and for `repair` the suggested source. Exit
-  codes are the same.
+- **Default (no flag)**: a concise human view - the verdict, the frames (and for `trace`
+  the recorded event count and whether it was truncated; the assertion counts for `test`),
+  one line per diagnostic, and for `repair` the suggested source. Exit codes are the same.
 - **An unknown or missing command** names no operation, and the envelope's `operation` is
   a closed enum with no "none", so that refusal goes to stderr with the usage and stdout
   stays empty. Every other refusal is an envelope.
@@ -131,6 +168,7 @@ why they are distinct.
 ```sh
 node spec/sdk/cli-test.mjs     # the CLI: input channels, one-document stdout, exit codes
 node spec/sdk/scenario-test.mjs  # the test operation: assertions, determinism, refusals
+node spec/sdk/trace-test.mjs   # the trace operation: debugger parity, the limit, determinism
 ```
 
 `cli-test.mjs` spawns the CLI as a process for stdin and file input, the one-document
@@ -141,8 +179,15 @@ one process and in three processes, a wrong assertion naming its position and bo
 same-frame event order, every assertion kind, the announced `pixelHash` gap, and the
 closed-field refusals - and that `test` performs no writes and no network.
 
+`trace-test.mjs` proves the trace acceptance: on `spec/sdk/traces/*.fc`, the SDK's lines
+and variable snapshots equal the page debugger's `runDebugTrace`, entry for entry, and the
+pinned `*.trace.json` files are that debugger's output (the guard carries the debugger's
+code as its oracle and compares all three). It also pins frame stamping, the required
+limit, truncation at the limit and at the 6000 ceiling, the shared verdict, three-process
+determinism, both CLI channels, and read-only operation.
+
 `refused` is exported from `sdk/runtime-adapter.mjs` because the CLI needs the same
 envelope for input it rejects before an operation runs; `response`, `diagnostic`,
 `canonical`, `checkEvents`, `runProgram` and `outcome` are exported as the internal seam
-`sdk/scenario.mjs` builds on, so the two operations share one event checker and one run
-verdict. The public library surface remains the four functions above.
+`sdk/scenario.mjs` builds on, so the operations share one event checker and one run
+verdict. The public library surface remains the five functions above.

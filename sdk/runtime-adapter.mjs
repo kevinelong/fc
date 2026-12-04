@@ -1,4 +1,4 @@
-// sdk/runtime-adapter.mjs - the version 1 runtime behind validate, repair, and run.
+// sdk/runtime-adapter.mjs - the version 1 runtime behind validate, repair, run and trace.
 //
 // This module is wiring, not language code. It imports the repository's existing engines
 // and creates no second interpreter:
@@ -317,8 +317,8 @@ export function repair(request) {
 // ---------------------------------------------------------------------------
 
 // One program outcome, one verdict: the exit reason and the diagnostics that explain it.
-// `run` and `test` both use this, so a scenario cannot judge a program by a different
-// rule than the run operation reports.
+// `run`, `test` and `trace` all use this, so a scenario cannot judge a program by a
+// different rule than the run operation reports.
 function outcome(out, frames, eventCount) {
   const diagnostics = [];
   if (out.threw) diagnostics.push(diagnostic('fc.runtime.error', 'error', `the program threw: ${out.threw}`));
@@ -330,7 +330,16 @@ function outcome(out, frames, eventCount) {
   else if (out.gameLoop) exitReason = 'frames-exhausted';
   else exitReason = 'completed';
 
-  if (exitReason === 'frames-exhausted') {
+  // A trace limit and a frame budget are different ends. When the trace limit is what
+  // ended execution, say that instead of the budget warning, so the reported warning is
+  // the one that happened. `run` and `test` never set `truncated`.
+  if (out.truncated) {
+    diagnostics.push(diagnostic(
+      'fc.warning.trace', 'warning',
+      `trace truncated at ${out.recorded} events (limit ${out.limit}); ` +
+      `${out.stepped} of ${frames - 1} frame(s) after setup were traced`,
+    ));
+  } else if (exitReason === 'frames-exhausted') {
     diagnostics.push(diagnostic(
       'fc.warning.budget', 'warning',
       `stopped at the frame budget (${frames} frames)`,
@@ -342,7 +351,8 @@ function outcome(out, frames, eventCount) {
       `${out.beyond} event(s) at or beyond the frame budget were not applied`,
     ));
   }
-  return { exitReason, diagnostics, eventsApplied: eventCount - out.beyond };
+  const eventsApplied = isInt(out.applied) ? out.applied : eventCount - out.beyond;
+  return { exitReason, diagnostics, eventsApplied };
 }
 
 // ---------------------------------------------------------------------------
@@ -375,6 +385,181 @@ export function run(request) {
       eventsApplied,
     },
     { framesRequested: request.frames, framesCompleted: out.completed, operations: 0 },
+  );
+}
+
+// ---------------------------------------------------------------------------
+// trace
+// ---------------------------------------------------------------------------
+
+// The step debugger (index.html `runDebugTrace`) is what version 1's trace exposes. The
+// recording is the engine's own: one `{ line, vars }` per top-level statement, with the
+// variables formatted exactly as the debugger's panel shows them (`Runtime#_snapshotVars`),
+// and one end-state entry flagged `final` because every entry snapshots state before its
+// line runs. What is stepped is the debugger's span too: the program's setup, then the game
+// loop's own function bodies directly - not a live frame. A live frame also runs event
+// handlers, gravity, behaviours, animations and collisions, and injects `peers` and
+// `connected`, so its snapshots are not the debugger's; the acceptance for C2.2 is that
+// source lines and snapshots match the current debugger, so that is the execution traced.
+//
+// Two facts the page's one-frame scrubber has no room for and a machine trace does: each
+// entry is stamped with the frame it ran in (0 is setup, 1.. are loop passes), and the
+// span is the request's `frames` budget - `trace` with `frames: 2` is exactly the debugger's
+// setup + one frame.
+//
+// The limit is the request's `traceLimit`, enforced by the recorder rather than by the
+// engine's own 6000-event cap, so a smaller limit is real and the maximum is reachable.
+function traceProgram(source, seed, frames, events, limit) {
+  return seeded(seed, () => {
+    __CMDS.length = 0;
+    const rt = new Runtime();
+    rt.reset();
+    __bindRT(rt);
+
+    const byFrame = new Map();
+    let beyond = 0;
+    for (const ev of events) {
+      if (ev.frame >= frames) { beyond++; continue; }
+      if (!byFrame.has(ev.frame)) byFrame.set(ev.frame, []);
+      byFrame.get(ev.frame).push(ev);
+    }
+
+    // The recorder *is* the engine's `_trace`: the engine pushes one entry per statement,
+    // so no statement is re-walked here. It exposes `length` because the engine checks
+    // `_trace.length < 6000` before pushing; past the limit it records nothing and sets
+    // `over`, which stops the stepping below.
+    const eventsOut = [];
+    let frameNow = 0;
+    let over = false;
+    const recorder = {
+      get length() { return eventsOut.length; },
+      push(entry) {
+        if (eventsOut.length < limit) {
+          eventsOut.push({ frame: frameNow, line: entry.line, vars: entry.vars });
+          return eventsOut.length;
+        }
+        over = true;
+        return eventsOut.length;
+      },
+    };
+
+    let applied = 0;
+    const applyFrame = (f) => {
+      for (const ev of (byFrame.get(f) || [])) { applyEvent(rt, ev); applied++; }
+    };
+
+    rt._trace = recorder;
+    rt._traceLoopFuncs = null;
+
+    let threw = null;
+    try {
+      applyFrame(0);
+      rt.exec(parse(source));
+    } catch (e) {
+      threw = String((e && e.message) || e);
+    }
+
+    const loopFuncs = rt._traceLoopFuncs;
+    const loopCaptured = !!(loopFuncs && loopFuncs.length);
+    const stoppedAtSetup = !!rt.stopped;
+    let stepped = 0;
+    // A program that stopped itself is not stepped further: the trace must not show
+    // statements a run would not execute. (The page's debugger forces `stopped = false` so
+    // its scrubber always has one frame; a machine trace reports `stopped` instead.)
+    if (threw === null && loopCaptured && !stoppedAtSetup) {
+      for (let f = 1; f < frames; f++) {
+        if (over) break;             // the limit was reached during setup: nothing to step
+        frameNow = f;
+        applyFrame(f);
+        for (const name of loopFuncs) {
+          if (over) break;
+          const fn = rt.funcs[name];
+          if (!fn || !fn.body) continue;
+          try { rt.exec(fn.body); }
+          catch (e) { threw = String((e && e.message) || e); break; }
+          if (rt.stopped) break;
+        }
+        stepped++;
+        if (over || threw !== null || rt.stopped) break;
+      }
+    }
+
+    const recorded = eventsOut.length;
+    const endedStopped = !!rt.stopped;
+    // The debugger's end-state entry, so the last line's effect is visible. `final` marks
+    // it; it is not a statement event and does not count against the limit.
+    if (recorded > 0) {
+      const last = eventsOut[recorded - 1];
+      eventsOut.push({ final: true, frame: last.frame, line: last.line, vars: rt._snapshotVars() });
+    }
+
+    const out = {
+      applied,
+      beyond,
+      errors: (rt.errors || []).slice(),
+      events: eventsOut,
+      gameLoop: loopCaptured,
+      limit,
+      loopCaptured,
+      recorded,
+      say: (rt.sayBuffer || []).slice(),
+      stepped,
+      stopped: endedStopped,
+      threw,
+      // Reaching the limit is the truncation, the rule the page debugger uses
+      // (`trace.length >= 6000`): a program with exactly `limit` statements reports
+      // truncated, because the recorder cannot know it had no more.
+      truncated: over || recorded >= limit,
+      vars: snapshotVars(rt.vars),
+    };
+    // Stop this runtime before dropping it: its captured frame stays in the module's
+    // shared __FRAME slot, and a stopped runtime's frame() returns immediately.
+    rt._trace = null;
+    rt.stopped = true;
+    __CMDS.length = 0;
+    return out;
+  });
+}
+
+// The trace limit is explicit and never defaulted (docs/PLAN-agent-worker-platform.md,
+// C2.2: "Require an explicit trace-event limit and mark truncation in the result").
+export function trace(request) {
+  const problem = checkSource('trace', request);
+  if (problem) return refused('trace', problem);
+  if (!isInt(request.seed) || request.seed < 0 || request.seed > protocol.SEED_MAX) {
+    return refused('trace', `seed must be an integer in 0..${protocol.SEED_MAX}`);
+  }
+  if (!isInt(request.frames) || request.frames < 1) return refused('trace', 'frames must be a positive integer');
+  const eventProblem = checkEvents(request.events);
+  if (eventProblem) return refused('trace', eventProblem);
+  if (!isInt(request.traceLimit) || request.traceLimit < 1 || request.traceLimit > protocol.TRACE_LIMIT_MAX) {
+    return refused('trace',
+      `traceLimit must be an integer in 1..${protocol.TRACE_LIMIT_MAX} - the limit is explicit, never defaulted`);
+  }
+
+  const out = traceProgram(request.source, request.seed, request.frames, request.events, request.traceLimit);
+  const { exitReason, diagnostics, eventsApplied } = outcome(out, request.frames, request.events.length);
+
+  const ok = !hasError(diagnostics);
+  return response(
+    'trace', ok, diagnostics,
+    {
+      exitReason,
+      eventsApplied,
+      say: out.say,
+      vars: out.vars,
+      trace: {
+        events: out.events,
+        framesTraced: out.stepped,
+        limit: request.traceLimit,
+        truncated: out.truncated,
+      },
+    },
+    {
+      framesRequested: request.frames,
+      framesCompleted: (out.loopCaptured ? 1 : 0) + out.stepped,
+      operations: out.recorded,
+    },
   );
 }
 
