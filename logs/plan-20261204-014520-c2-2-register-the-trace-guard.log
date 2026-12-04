@@ -31,3 +31,4 @@ bookkeeping: committed logs/brief-c2-2-register-the-trace-guard-20261204-014521.
 bookkeeping: committed logs/gate-c2-2-register-the-trace-guard-20261204-014645-071.txt, logs/plan-20261204-014520-c2-2-register-the-trace-guard.log as 'plan: bookkeeping (before merging c2-2-register-the-trace-guard)'
 installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
 row: c2-2-register-the-trace-guard is done at 9a9033179, the commit main carries - the status and its evidence in one write
+bookkeeping: committed logs/gate-c2-2-register-the-trace-guard-merged-20261204-014854-686.txt, logs/plan-20261204-014520-c2-2-register-the-trace-guard.log as 'plan: bookkeeping (done c2-2-register-the-trace-guard at 9a9033179, runner 9bfc7bce1)'
