@@ -1,1 +1,30 @@
 task c2-3-register-the-render-guard: Register the render guard in the aggregate
+store: linked 'node_modules' from C:\Users\kevin\fc\node_modules as a junction at C:\Users\kevin\fc-work\c2-3-register-the-render-guard\node_modules - this round did not install it
+store: linked 'apid/node_modules' from C:\Users\kevin\fc\apid\node_modules as a junction at C:\Users\kevin\fc-work\c2-3-register-the-render-guard\apid\node_modules - this round did not install it
+store: linked 'huntd/node_modules' from C:\Users\kevin\fc\huntd\node_modules as a junction at C:\Users\kevin\fc-work\c2-3-register-the-render-guard\huntd\node_modules - this round did not install it
+store: linked 'spec/port/spike/target' from C:\Users\kevin\fc\spec\port\spike\target as a junction at C:\Users\kevin\fc-work\c2-3-register-the-render-guard\spec\port\spike\target - this round did not install it
+budget: 25 minute(s) for c2-3-register-the-render-guard (size small; the loop's -Minutes is 60)
+wall: c2-3-register-the-render-guard ran 211.9 s (session start to exit)
+tree settled: c2-3-register-the-render-guard was read 2 time(s) over 598 ms and gave two identical readings 500 ms apart; 0 path(s) in it
+Done on `plan/c2-3-register-the-render-guard`, commit `b3f1ca7`.
+
+**Change (tools/checks.mjs only):** one entry after `sdk-trace`:
+
+```js
+{ name: 'sdk-render', cwd: ROOT, run: 'node spec/sdk/render-test.mjs', min: 34, expect: same(`render: (\\d+)/\\1 checks pass`) },
+```
+
+**Checks run after the last edit:**
+- `node spec/sdk/render-test.mjs` GÂ∆ `render: 34/34 checks pass`, exit 0.
+- `node tools/checks.mjs --only sdk-render` GÂ∆ `sdk-render ok`, `1 passed -+ 0 failed -+ 0 skipped`, exit 0; `--list` names it.
+- Bite: first pinned `drawHash` in `spec/sdk/render-goldens.json` zeroed (goldens restored after) GÂ∆ entry `FAIL exit 1`, `render: 33/34 checks pass`, engine-vs-pinned mismatch printed.
+- Post-commit re-run: green; `git status --short` empty.
+
+**Ledger:** the brief's `scripts/plan-status.ps1` does not exist in `fc` (that tooling is the iimage loop's); recorded the one-line result directly in `logs/plan-state.db` `result_note`, status left `running` for the driver. Evidence at `docs/evidence/c2-3-register-the-render-guard.md`; turn note in `notes/2026-12-04-c2-3-register-the-render-guard-worker.txt`.
+
+Summary: registered the existing 34-check render guard as `sdk-render` in the aggregate G«ˆ green alone and via `--only`, red on a wrong pinned draw hash.
+
+Working...
+
+exit=0 minutes=4
+measured: c2-3-register-the-render-guard ran 211.9 s - the ledger records 3.53 minute(s), minutes_source=measured
