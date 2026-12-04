@@ -51,3 +51,6 @@
 2026-12-04 03:16:40 pass-over c3-2-agent-adapter: waits on c3-1-capability-enforcement (pending)
 2026-12-04 03:16:40 pass-over the-gate-runs-beside-a-gate: size medium, and a small task was free
 2026-12-04 03:24:13 claimed c3-1-capability-enforcement for w1 (size medium, files sdk, spec\sdk)
+2026-12-04 03:42:21 claimed c3-1-register-the-guard for w1 (size small, files tools\checks.mjs)
+2026-12-04 03:42:21 pass-over c3-2-agent-adapter: size medium, and a small task was free
+2026-12-04 03:42:21 pass-over the-gate-runs-beside-a-gate: size medium, and a small task was free
