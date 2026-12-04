@@ -1,1 +1,29 @@
 task c2-2-register-the-trace-guard: Register the trace guard in the aggregate
+store: linked 'node_modules' from C:\Users\kevin\fc\node_modules as a junction at C:\Users\kevin\fc-work\c2-2-register-the-trace-guard\node_modules - this round did not install it
+store: linked 'apid/node_modules' from C:\Users\kevin\fc\apid\node_modules as a junction at C:\Users\kevin\fc-work\c2-2-register-the-trace-guard\apid\node_modules - this round did not install it
+store: linked 'huntd/node_modules' from C:\Users\kevin\fc\huntd\node_modules as a junction at C:\Users\kevin\fc-work\c2-2-register-the-trace-guard\huntd\node_modules - this round did not install it
+store: linked 'spec/port/spike/target' from C:\Users\kevin\fc\spec\port\spike\target as a junction at C:\Users\kevin\fc-work\c2-2-register-the-trace-guard\spec\port\spike\target - this round did not install it
+budget: 25 minute(s) for c2-2-register-the-trace-guard (size small; the loop's -Minutes is 60)
+wall: c2-2-register-the-trace-guard ran 82.3 s (session start to exit)
+tree settled: c2-2-register-the-trace-guard was read 2 time(s) over 562 ms and gave two identical readings 500 ms apart; 0 path(s) in it
+**Done GÇö `sdk-trace` is registered.**
+
+Change (one entry, `tools/checks.mjs`, the only declared file touched):
+```js
+{ name: 'sdk-trace', cwd: ROOT, run: 'node spec/sdk/trace-test.mjs', min: 36,
+  expect: same(`trace: (\\d+)/\\1 checks pass`) },
+```
+
+Checks run after the last edit:
+- `node spec/sdk/trace-test.mjs` GåÆ `trace: 36/36 checks pass GÇª`, exit 0.
+- `node tools/checks.mjs --only sdk-trace` GåÆ `sdk-trace ok 0.5s`, `1 passed -+ 0 failed -+ 0 skipped of 1`, exit 0; `--list` shows `sdk-trace`.
+- Red proof: pinned `spec/sdk/traces/script.trace.json` final `name` `"fc"`GåÆ`"fx"` (reverted before commit) GåÆ entry `FAIL exit 1`, `FAIL debugger/script: GÇª != pinned GÇª`, guard summary `35/36`. Restored, re-ran green (exit 0); `git status --short` after restore showed only `tools/checks.mjs`.
+
+Committed `e7507ef` on `plan/c2-2-register-the-trace-guard` (entry + `docs/evidence/c2-2-register-the-trace-guard.md` + turn note); tree clean. Row result recorded in `logs/plan-state.db` with status untouched GÇö the brief's `scripts/plan-status.ps1` does not exist in `fc` (that tooling lives in `agent-plan-loop`/iimage), so the equivalent single `result_note` update was used. `docs/RESUME.md`, `docs/LINEAGE-PLAN.md`, `docs/PLAN.json` do not exist here; noted in evidence.
+
+Summary: registered the existing 36-check trace guard as `sdk-trace` in `tools/checks.mjs`, green alone and via `--only`, red on a wrong pinned trace.
+
+Working...
+
+exit=0 minutes=1
+measured: c2-2-register-the-trace-guard ran 82.3 s - the ledger records 1.37 minute(s), minutes_source=measured

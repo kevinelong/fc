@@ -1,9 +1,9 @@
 {
-    "task":  "c2-2-trace",
-    "branch":  "plan/c2-2-trace",
-    "tree":  "C:\\Users\\kevin\\fc-work\\c2-2-trace",
-    "started":  "2026-12-04 01:08:37",
-    "elapsed":  511,
-    "pid":  32060,
+    "task":  "c2-2-register-the-trace-guard",
+    "branch":  "plan/c2-2-register-the-trace-guard",
+    "tree":  "C:\\Users\\kevin\\fc-work\\c2-2-register-the-trace-guard",
+    "started":  "2026-12-04 01:45:21",
+    "elapsed":  76,
+    "pid":  63344,
     "alive":  true
 }
