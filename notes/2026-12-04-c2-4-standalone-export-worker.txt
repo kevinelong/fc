@@ -1,0 +1,12 @@
+# C2.4 Standalone export - c2-4-standalone-export
+
+Task: c2-4-standalone-export
+Started: 2026-12-04 02:56
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
