@@ -5,8 +5,34 @@ Started: 2026-12-04 03:42
 
 ## What this turn changed
 
+- tools/checks.mjs: one entry `sdk-capability` (cwd ROOT, `node spec/sdk/capability-test.mjs`,
+  min 50, summary regex `capability: N/N checks pass`), after `sdk-render` and the four
+  other SDK guard entries. Registered, not restated; no other source file edited.
+- docs/evidence/c3-1-register-the-guard.md: the measurements and the red proof.
+
 ## What was measured
+
+- `node spec/sdk/capability-test.mjs` alone: 50/50, `capability: 50/50 checks pass -
+  16 names, 15 refused, 12 declarations, 5 determinism, 2 safety`, exit 0.
+- `node tools/checks.mjs --only sdk-capability`: ok 0.4s, 1 passed, exit 0.
+- Gate disabled (removed the capabilityGate call and its refusal line from `run()` in
+  sdk/runtime-adapter.mjs, then restored with git checkout): entry FAIL, exit 1,
+  `capability: 31/50`. The red is a ReferenceError on `gate.record` in the response plus
+  two CLI determinism exits of 3 - the call is load-bearing for the record as well as the
+  refusal.
 
 ## Not done, and why
 
+Nothing. Row status left alone (driver records done); plan-status -Note only.
+
 ## What is now fragile
+
+min: 50 is a floor - deleting a case from the guard trips it. The regex binds to the
+guard's own summary wording.
+
+## Path correction
+
+The brief's `scripts/plan-status.ps1` is not in this tree (no `scripts/` dir in fc). The
+writer that records a row's result is `C:\Users\kevin\iimage\scripts\plan-status.ps1`
+(plan-state.ts `set`); used with -Repo C:\Users\kevin\fc -Set <id> -Note '<line>' and no
+-Status, it reported "kept its status and recorded the result note".

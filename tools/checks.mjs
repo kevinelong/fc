@@ -74,6 +74,12 @@ const CHECKS = [
   // one entry, the guard's own summary (including the engine-golden draw-hash comparison and
   // the repeated-PNG byte check), and a floor so a silent or 0/0 run fails here too.
   { name: 'sdk-render', cwd: ROOT, run: 'node spec/sdk/render-test.mjs', min: 34, expect: same(`render: (\\d+)/\\1 checks pass`) },
+  // And the capability guard: spec/sdk/capability-test.mjs (50 checks, C3.1) also landed from a
+  // row declared as sdk/ + spec/sdk/ only, so nothing but a person typing its path ran it - and
+  // the failure mode it guards is silent (a program runs without the capability it asked for,
+  // with zero metrics to notice). Registered, not restated - one entry, the guard's own summary,
+  // and a floor so a silent or 0/0 run fails here too.
+  { name: 'sdk-capability', cwd: ROOT, run: 'node spec/sdk/capability-test.mjs', min: 50, expect: same(`capability: (\\d+)/\\1 checks pass`) },
   // The WASM ABI doc drifted from the core once (a binary buffer it never emitted), and both
   // sides are machine-readable — the emitted `op` set and the exports the host calls — so the
   // mismatch is checked rather than trusted.
