@@ -1,1 +1,33 @@
 task c1-3-json-cli: C1.3 JSON CLI
+archived: c1-3-json-cli - the kept tree held 0 commit(s) changing logs/gate-master-20261203-162524-589.txt, logs/gate-master-20261203-162832-386.txt, logs/plan-20261203-162523-c1-3-json-cli.log, logs/plan-20261203-162830-c1-3-json-cli.log, logs/plan-20261203-163153-c1-3-json-cli.log; its commits are on plan-stale/c1-3-json-cli-20261203-163155, the tree is gone, and the row starts fresh
+store: linked 'node_modules' from C:\Users\kevin\fc\node_modules as a junction at C:\Users\kevin\fc-work\c1-3-json-cli\node_modules - this round did not install it
+store: linked 'apid/node_modules' from C:\Users\kevin\fc\apid\node_modules as a junction at C:\Users\kevin\fc-work\c1-3-json-cli\apid\node_modules - this round did not install it
+store: linked 'huntd/node_modules' from C:\Users\kevin\fc\huntd\node_modules as a junction at C:\Users\kevin\fc-work\c1-3-json-cli\huntd\node_modules - this round did not install it
+store: linked 'spec/port/spike/target' from C:\Users\kevin\fc\spec\port\spike\target as a junction at C:\Users\kevin\fc-work\c1-3-json-cli\spec\port\spike\target - this round did not install it
+budget: 40 minute(s) for c1-3-json-cli (size medium; the loop's -Minutes is 60)
+wall: c1-3-json-cli ran 679.1 s (session start to exit)
+tree settled: c1-3-json-cli was read 2 time(s) over 617 ms and gave two identical readings 500 ms apart; 0 path(s) in it
+Landed C1.3 on `plan/c1-3-json-cli` (3 commits, tree clean).
+
+**Change**
+- `sdk/cli.mjs` (173 lines) GÇö `node sdk/cli.mjs <validate|repair|run> [file|-] [--json]`. Input is one request document from the named file or stdin (`-`/absent; interactive stdin refused, not waited on; one leading BOM stripped); output is one response envelope. `--json`: exactly one JSON document on stdout (single line) on every path that has a command GÇö passed, failed, refused, internal; stderr never carries JSON. Default: concise human view (verdict, frames, diagnostics, repair suggestion). Exit codes from `protocol.EXIT_CODES`: 0 passed, 1 failed, 2 unjudged (bad JSON, empty, `schemaVersion`/`operation` mismatch named in the message, unreadable file, unknown option, usage), 3 adapter threw (`fc.internal`). Unknown/missing command names no operation GÇö the closed enum can't express "none" GÇö so it exits 2 with usage on stderr and empty stdout.
+- `sdk/runtime-adapter.mjs`: exported the existing refusal builder (optional code) so CLI pre-operation refusals reuse the one canonical writer; `sdk/index.mjs` still exports exactly `validate`, `repair`, `run`.
+- `sdk/README.md`; guard `spec/sdk/cli-test.mjs`.
+
+**Declared-path conflict:** the plan names `tools/sdk-e2e.mjs`; this row declares only `sdk/` and `spec/sdk/`, so the guard sits in `spec/sdk/` and `tools/` is untouched GÇö therefore not yet registered in `tools/checks.mjs`. C1.4 declares the same two paths but its acceptance is registration; recorded in the evidence, the row note, and the store note.
+
+**Checks run after the last edit**
+- `node spec/sdk/cli-test.mjs` GåÆ `cli: 21/21 checks pass - 8 input, 2 human, 11 exit` (file/stdin/BOM byte-identical; CLI doc equals `JSON.stringify(validate(request))+"\n"`; one-document stdout; stderr JSON-free; exits 0/1/2/3, exit 3 via `runCli` + throwing operation).
+- `node spec/sdk/runtime-adapter-test.mjs` GåÆ 251/251.
+- `node spec/sdk/schema-check.mjs` GåÆ 129/129, 16 contract checks.
+- `node tools/checks.mjs --strict` GåÆ 31 passed -+ 0 failed -+ 0 skipped (run before the BOM addition; nothing in the check set imports `cli.mjs`).
+- Probes AGÇôE (extra `# done` line, refusalGåÆexit 0, no stdin path, no internal catch, no BOM strip) each fail the guard at the named check; reverted, tree clean.
+
+**Evidence:** `docs/evidence/c1-3-json-cli.md`. Result recorded via `plan-state.ts set --note GÇª` (status left `running` for the driver).
+
+Summary: C1.3 JSON CLI landed GÇö stdin/file input byte-identical, one JSON envelope on stdout under `--json`, exit 0/1/2/3 proven, 21/21 focused checks.
+
+Working...
+
+exit=0 minutes=11
+measured: c1-3-json-cli - kept, because it already records 5.61 minute(s) measured; this round's 679.1 s is not recorded (the first measurement stands)
