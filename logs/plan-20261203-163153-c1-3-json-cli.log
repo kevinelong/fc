@@ -34,3 +34,4 @@ measured: c1-3-json-cli - kept, because it already records 5.61 minute(s) measur
 bookkeeping: committed logs/brief-c1-3-json-cli-20261203-163155.md, logs/gate-c1-3-json-cli-20261203-164316-623.txt, logs/plan-20261203-163153-c1-3-json-cli.log, logs/plan-heartbeat.json as 'plan: bookkeeping (before merging c1-3-json-cli)'
 installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
 row: c1-3-json-cli is done at 11905b30a, the commit main carries - the status and its evidence in one write
+bookkeeping: committed logs/gate-c1-3-json-cli-merged-20261203-164531-757.txt, logs/plan-20261203-163153-c1-3-json-cli.log as 'plan: bookkeeping (done c1-3-json-cli at 11905b30a, runner 64024e536)'

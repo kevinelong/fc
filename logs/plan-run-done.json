@@ -1,13 +1,13 @@
 {
-    "finished":  "2026-12-03 16:30:46",
+    "finished":  "2026-12-03 16:50:05",
     "repo":  "C:\\Users\\kevin\\fc",
     "work_root":  "C:\\Users\\kevin\\fc-work",
-    "tasks":  0,
+    "tasks":  1,
     "tests_ok":  true,
     "tests_kind":  "passed",
     "tests_exit":  0,
-    "tests_seconds":  134.2,
-    "tests_output":  "C:\\Users\\kevin\\fc\\logs\\gate-master-20261203-162832-386.txt",
+    "tests_seconds":  134,
+    "tests_output":  "C:\\Users\\kevin\\fc\\logs\\gate-master-20261203-164751-085.txt",
     "tests_desk_wait":  0,
     "tests_orphans_waited":  null,
     "tests_orphans_from":  null,
@@ -17,6 +17,6 @@
 
                    ],
     "refused":  [
-                    "c1-3-json-cli"
+
                 ]
 }
