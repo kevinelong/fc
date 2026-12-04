@@ -33,3 +33,4 @@ Working...
 
 exit=0 minutes=8
 measured: c2-1-scripted-inputs-and-assertions ran 459.6 s - the ledger records 7.66 minute(s), minutes_source=measured
+bookkeeping: committed logs/brief-c2-1-scripted-inputs-and-assertions-20261204-000517.md, logs/plan-20261204-000516-c2-1-scripted-inputs-and-assertions.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured c2-1-scripted-inputs-and-assertions)'
