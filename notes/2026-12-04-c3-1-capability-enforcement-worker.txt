@@ -1,0 +1,12 @@
+# C3.1 Capability enforcement - c3-1-capability-enforcement
+
+Task: c3-1-capability-enforcement
+Started: 2026-12-04 03:24
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
