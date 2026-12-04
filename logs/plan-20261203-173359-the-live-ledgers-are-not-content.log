@@ -29,3 +29,6 @@ Working...
 exit=0 minutes=4
 measured: the-live-ledgers-are-not-content ran 248.1 s - the ledger records 4.14 minute(s), minutes_source=measured
 bookkeeping: committed logs/brief-the-live-ledgers-are-not-content-20261203-173401.md, logs/plan-20261203-173359-the-live-ledgers-are-not-content.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured the-live-ledgers-are-not-content)'
+bookkeeping: committed logs/gate-the-live-ledgers-are-not-content-20261203-173811-165.txt, logs/plan-20261203-173359-the-live-ledgers-are-not-content.log as 'plan: bookkeeping (before merging the-live-ledgers-are-not-content)'
+installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
+row: the-live-ledgers-are-not-content is done at 7e73b2728, the commit main carries - the status and its evidence in one write
