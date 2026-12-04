@@ -1,0 +1,25 @@
+-- Exercises the fc-runtime shim's DOCUMENTED no-ops: a tag, its hit handler and the
+-- multiplayer socket. An exported game keeps running with all three unsupported.
+mode is "play"
+marker is 0
+player is {x: 8, y: 60}
+enemies is []
+add {x: 100, y: 60} to enemies
+enemies are hostile
+broadcast {x: 0}
+
+to update
+  add 1 to marker
+  player.x is player.x + 2
+  if player.x > 100 player.x is 8
+
+to draw
+  clear screen to black
+  draw rect at player.x, player.y size 8, 8 in yellow
+  draw rect at 100, 60 size 8, 8 in red
+  write "{marker}" at 4, 4 in white
+
+when player hits any enemy
+  add 1 to marker
+
+run game with update and draw

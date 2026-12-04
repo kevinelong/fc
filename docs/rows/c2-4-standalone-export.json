@@ -11,5 +11,6 @@
     "depends_on":  [
                        "c2-3-render"
                    ],
-    "position":  9
+    "position":  9,
+    "note": "Adds the seventh SDK operation, `export-html`: `sdk/export.mjs` reads the page's own exporter out of `index.html` - the FC-TRANSPILE transpiler region, the `#fc-runtime-src` shim and `buildExportHtml()` - and calls that function with a document stub, so the standalone document a machine receives is the one the page's run and download buttons produce rather than a second exporter that would drift. The result records the source hash and the runtime content id (the plan's \"versions\"), plus the page, shim and transpiler ids that produced it; `--out` names the one file that may be written, and the shim is inlined verbatim so tag collision, behaviours and the multiplayer socket stay the documented no-ops. Measured by `spec/sdk/export-test.mjs` (26 checks): both pinned documents open in headless Chrome with the network emulated offline and DNS dead, draw 8/8 distinct canvas signatures with no exception and no console error, and make exactly one request - their own file:// URL."
 }

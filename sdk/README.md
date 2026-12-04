@@ -23,7 +23,7 @@ invented here.
 
 ## Library
 
-`sdk/index.mjs` exports exactly six functions:
+`sdk/index.mjs` exports exactly seven functions:
 
 | Export | Request needs | Result |
 |---|---|---|
@@ -33,6 +33,7 @@ invented here.
 | `trace(request)` | `source`, `seed`, `frames`, `events`, `traceLimit` | `{ exitReason, vars, say, eventsApplied, trace }` - see below |
 | `render(request[, { outputFile }])` | `source`, `seed`, `frames`, `events`, `targetFrame` | `{ exitReason, targetFrame, reached, drawOps, drawHash, pixelHash, png }` plus one `artifact` when a file is named - see below |
 | `test(request)` | `scenario` | `{ total, passed, failed, exitReason, eventsApplied, assertions }` |
+| `exportHtml(request[, { outputFile }])` | `source` | `{ source, runtime, shipped, html }` plus one `artifact` when a file is named - see below |
 
 Each returns the envelope with every object's keys sorted recursively (arrays keep their
 order), so `JSON.stringify(response)` is the canonical JSON and two equal runs are equal
@@ -152,6 +153,41 @@ machine contract; a PNG is an optional artifact for people.
   identical bytes on a given Node, which is the repeated-PNG acceptance; the page's
   anti-aliased pixels remain `tools/visual-golden.cjs`'s business.
 
+## Export
+
+`export-html` is the plan's "standalone HTML artifact" row, and it is the page's own
+exporter rather than a second one. `sdk/export.mjs` reads the three regions that make up
+the exporter out of `index.html` - the fc -> JavaScript transpiler between its
+`FC-TRANSPILE` sentinels, the `fc-runtime` shim in the `text/plain` block
+`#fc-runtime-src`, and `buildExportHtml()` itself - then calls that function with a
+document stub answering the two element ids it reads (`editor`, `fc-runtime-src`). The
+document a caller receives is the document the page's "run this" and "download" buttons
+produce, so a change to the page's exporter reaches the SDK without a second copy to
+drift.
+
+- **The result records the identities the acceptance asks for.** `result.source` is the
+  source's `sha256` and byte count; `result.runtime` is the engine content id (the same
+  value as the envelope's `runtimeVersion`) and the files it hashes; `result.shipped`
+  names `index.html` and the `sha256` of the page, the shim and the transpiler region
+  that produced the document. `result.html` is `{ bytes, sha256, text }`.
+- **Nothing is written unless the caller names a file.** The frozen request schema has no
+  output field, so `node sdk/cli.mjs export-html … --out game.html` names it on the
+  command line and `exportHtml(request, { outputFile })` names it in the library; the file
+  is written byte for byte and reported as `{ path, sha256 }`. Without either, the
+  document still comes back in `result.html.text` and no file is opened. A failed write is
+  `fc.export.write` with `ok: false` and the document still returned.
+- **The documented unsupported behaviour is preserved, not fixed.** The shim is inlined
+  verbatim, so tag collision, behaviours, the hit/pickup handlers and the multiplayer
+  socket stay the same safe no-ops they are on the page, and the shim's own `safe()`
+  wrapper still turns a bad generated line into one `console.error` instead of a blank
+  screen. The exported game is an approachable JavaScript port, not bit-identical to fc:
+  `sdk/raster.mjs` and `tools/visual-golden.cjs` remain the pixel oracles, and neither
+  describes this document.
+- **No network, ever.** The document is one file with exactly two inline scripts - the
+  shim and the program - and no external reference; `spec/sdk/export-test.mjs` opens it
+  from `file://` in headless Chrome with the network emulated offline and every DNS
+  lookup refused, and asserts zero non-`file://` requests while the canvas changes.
+
 ## CLI
 
 ```sh
@@ -161,11 +197,12 @@ node sdk/cli.mjs run - --json < spec/sdk/valid/request.run.json
 node sdk/cli.mjs trace spec/sdk/valid/request.trace.json --json
 node sdk/cli.mjs render spec/sdk/valid/request.render.json --json
 node sdk/cli.mjs render spec/sdk/valid/request.render.json --json --out frame.png
+node sdk/cli.mjs export-html spec/sdk/valid/request.export-html.json --json --out game.html
 node sdk/cli.mjs test spec/sdk/scenarios/request.test.pass.json --json
 ```
 
 ```text
-usage: node sdk/cli.mjs <validate|repair|run|trace|render|test> [file|-] [--json] [--out FILE]
+usage: node sdk/cli.mjs <validate|repair|run|trace|render|test|export-html> [file|-] [--json] [--out FILE]
 ```
 
 - **Input** is one request document, the same shape the library takes. Name a file as the
@@ -177,11 +214,13 @@ usage: node sdk/cli.mjs <validate|repair|run|trace|render|test> [file|-] [--json
   verdict, a failed one, a refused request, and an internal error. Nothing else is ever
   written to stdout, and stderr never carries JSON, so a reader that takes stdout gets
   one document or none.
-- **`--out FILE`** names `render`'s PNG and applies to no other command. A missing value
-  is a usage refusal; the file is written only on this flag.
+- **`--out FILE`** names `render`'s PNG or `export-html`'s document and applies to no
+  other command. A missing value is a usage refusal; the file is written only on this
+  flag.
 - **Default (no flag)**: a concise human view - the verdict, the frames (for `render` the
-  target frame, op count and written path; for `trace` the recorded event count and whether
-  it was truncated; the assertion counts for `test`), one line per diagnostic, and for
+  target frame, op count and written path; for `export-html` the document's byte count,
+  the source id and any written path; for `trace` the recorded event count and whether it
+  was truncated; the assertion counts for `test`), one line per diagnostic, and for
   `repair` the suggested source. Exit codes are the same.
 - **An unknown or missing command** names no operation, and the envelope's `operation` is
   a closed enum with no "none", so that refusal goes to stderr with the usage and stdout
@@ -206,6 +245,7 @@ node spec/sdk/cli-test.mjs     # the CLI: input channels, one-document stdout, e
 node spec/sdk/scenario-test.mjs  # the test operation: assertions, determinism, refusals
 node spec/sdk/trace-test.mjs   # the trace operation: debugger parity, the limit, determinism
 node spec/sdk/render-test.mjs  # the render operation: engine goldens, frame choice, PNG bytes
+node spec/sdk/export-test.mjs  # the export operation: the page's exporter, pins, headless open, no network
 ```
 
 `cli-test.mjs` spawns the CLI as a process for stdin and file input, the one-document
@@ -231,6 +271,18 @@ pinned `*.trace.json` files are that debugger's output (the guard carries the de
 code as its oracle and compares all three). It also pins frame stamping, the required
 limit, truncation at the limit and at the 6000 ceiling, the shared verdict, three-process
 determinism, both CLI channels, and read-only operation.
+
+`export-test.mjs` proves the export acceptance. Its oracle is the page, not the SDK: the
+exported document must carry the page shim byte for byte, and the embedded program must be
+`spec/port/spike/transpile.mjs`'s output for the same source (which must in turn be
+byte-identical to the page's inline copy - `transpile-embed-check.mjs` owns that rule). It
+pins two examples (`examples/pong.fc` and `spec/sdk/exports/unsupported.fc`) in
+`spec/sdk/export-goldens.json` - source hash, document hash and byte count, shim and
+transpiler ids - and opens both in headless Chrome from `file://` with the network
+emulated offline and DNS dead, asserting no exception, no `console.error`, a canvas whose
+signature changes while the game loop advances, and zero non-`file://` requests. It needs
+Chrome and exits 2 without it, the way `tools/visual-golden.cjs` does, because the browser
+half of the acceptance cannot be reasoned about.
 
 `refused` is exported from `sdk/runtime-adapter.mjs` because the CLI needs the same
 envelope for input it rejects before an operation runs; `response`, `diagnostic`,

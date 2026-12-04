@@ -1,4 +1,5 @@
-// sdk/cli.mjs - the version 1 JSON CLI: validate, repair, run, trace, render, test.
+// sdk/cli.mjs - the version 1 JSON CLI: validate, repair, run, trace, render, test,
+// export-html.
 //
 //   node sdk/cli.mjs validate spec/sdk/valid/request.validate.json --json
 //   node sdk/cli.mjs validate --json < request.json
@@ -6,11 +7,12 @@
 //   node sdk/cli.mjs trace spec/sdk/valid/request.trace.json --json
 //   node sdk/cli.mjs render spec/sdk/valid/request.render.json --json
 //   node sdk/cli.mjs render spec/sdk/valid/request.render.json --json --out frame.png
+//   node sdk/cli.mjs export-html spec/sdk/valid/request.export-html.json --json --out game.html
 //   node sdk/cli.mjs test spec/sdk/scenarios/request.test.pass.json --json
 //
-// `render` takes no output path in the frozen request schema; --out names it on the
-// command line, and without it render writes nothing (stdout still carries the draw ops
-// and both hashes).
+// `render` and `export-html` take no output path in the frozen request schema; --out
+// names it on the command line, and without it neither writes a file (stdout still
+// carries render's draw ops and both hashes, and the standalone document itself).
 //
 // Input is one request document (sdk/schemas/request.schema.json), taken from the file
 // named as the second argument or from stdin when that argument is "-" or absent. In
@@ -30,16 +32,19 @@ import { pathToFileURL } from 'node:url';
 import * as protocol from './protocol.mjs';
 import { validate, repair, run, render, trace, refused } from './runtime-adapter.mjs';
 import { test } from './scenario.mjs';
+import { exportHtml } from './export.mjs';
 
-const COMMANDS = ['validate', 'repair', 'run', 'trace', 'render', 'test'];
-const OPERATIONS = { validate, repair, run, trace, render, test };
+// The two operations that write a caller-named file; every other command takes no --out.
+const WRITES_OUTPUT = ['render', 'export-html'];
+const COMMANDS = ['validate', 'repair', 'run', 'trace', 'render', 'test', 'export-html'];
+const OPERATIONS = { validate, repair, run, trace, render, test, 'export-html': exportHtml };
 const USAGE = `usage: node sdk/cli.mjs <${COMMANDS.join('|')}> [file|-] [--json] [--out FILE]
 
   Reads one request document (sdk/schemas/request.schema.json) from the given file, or
   from stdin when the argument is "-" or omitted. --json writes exactly one JSON
   document - the response envelope - to stdout; the default is a concise human view.
-  --out FILE (render only) writes the frame's PNG to exactly that path; without it
-  render writes nothing.
+  --out FILE (render, export-html) writes the frame's PNG / the standalone document to
+  exactly that path; without it neither writes a file.
   Exit codes: 0 passed, 1 failed, 2 invalid request or usage, 3 internal error.`;
 
 // ---------------------------------------------------------------------------
@@ -69,8 +74,8 @@ function parseArgs(argv) {
   const command = COMMANDS.includes(positional[0]) ? positional[0] : null;
   if (help) return { help: true, json, command };
   if (unknown) return { problem: unknown, json, command };
-  if (out !== null && command !== 'render') {
-    return { problem: 'option "--out" only applies to render', json, command };
+  if (out !== null && !WRITES_OUTPUT.includes(command)) {
+    return { problem: `option "--out" applies to ${WRITES_OUTPUT.join(' and ')} only`, json, command };
   }
   if (positional.length === 0) return { problem: `no command: expected one of ${COMMANDS.join(', ')}`, json, command };
   if (!command) return { problem: `unknown command "${positional[0]}": expected one of ${COMMANDS.join(', ')}`, json, command };
@@ -113,6 +118,10 @@ function human(env) {
       facts.push(`frame ${result.targetFrame}${result.reached ? '' : ' (not reached)'}`);
     }
     if (Array.isArray(result.drawOps)) facts.push(`${result.drawOps.length} ops`);
+    if (env.artifacts.length) facts.push(`wrote ${env.artifacts[0].path}`);
+  } else if (env.operation === 'export-html') {
+    if (result.html && typeof result.html.bytes === 'number') facts.push(`${result.html.bytes} bytes of HTML`);
+    if (result.source && result.source.sha256) facts.push(`source ${result.source.sha256.slice(0, 12)}`);
     if (env.artifacts.length) facts.push(`wrote ${env.artifacts[0].path}`);
   } else if (env.operation === 'test') {
     facts.push(`${result.passed}/${result.total} assertions`);
@@ -191,8 +200,8 @@ export function runCli(argv, io) {
 
   let env;
   try {
-    env = parsed.command === 'render'
-      ? world.operations.render(request, parsed.out === null ? undefined : { outputFile: parsed.out })
+    env = WRITES_OUTPUT.includes(parsed.command)
+      ? world.operations[parsed.command](request, parsed.out === null ? undefined : { outputFile: parsed.out })
       : world.operations[parsed.command](request);
   } catch (e) { return fail(`internal error: ${messageOf(e)}`, protocol.EXIT_CODES.internal); }
 
