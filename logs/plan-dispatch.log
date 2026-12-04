@@ -39,3 +39,4 @@
 2026-12-04 01:45:20 pass-over c3-1-capability-enforcement: waits on c2-4-standalone-export (pending)
 2026-12-04 01:45:20 pass-over c3-2-agent-adapter: waits on c3-1-capability-enforcement (pending)
 2026-12-04 01:45:20 pass-over the-gate-runs-beside-a-gate: size medium, and a small task was free
+2026-12-04 02:09:35 claimed c2-3-render for w1 (size medium, files sdk, spec\sdk)
