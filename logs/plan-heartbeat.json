@@ -1,9 +1,9 @@
 {
-    "task":  "c1-4-register-the-guard",
-    "branch":  "plan/c1-4-register-the-guard",
-    "tree":  "C:\\Users\\kevin\\fc-work\\c1-4-register-the-guard",
-    "started":  "2026-12-03 23:04:54",
-    "elapsed":  166,
-    "pid":  43448,
+    "task":  "c2-1-scripted-inputs-and-assertions",
+    "branch":  "plan/c2-1-scripted-inputs-and-assertions",
+    "tree":  "C:\\Users\\kevin\\fc-work\\c2-1-scripted-inputs-and-assertions",
+    "started":  "2026-12-04 00:05:17",
+    "elapsed":  451,
+    "pid":  56112,
     "alive":  true
 }

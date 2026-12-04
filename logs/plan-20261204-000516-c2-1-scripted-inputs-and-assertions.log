@@ -1,1 +1,35 @@
 task c2-1-scripted-inputs-and-assertions: C2.1 Scripted inputs and assertions
+store: linked 'node_modules' from C:\Users\kevin\fc\node_modules as a junction at C:\Users\kevin\fc-work\c2-1-scripted-inputs-and-assertions\node_modules - this round did not install it
+store: linked 'apid/node_modules' from C:\Users\kevin\fc\apid\node_modules as a junction at C:\Users\kevin\fc-work\c2-1-scripted-inputs-and-assertions\apid\node_modules - this round did not install it
+store: linked 'huntd/node_modules' from C:\Users\kevin\fc\huntd\node_modules as a junction at C:\Users\kevin\fc-work\c2-1-scripted-inputs-and-assertions\huntd\node_modules - this round did not install it
+store: linked 'spec/port/spike/target' from C:\Users\kevin\fc\spec\port\spike\target as a junction at C:\Users\kevin\fc-work\c2-1-scripted-inputs-and-assertions\spec\port\spike\target - this round did not install it
+budget: 40 minute(s) for c2-1-scripted-inputs-and-assertions (size medium; the loop's -Minutes is 60)
+wall: c2-1-scripted-inputs-and-assertions ran 459.6 s (session start to exit)
+tree settled: c2-1-scripted-inputs-and-assertions was read 2 time(s) over 565 ms and gave two identical readings 500 ms apart; 0 path(s) in it
+C2.1 landed on `plan/c2-1-scripted-inputs-and-assertions` as commit `a093d90`; tree clean, nothing pushed or merged.
+
+**What changed** (`sdk/`, `spec/sdk/` only)
+- `sdk/scenario.mjs` (new, 296 ln): the `test` operation. Validates the request, scenario, every assertion, every event and `capabilities` against the frozen schema's closed field sets, runs the program through `runProgram`/`outcome` (the same driver and seed stream as `run`), then evaluates the eight assertion kinds in document order into `result.assertions` + `fc.assertion.failed` diagnostics.
+- `sdk/index.mjs`: `validate, repair, run, test`. `sdk/cli.mjs`: `test` command, human view `test: failed - 0/2 assertions, frames-exhausted`.
+- `sdk/runtime-adapter.mjs`: `runProgram` returns the last stepped frame's draw ops (for `drawHash`); the run verdict is one `outcome()` shared by `run`/`test`; `checkEvents` now rejects a field the event type does not have (tightens `run` to the schema it already published); six internals exported as the seam instead of a copy.
+- `spec/sdk/scenario-test.mjs` (new, 59 checks) + three runnable fixtures under `spec/sdk/scenarios/`.
+- `sdk/README.md` documents the scenario contract, ordering rule and assertion table.
+
+**Acceptance, measured**
+- Three in-process runs and three CLI processes byte-identical; CLI document equals `JSON.stringify(test(req)) + "\n"`; stdin/`-`/file identical.
+- Wrong assertion exits 1 with `assertions[0] value "player.x": expected 54, got 53` (exact-string asserted; structured as `expected/actual` in `result.assertions[0]`).
+- 28 refusal checks, all exit 2 (`fc.request.invalid`), including an unknown field inside an assertion.
+- Same-frame order pinned: `keyDown,keyUp` at frame 0 GåÆ `x=50`; reversed GåÆ `x=54`.
+
+**Checks run after the last edit:** `scenario-test` 59/59, `runtime-adapter-test` 251/251, `cli-test` 21/21, `schema-check` 129/129, `core-copy-check` OK, new row JSON parses, `git status` clean.
+
+**Decision needing review:** `pixelHash` is a named failure (`fc.assertion.unsupported`, exit 1), not implemented GÇö version 1 has no in-process renderer, and a second rasterizer in `sdk/` could never be validated against the page's pixels. C2.3 render owns it. Also filed pending worker row `c2-1-register-the-scenario-guard`: `tools/checks.mjs` is outside this row's declaration, so the new guard is not yet in the aggregate.
+
+Result note recorded for `c2-1-scripted-inputs-and-assertions` (status untouched).
+
+One-line summary: C2.1 adds the `test` operation with strict scenario validation and all eight assertion kinds, proven by 59 checks including three-run byte-identical output and an exact wrong-assertion failure, with `pixelHash` announced unsupported until C2.3.
+
+Working...
+
+exit=0 minutes=8
+measured: c2-1-scripted-inputs-and-assertions ran 459.6 s - the ledger records 7.66 minute(s), minutes_source=measured
