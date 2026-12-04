@@ -1,9 +1,9 @@
 {
-    "task":  "the-live-ledgers-are-not-content",
-    "branch":  "plan/the-live-ledgers-are-not-content",
-    "tree":  "C:\\Users\\kevin\\fc-work\\the-live-ledgers-are-not-content",
-    "started":  "2026-12-03 17:34:01",
-    "elapsed":  241,
-    "pid":  59180,
+    "task":  "c1-4-register-the-guard",
+    "branch":  "plan/c1-4-register-the-guard",
+    "tree":  "C:\\Users\\kevin\\fc-work\\c1-4-register-the-guard",
+    "started":  "2026-12-03 17:52:39",
+    "elapsed":  286,
+    "pid":  20152,
     "alive":  true
 }

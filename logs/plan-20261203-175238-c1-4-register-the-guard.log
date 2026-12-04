@@ -1,1 +1,35 @@
 task c1-4-register-the-guard: C1.4 Register the guard
+store: linked 'node_modules' from C:\Users\kevin\fc\node_modules as a junction at C:\Users\kevin\fc-work\c1-4-register-the-guard\node_modules - this round did not install it
+store: linked 'apid/node_modules' from C:\Users\kevin\fc\apid\node_modules as a junction at C:\Users\kevin\fc-work\c1-4-register-the-guard\apid\node_modules - this round did not install it
+store: linked 'huntd/node_modules' from C:\Users\kevin\fc\huntd\node_modules as a junction at C:\Users\kevin\fc-work\c1-4-register-the-guard\huntd\node_modules - this round did not install it
+store: linked 'spec/port/spike/target' from C:\Users\kevin\fc\spec\port\spike\target as a junction at C:\Users\kevin\fc-work\c1-4-register-the-guard\spec\port\spike\target - this round did not install it
+budget: 40 minute(s) for c1-4-register-the-guard (size medium; the loop's -Minutes is 60)
+wall: c1-4-register-the-guard ran 295.5 s (session start to exit)
+tree settled: c1-4-register-the-guard was read 2 time(s) over 557 ms and gave two identical readings 500 ms apart; 0 path(s) in it
+**Blocked, no product file changed.** The row's declaration cannot carry C1.4's requirement.
+
+**Why**
+
+- Plan C1.4 (`docs/PLAN-agent-worker-platform.md:310-315`): register the existing guard's summary and minimum case count **in `tools/checks.mjs`**, and update the documents that publish that count.
+- This row was claimed with `files: ["sdk/", "spec/sdk/"]`. Run through the driver's own `Test-TaskPathDeclared` (`plan-dispatch.ps1:91`): `tools/checks.mjs`, `CONTRIBUTING.md`, `docs/HANDOFF.md`, `docs/STATUS.md` all `declared=False`; only `sdk/*` and `spec/sdk/*` are covered. The scope gate blocks a branch for exactly those four.
+- Nothing under the declared dirs is read by the aggregate: `checks.mjs` is a literal 31-entry array, no entry runs a `spec/sdk` harness. A "registry" invented inside `sdk/` that nothing consumes would be a stub.
+- Independently, the row's acceptance quoted **R0.3's** deploy text (plan:259-260), not C1.4's.
+
+**Measured**
+
+- `node spec/sdk/cli-test.mjs` ? `cli: 21/21 checks pass - 8 input, 2 human, 11 exit`, exit 0. Two of the 21 are `schemaVersion must be "1"` and `operation must be "validate"` — the deliberate-mismatch half already proven.
+- One entry (`min: 21`, summary `cli: N/N checks pass`) added to a throwaway copy of `tools/checks.mjs`, run through the real aggregate: `sdk-cli ok`, `1 passed · 0 failed · 0 skipped of 1`, exit 0. Copy deleted; tree clean.
+- Count claims at `CONTRIBUTING.md:17`, `docs/HANDOFF.md:38`, `docs/STATUS.md:29,66,134` — all outside the declaration.
+
+**Changed on the branch** (bookkeeping only, commits `14485fe`, `14e5818`): corrected `docs/rows/c1-4-register-the-guard.json` (acceptance restated as C1.4's requirement; `files` ? `tools/checks.mjs`, `CONTRIBUTING.md`, `docs/HANDOFF.md`, `docs/STATUS.md`), plus `docs/evidence/c1-4-register-the-guard.md` and the turn note.
+
+**Recovery** (in the evidence): merge this branch, then `plan-status.ps1 -Set c1-4-register-the-guard -Status pending`. A claim reads its files from the driver's tree, so the corrected declaration only bites after it lands. Until then `c2-1-scripted-inputs-and-assertions` (depends_on c1-4) waits.
+
+**Verified after the last edit:** row JSON parses and all four paths report `declared=True`; guard exits 0 at 21/21; probe passes the real aggregate; `plan-status` reads `blocked 1 of 14` with this reason; branch tree clean; `git diff 7545e30..HEAD` touches only the row, evidence, and note.
+
+Summary: C1.4 is blocked because its registration path (`tools/checks.mjs` + three count-claim docs) lies outside the row's declared `sdk/`, `spec/sdk/`; the ledger entry is corrected on `plan/c1-4-register-the-guard` for a one-round retry, and the one-entry registration was measured passing before being left to that retry.
+
+Working...
+
+exit=0 minutes=5
+measured: c1-4-register-the-guard ran 295.5 s - the ledger records 4.93 minute(s), minutes_source=measured
