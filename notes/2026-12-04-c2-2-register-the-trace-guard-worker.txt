@@ -5,8 +5,38 @@ Started: 2026-12-04 01:45
 
 ## What this turn changed
 
+- tools/checks.mjs: one entry, `sdk-trace`, after `sdk-scenario` -
+  `node spec/sdk/trace-test.mjs`, min 36, expect `trace: (\d+)/\1 checks pass`.
+  Registration only: the guard (36 checks, incl. the debugger-parity comparison
+  against spec/sdk/traces/*.trace.json) already existed and is unchanged.
+- docs/evidence/c2-2-register-the-trace-guard.md: the measurements below.
+- No other file changed. The row's wording needed no correction, so
+  docs/rows/c2-2-register-the-trace-guard.json is untouched.
+
 ## What was measured
+
+- node spec/sdk/trace-test.mjs -> `trace: 36/36 checks pass` (2 envelope, 5
+  debugger, 4 frames, 6 limit, 5 verdict, 8 strict, 1 determinism, 4 cli,
+  1 safety), exit 0.
+- node tools/checks.mjs --only sdk-trace -> `sdk-trace ok 0.5s`,
+  `1 passed · 0 failed · 0 skipped of 1`, exit 0.
+- Red: pinned script.trace.json final `name` `"fc"` -> `"fx"` (reverted) ->
+  `sdk-trace FAIL exit 1`, `FAIL debugger/script: ... != pinned ...`,
+  guard's own summary `35/36`. Restored, re-ran green (exit 0), and
+  `git status --short` showed only tools/checks.mjs modified.
 
 ## Not done, and why
 
+- Did not run the whole fast aggregate (`node tools/checks.mjs`): the acceptance
+  asks for the single entry and `--only sdk-trace`; this row changes no other
+  entry and the entry that ran proves the file parses and the runner dispatches.
+- docs/RESUME.md, docs/LINEAGE-PLAN.md and docs/PLAN.json do not exist in this
+  worktree (PLAN.json is not tracked; the driver regenerates it on the trunk),
+  so there was nothing to read there. Row + brief governed.
+- No version written: the repository states none for this change.
+
 ## What is now fragile
+
+- Nothing new. The entry is a floor (36), not an equality: a refactor that drops a
+  check and keeps the group summary would go red here only once the count falls
+  below 36, which is the convention every sdk entry already uses.

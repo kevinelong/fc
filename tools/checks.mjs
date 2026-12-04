@@ -64,6 +64,11 @@ const CHECKS = [
   // run by nobody but a person typing its path. Registered, not restated - one entry, the
   // guard's own summary, and a floor so a silent or 0/0 run fails here too.
   { name: 'sdk-scenario', cwd: ROOT, run: 'node spec/sdk/scenario-test.mjs', min: 59, expect: same(`scenario: (\\d+)/\\1 checks pass`) },
+  // And once more: spec/sdk/trace-test.mjs (36 checks, C2.2) landed from a row declared as
+  // sdk/ + spec/sdk/ only, so nothing but a person typing its path ran it. Registered, not
+  // restated - one entry, the guard's own summary (including the debugger-parity comparison
+  // against the pinned traces), and a floor so a silent or 0/0 run fails here too.
+  { name: 'sdk-trace', cwd: ROOT, run: 'node spec/sdk/trace-test.mjs', min: 36, expect: same(`trace: (\\d+)/\\1 checks pass`) },
   // The WASM ABI doc drifted from the core once (a binary buffer it never emitted), and both
   // sides are machine-readable — the emitted `op` set and the exports the host calls — so the
   // mismatch is checked rather than trusted.
