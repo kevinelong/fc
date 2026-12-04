@@ -32,3 +32,4 @@
 2026-12-04 00:39:16 pass-over c2-3-render: waits on c2-2-trace (pending)
 2026-12-04 00:39:16 pass-over c2-4-standalone-export: waits on c2-3-render (pending)
 2026-12-04 00:39:16 pass-over c3-1-capability-enforcement: waits on c2-4-standalone-export (pending)
+2026-12-04 01:08:35 claimed c2-2-trace for w1 (size medium, files sdk, spec\sdk)

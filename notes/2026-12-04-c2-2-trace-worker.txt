@@ -1,0 +1,12 @@
+# C2.2 Trace - c2-2-trace
+
+Task: c2-2-trace
+Started: 2026-12-04 01:08
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
