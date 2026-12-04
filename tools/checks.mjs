@@ -120,6 +120,10 @@ const CHECKS = [
   // The app↔server contract: the endpoints the app calls, the CSRF header it sends, the state
   // round trip a running game performs — none of which ui-check's stubs or class-e2e cover.
   { name: 'app-api-e2e', cwd: ROOT, run: 'node tools/app-api-e2e.mjs', min: 10, needs: ['chrome', 'apid'], expect: same(`(\\d+)/\\1 app-server contract checks pass`) },
+  // Two gate runs in one checkout collided on fixed ports and on apid/data, and the collision made a
+  // green tree look red (2026-12-03: `27 passed · 4 failed`, two of them EADDRINUSE). This runs the
+  // two harnesses that used to share those resources at the same time and asserts each took its own.
+  { name: 'gate-parallel', cwd: ROOT, run: 'node tools/gate-parallel-test.mjs', min: 3, needs: ['chrome', 'apid'], expect: same(`gate-parallel: (\\d+)/\\1 cases pass`) },
 ];
 
 const argv = process.argv.slice(2);
@@ -170,13 +174,17 @@ for (const c of CHECKS) {
   }
   const r = spawnSync(cmd, { cwd: c.cwd, shell: true, encoding: 'utf8' });
   const out = (r.stdout || '') + (r.stderr || '');
+  // A harness that owns a resource (its own apid data directory) names it on one line; echo it,
+  // because the table has no column for it and the collision this prevents was two runs on one
+  // directory. `apid data: <path>` is the line tools/gate-parallel-test.mjs reads back.
+  const resource = ((out.match(/^apid data: (.+)$/m) || [])[1] || '').trim() || null;
   const m = out.match(c.expect);
   const cases = m && m[1] ? Number(m[1]) : null;
   let status = 'PASS', why = '';
   if (r.status !== 0) { status = 'FAIL'; why = 'exit ' + r.status; }
   else if (!m) { status = 'FAIL'; why = 'no summary line — the harness may have gone silent'; }
   else if (cases !== null && cases < c.min) { status = 'FAIL'; why = `${cases} cases (min ${c.min})`; }
-  results.push({ ...c, status, why, ms: Date.now() - started, out: tailOut(r) });
+  results.push({ ...c, status, why, ms: Date.now() - started, out: tailOut(r), resource });
 }
 
 const pad = (s, n) => String(s).padEnd(n);
@@ -189,6 +197,10 @@ for (const r of results) {
   const detail = r.status === 'PASS' ? `${(r.ms / 1000).toFixed(1)}s` : (r.why || '');
   console.log(pad(r.name, 15) + (r.status === 'PASS' ? 'ok  ' : (r.status === 'SKIP' ? 'skip' : 'FAIL')) + '  ' + detail);
 }
+// What each run took, named. A gate log that cannot say which directory a run used cannot explain
+// a collision after the fact; `(name)` follows the path so one grep answers "whose?".
+for (const r of results) if (r.resource) console.log(`apid data: ${r.resource} (${r.name})`);
+
 const pass = results.filter(r => r.status === 'PASS').length;
 const fail = results.filter(r => r.status === 'FAIL').length;
 const skip = results.filter(r => r.status === 'SKIP').length;

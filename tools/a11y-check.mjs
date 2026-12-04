@@ -23,9 +23,11 @@ import http from 'http';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
+import { freePort } from './ports.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PORT = 8097;
+// A port the run owns: a second gate run in the same checkout used to fail here with EADDRINUSE.
+const PORT = await freePort();
 const require = createRequire(import.meta.url);
 const { findChrome } = require('./chrome-path.cjs');
 const CHROME = findChrome();

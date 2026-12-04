@@ -6,32 +6,35 @@
 // checks the tags, the round-trip of the embedded code (base64 must be percent-encoded
 // or a `+` becomes a space and the wrong game loads), and that an unknown id 404s.
 //
-// Needs apid's deps (`cd apid && npm install`). Seeds one community game in
-// apid/data/db.json and restores the previous file afterwards.
+// Needs apid's deps (`cd apid && npm install`). Seeds one community game in a data directory this
+// run owns (APID_DATA_DIR, removed afterwards) and takes a port the OS handed out, so it can run
+// beside another gate run.
 //
 //   node tools/share-e2e.mjs
 import { spawn } from 'child_process';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { freePort } from './ports.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DB = path.join(ROOT, 'apid', 'data', 'db.json');
-const PORT = 8097;
+const DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'fc-share-e2e-'));
+const DB = path.join(DATA_DIR, 'db.json');
+const PORT = await freePort();
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+console.log('apid data: ' + DATA_DIR);   // echoed by tools/checks.mjs: a gate log names its resources
 
 // a game whose base64 contains '+', the case the growth plan warns about
 const GAME = 'to draw\n  clear screen to black\n  write ">>> + + + <<<" at 2, 2 in yellow\n  draw rect at 8, 8 size 16, 16 in red\nrun game with update and draw\n';
 const ID = 'abc123def4';
 
-const backup = fs.existsSync(DB) ? fs.readFileSync(DB, 'utf8') : null;
-fs.mkdirSync(path.dirname(DB), { recursive: true });
 fs.writeFileSync(DB, JSON.stringify({
   users: {}, nicks: {}, sessions: {}, states: {}, codes: {}, classes: {},
   community: [{ id: ID, name: 'A Shared Game', code: GAME, ownerId: 'u1', author: 'someone', at: Date.now() }],
 }));
 
-const api = spawn(process.execPath, [path.join(ROOT, 'apid', 'server.js')], { env: { ...process.env, PORT: String(PORT) }, stdio: 'ignore' });
+const api = spawn(process.execPath, [path.join(ROOT, 'apid', 'server.js')], { env: { ...process.env, APID_DATA_DIR: DATA_DIR, PORT: String(PORT) }, stdio: 'ignore' });
 await sleep(900);
 
 const results = [];
@@ -62,7 +65,7 @@ try {
 } finally {
   api.kill();
   await sleep(150);
-  if (backup === null) { try { fs.rmSync(DB, { force: true }); } catch (_) {} } else fs.writeFileSync(DB, backup);
+  try { fs.rmSync(DATA_DIR, { recursive: true, force: true }); } catch (_) {}
 }
 const failed = results.filter(r => !r).length;
 console.log(`\n${results.length - failed}/${results.length} share-page checks pass`);

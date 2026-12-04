@@ -8,7 +8,8 @@
 // API surface is an accounted-for list, and one save/load round trip runs through the real app.
 //
 // Needs apid's deps (`cd apid && npm install`) and Chrome (CHROME=... to override). Seeds a user
-// + session in apid/data/db.json and restores the previous file afterwards.
+// + session in a data directory this run owns (APID_DATA_DIR, removed afterwards) and takes the
+// ports it uses from the OS, so a second gate run can do the same in the same checkout.
 //
 //   node tools/app-api-e2e.mjs
 import { spawn } from 'child_process';
@@ -18,10 +19,14 @@ import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { createRequire } from 'module';
+import { freePorts } from './ports.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DB = path.join(ROOT, 'apid', 'data', 'db.json');
-const API_PORT = 8096, WEB_PORT = 8095, CDP_PORT = 9336;
+const DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'fc-app-api-e2e-'));
+const DB = path.join(DATA_DIR, 'db.json');
+// The API and the static+proxy server; Chrome's debugging port is asked of Chrome itself below.
+const [API_PORT, WEB_PORT] = await freePorts(2);
+console.log('apid data: ' + DATA_DIR);   // echoed by tools/checks.mjs: a gate log names its resources
 const CHROME = process.env.CHROME || createRequire(import.meta.url)('./chrome-path.cjs').findChrome();
 if (!CHROME) { console.error('No Chrome found — set CHROME=/path/to/chrome'); process.exit(2); }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -30,9 +35,7 @@ const SESSION = 'contractsession123456';
 const results = [];
 const check = (name, ok, detail) => { results.push({ name, ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail && !ok ? '  — ' + detail : ''}`); };
 
-// ---- 1. db backup + seed -----------------------------------------------------
-const backup = fs.existsSync(DB) ? fs.readFileSync(DB, 'utf8') : null;
-fs.mkdirSync(path.dirname(DB), { recursive: true });
+// ---- 1. db seed into this run's own directory --------------------------------
 const now = Date.now();
 fs.writeFileSync(DB, JSON.stringify({
   users: { u1: { id: 'u1', nickname: 'Contract', createdAt: now } },
@@ -44,7 +47,7 @@ fs.writeFileSync(DB, JSON.stringify({
 
 // ---- 2. apid + a static+proxy server so the app's relative /api calls reach it ----
 const api = spawn(process.execPath, [path.join(ROOT, 'apid', 'server.js')],
-  { env: { ...process.env, ENABLE_CLASSROOM: 'true', PORT: String(API_PORT) }, stdio: 'ignore' });
+  { env: { ...process.env, APID_DATA_DIR: DATA_DIR, ENABLE_CLASSROOM: 'true', PORT: String(API_PORT) }, stdio: 'ignore' });
 
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.wasm': 'application/wasm', '.webmanifest': 'application/manifest+json', '.fc': 'text/plain' };
 const web = http.createServer((req, res) => {
@@ -86,7 +89,7 @@ const raw = (method, p, { headers = {}, body } = {}) => new Promise(resolve => {
 });
 const get = (p, opts = {}) => raw(opts.method || 'GET', p, { headers: { cookie, ...(opts.headers || {}) }, body: opts.body });
 
-let chrome = null, ws = null, cdpClosed = false;
+let chrome = null, ws = null, cdpClosed = false, CDP_PORT = 0, PROFILE = null;
 let sendId = 0; const waiting = new Map();
 const send = (method, params) => new Promise((resolve, reject) => { const i = ++sendId; waiting.set(i, { resolve, reject }); ws.send(JSON.stringify({ id: i, method, params: params || {} })); });
 const evaluate = async (expr) => {
@@ -164,9 +167,18 @@ try {
     huge.status === 200 && !(afterHuge.body.states || {}).huge, JSON.stringify({ status: huge.status, keys: Object.keys(afterHuge.body.states || {}) }));
 
   // ---- 6. Chrome: the app's own cloud-save transport, end to end --------------
-  const PROFILE = fs.mkdtempSync(path.join(os.tmpdir(), 'fc-api-'));
+  const PROFILE_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'fc-api-')); PROFILE = PROFILE_DIR;
+  // Chrome picks its debugging port and writes it into the profile it was handed. A fixed port made
+  // this run depend on the last one: a browser an earlier run left behind keeps that port bound, so
+  // /json/list answers from the stale browser (measured 2026-12-01 in class-e2e).
   chrome = spawn(CHROME, ['--headless=new', '--no-sandbox', '--disable-gpu', '--window-size=900,700',
-    `--remote-debugging-port=${CDP_PORT}`, `--user-data-dir=${PROFILE}`, 'about:blank'], { stdio: 'ignore' });
+    '--remote-debugging-port=0', `--user-data-dir=${PROFILE_DIR}`, 'about:blank'], { stdio: 'ignore' });
+  const ACTIVE_PORT = path.join(PROFILE_DIR, 'DevToolsActivePort');
+  for (let i = 0; i < 100; i++) {
+    try { const first = fs.readFileSync(ACTIVE_PORT, 'utf8').split('\n')[0]; if (/^\d+$/.test(first)) { CDP_PORT = Number(first); break; } } catch (_) {}
+    await sleep(100);
+  }
+  if (!CDP_PORT) throw new Error('chrome never wrote ' + ACTIVE_PORT + ' — it did not start');
   const wsUrl = async () => {
     for (let i = 0; i < 80; i++) {
       try {
@@ -247,11 +259,22 @@ try {
   check('app-api-e2e ran without an exception', false, e && e.message);
 } finally {
   try { if (ws && !cdpClosed) { ws.close(); cdpClosed = true; } } catch (_) {}
+  // chrome.kill() reaches the Windows launcher, not the browser (measured 2026-12-01 in class-e2e);
+  // Browser.close on the browser's own socket is what actually ends it.
+  if (CDP_PORT) {
+    try {
+      const v = await (await fetch(`http://127.0.0.1:${CDP_PORT}/json/version`)).json();
+      const b = new WebSocket(v.webSocketDebuggerUrl);
+      await new Promise((res, rej) => { b.addEventListener('open', res); b.addEventListener('error', rej); });
+      b.send(JSON.stringify({ id: 1, method: 'Browser.close' }));
+      await sleep(600);
+    } catch (_) {}
+  }
   if (chrome) { try { chrome.kill(); } catch (_) {} }
+  if (PROFILE) { try { fs.rmSync(PROFILE, { recursive: true, force: true }); } catch (_) {} }
   try { api.kill(); } catch (_) {}
   try { web.close(); } catch (_) {}
-  if (backup === null) { try { fs.unlinkSync(DB); } catch (_) {} }
-  else fs.writeFileSync(DB, backup);
+  try { fs.rmSync(DATA_DIR, { recursive: true, force: true }); } catch (_) {}
 }
 
 const failed = results.filter(r => !r.ok).length;

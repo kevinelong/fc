@@ -52,10 +52,18 @@ function genQuota(userId) {
 }
 function genTick(userId) { genUsage.global++; genUsage.perUser[userId] = (genUsage.perUser[userId] || 0) + 1; }
 
+// ---- data directory ----
+// apid's store is apid/data/ by default. APID_DATA_DIR gives a run its own directory: two gate
+// runs in one checkout used to share apid/data, so each seeded over the other's db and one of
+// them answered "401 not signed in" for a session it had just written (measured 2026-12-03).
+// A run that owns a directory can sit beside another; runs that share a file cannot.
+const DATA_DIR = path.resolve(__dirname, ENV.APID_DATA_DIR || process.env.APID_DATA_DIR || 'data');
+try { fs.mkdirSync(DATA_DIR, { recursive: true }); } catch (_) {}
+
 // Pool Room ballot receiver (github.com/kevinelong/pool-room-blender). A public,
 // cross-origin (github.io) write endpoint — bounded by simple in-memory limits so
-// it can't flood the file. Appends to data/poolroom-ballots.jsonl (gitignored).
-const BALLOTS_FILE = path.join(__dirname, 'data', 'poolroom-ballots.jsonl');
+// it can't flood the file. Appends to <data>/poolroom-ballots.jsonl (gitignored).
+const BALLOTS_FILE = path.join(DATA_DIR, 'poolroom-ballots.jsonl');
 const ballotLimit = { hour: -1, global: 0, day: '', perIp: {} };
 function ballotQuota(ip) {
   const now = new Date(), h = now.getUTCHours(), today = now.toISOString().slice(0, 10);
@@ -71,7 +79,7 @@ function ballotQuota(ip) {
 // random `cid` in localStorage (no login); we namespace one JSON file per cid.
 // cid is validated to hex BEFORE it touches the filesystem (it's used as a
 // filename — path-traversal guard). No IP or PII stored with layouts.
-const LAYOUTS_DIR = path.join(__dirname, 'data', 'poolroom-layouts');
+const LAYOUTS_DIR = path.join(DATA_DIR, 'poolroom-layouts');
 try { fs.mkdirSync(LAYOUTS_DIR, { recursive: true }); } catch (_) {}
 const CID_RE = /^[a-f0-9]{16,64}$/;
 const LAYOUT_MAX = 65536;   // 64 KB per client
@@ -126,7 +134,7 @@ async function sendCode(to, code) {
 const EMAIL = { TTL: 10 * 60 * 1000, MAX_ATTEMPTS: 5, RESEND_COOLDOWN: 30 * 1000 };
 
 // ---- tiny JSON store (atomic writes) ----
-const DB_FILE = path.join(__dirname, 'data', 'db.json');
+const DB_FILE = path.join(DATA_DIR, 'db.json');
 let db = { users: {}, nicks: {}, sessions: {}, states: {}, codes: {}, community: [], classes: {} };
 try { db = Object.assign(db, JSON.parse(fs.readFileSync(DB_FILE, 'utf8'))); } catch (_) {}
 let saveTimer = null;
@@ -755,4 +763,4 @@ const server = http.createServer(async (req, res) => {
   }
 });
 
-server.listen(PORT, '127.0.0.1', () => console.log(`apid listening on 127.0.0.1:${PORT} (google=${!!GOOGLE_CLIENT_ID} github=${!!GITHUB_CLIENT_ID})`));
+server.listen(PORT, '127.0.0.1', () => console.log(`apid listening on 127.0.0.1:${PORT} data=${DATA_DIR} (google=${!!GOOGLE_CLIENT_ID} github=${!!GITHUB_CLIENT_ID})`));

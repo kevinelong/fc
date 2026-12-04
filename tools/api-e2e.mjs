@@ -3,29 +3,34 @@
 // sessions, cloud saves and the community gallery. (Classroom and the /s/<id> share
 // pages have their own harnesses; the same shape is used here.)
 //
-// Seeds one user + session in apid/data/db.json, starts the real server, and exercises:
+// Seeds one user + session in a data directory this run owns (APID_DATA_DIR, removed afterwards)
+// so another gate run can seed its own beside it, starts the real server on a port the OS handed
+// out, and exercises:
 //   * CSRF: a write without the X-CO header is refused
 //   * auth:   the same write without a session is refused, and /api/auth/me says so
 //   * saves:  a state round-trip through /api/state
 //   * gallery: publish -> listed as mine with the code intact -> delete -> gone
-// Then restores the previous db file.
 //
 // Needs apid's deps (`cd apid && npm install`).
 //
 //   node tools/api-e2e.mjs
 import { spawn } from 'child_process';
 import fs from 'fs';
+import os from 'os';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { freePort } from './ports.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const DB = path.join(ROOT, 'apid', 'data', 'db.json');
-const PORT = 8096;
+const DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(), 'fc-api-e2e-'));
+const DB = path.join(DATA_DIR, 'db.json');
+const PORT = await freePort();
 const SESSION = 'apisession1234567890';
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+// Named in the output (and echoed by tools/checks.mjs) so a gate log says which resource the run
+// took: the collision this fixes was two runs writing one apid/data.
+console.log('apid data: ' + DATA_DIR);
 
-const backup = fs.existsSync(DB) ? fs.readFileSync(DB, 'utf8') : null;
-fs.mkdirSync(path.dirname(DB), { recursive: true });
 fs.writeFileSync(DB, JSON.stringify({
   users: { u1: { id: 'u1', nickname: 'Tester', provider: 'github', createdAt: Date.now() } },
   nicks: {}, sessions: { [SESSION]: { userId: 'u1', createdAt: Date.now() } },
@@ -33,7 +38,7 @@ fs.writeFileSync(DB, JSON.stringify({
 }));
 
 // A tiny per-IP cap so the unthrottled-form check needs four requests, not eleven.
-const api = spawn(process.execPath, [path.join(ROOT, 'apid', 'server.js')], { env: { ...process.env, PORT: String(PORT), TPOS_INQUIRY_PER_IP_PER_DAY: '3' }, stdio: 'ignore' });
+const api = spawn(process.execPath, [path.join(ROOT, 'apid', 'server.js')], { env: { ...process.env, APID_DATA_DIR: DATA_DIR, PORT: String(PORT), TPOS_INQUIRY_PER_IP_PER_DAY: '3' }, stdio: 'ignore' });
 await sleep(900);
 
 const results = [];
@@ -99,7 +104,7 @@ try {
 } finally {
   api.kill();
   await sleep(150);
-  if (backup === null) { try { fs.rmSync(DB, { force: true }); } catch (_) {} } else fs.writeFileSync(DB, backup);
+  try { fs.rmSync(DATA_DIR, { recursive: true, force: true }); } catch (_) {}
 }
 const failed = results.filter(r => !r).length;
 console.log(`\n${results.length - failed}/${results.length} api checks pass`);
