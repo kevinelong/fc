@@ -1,0 +1,12 @@
+# Register the render guard in the aggregate - c2-3-register-the-render-guard
+
+Task: c2-3-register-the-render-guard
+Started: 2026-12-04 02:44
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
