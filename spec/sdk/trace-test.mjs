@@ -309,6 +309,19 @@ check('limit', 'the maximum records 6000 events and stops there', () => {
   assert(env.metrics.operations === 6000, `operations ${env.metrics.operations}`);
 });
 
+check('limit', 'a limit reached during setup does not step a frame', () => {
+  const env = sdk.trace(request(sourceOf('game.fc'), { frames: 2, traceLimit: 1 }));
+  const t = env.result.trace;
+  assert(t.truncated === true, 'truncated is not true');
+  assert(steps(t.events).length === 1 && steps(t.events)[0].line === 1, `recorded ${show(steps(t.events))}`);
+  assert(t.framesTraced === 0, `framesTraced ${t.framesTraced}`);
+  assert(env.metrics.framesCompleted === 1, `framesCompleted ${env.metrics.framesCompleted}`);
+  assert(env.result.eventsApplied === 0, `eventsApplied ${env.result.eventsApplied}`);
+  const warning = env.diagnostics.find((d) => d.code === 'fc.warning.trace');
+  assert(warning.message === 'trace truncated at 1 events (limit 1); 0 of 1 frame(s) after setup were traced',
+    `message ${warning.message}`);
+});
+
 // ---------------------------------------------------------------------------
 // 3. the verdict: the same vocabulary as run, one rule
 // ---------------------------------------------------------------------------

@@ -468,6 +468,7 @@ function traceProgram(source, seed, frames, events, limit) {
     // its scrubber always has one frame; a machine trace reports `stopped` instead.)
     if (threw === null && loopCaptured && !stoppedAtSetup) {
       for (let f = 1; f < frames; f++) {
+        if (over) break;             // the limit was reached during setup: nothing to step
         frameNow = f;
         applyFrame(f);
         for (const name of loopFuncs) {

@@ -14,14 +14,14 @@ Started: 2026-12-04 01:08
 - sdk/index.mjs exports `trace` (five operations); sdk/cli.mjs gains the `trace` command
   and a human view; sdk/README.md documents the span, the frame mapping, the limit rule
   and the shared verdict.
-- spec/sdk/trace-test.mjs (35 checks) + spec/sdk/traces/ (3 sources, 3 pinned traces taken
+- spec/sdk/trace-test.mjs (36 checks) + spec/sdk/traces/ (3 sources, 3 pinned traces taken
   from the debugger). scenario-test's export-list assertion names the fifth export.
 - New pending row docs/rows/c2-2-register-the-trace-guard.json: tools/checks.mjs is
   outside this row's declaration, so the guard is not in the aggregate yet.
 
 ## What was measured
 
-- trace: 35/35 checks pass (2 envelope, 5 debugger, 4 frames, 5 limit, 5 verdict,
+- trace: 36/36 checks pass (2 envelope, 5 debugger, 4 frames, 6 limit, 5 verdict,
   8 strict, 1 determinism, 4 cli, 1 safety).
 - Debugger parity: SDK trace == the index.html:5942-5979 transcription == the pinned
   *.trace.json, entry for entry, on script.fc (6 statements), game.fc (lines 1,8,3,4,6,7),
@@ -29,7 +29,9 @@ Started: 2026-12-04 01:08
 - Limit: game.fc frames 2 limit 4 -> 4 recorded + final, truncated, framesTraced 1,
   operations 4, one fc.warning.trace "trace truncated at 4 events (limit 4); 1 of 1
   frame(s) after setup were traced", ok true. limit 5 extends by one and keeps the prefix.
-  limit == event count counts as reached (script.fc 6 vs 7). 6000 on a 6010-statement
+  limit == event count counts as reached (script.fc 6 vs 7); a limit reached during setup
+  steps no frame (game.fc limit 1 -> framesTraced 0, 0 of 1 frames);
+  6000 on a 6010-statement
   program records 6000 in 32 ms; 6001 refused. undefined/0/-1/1.5/"10" refused.
 - Regressions: scenario 59/59, runtime-adapter 251/251, cli 21/21, schema-check 129/129,
   core-copy-check OK.

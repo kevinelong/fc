@@ -16,7 +16,7 @@ mark truncation in the result; reaching the limit is explicit and deterministic.
 | `sdk/index.mjs` | 9 | the public surface is now `validate, repair, run, trace, test` |
 | `sdk/cli.mjs` | +10 | the `trace` command and its human view (`trace: ok - frames-exhausted, 12/12 frames, 7 events`) |
 | `sdk/README.md` | +36 | the trace contract, the limit rule, and the guard list |
-| `spec/sdk/trace-test.mjs` | 477 | the guard: 35 checks over envelope, debugger parity, frames, limit, verdict, strict, determinism, CLI, safety |
+| `spec/sdk/trace-test.mjs` | 477 | the guard: 36 checks over envelope, debugger parity, frames, limit, verdict, strict, determinism, CLI, safety |
 | `spec/sdk/traces/` | 3 + 3 | three fixture sources and their pinned traces, taken from the debugger |
 | `spec/sdk/scenario-test.mjs` | 2 | its public-surface assertion names the fifth export |
 
@@ -63,7 +63,7 @@ never appears. This is the debugger's documented behaviour, not a silent omissio
 
 ```
 node spec/sdk/trace-test.mjs
-trace: 35/35 checks pass - 2 envelope, 5 debugger, 4 frames, 5 limit, 5 verdict, 8 strict, 1 determinism, 4 cli, 1 safety
+trace: 36/36 checks pass - 2 envelope, 5 debugger, 4 frames, 6 limit, 5 verdict, 8 strict, 1 determinism, 4 cli, 1 safety
 # exit 0
 ```
 
@@ -116,6 +116,9 @@ ok                      true       # a warning is not a failure
 - A limit exactly at the event count counts as **reached** (`script.fc`: 6 statements;
   `traceLimit: 6` → truncated, `7` → not), the rule the page debugger uses
   (`trace.length >= 6000`) - a recorder cannot know a program had no more statements.
+- A limit reached during **setup** steps no frame: `game.fc` with `traceLimit: 1` records
+  line 1 only, `framesTraced: 0`, `framesCompleted: 1`, and the warning reads
+  `0 of 1 frame(s) after setup were traced`.
 - The ceiling is reachable and bounded: `traceLimit: 6000` on a 6,010-statement program
   records exactly 6,000 events in 32 ms, reports truncated, and stops; `6001` is refused.
 
@@ -188,7 +191,7 @@ node sdk/cli.mjs trace spec/sdk/valid/request.trace.json          # three proces
 ```sh
 cd C:/Users/kevin/fc-work/c2-2-trace
 
-node spec/sdk/trace-test.mjs                  # 35/35, exit 0
+node spec/sdk/trace-test.mjs                  # 36/36, exit 0
 node sdk/cli.mjs trace spec/sdk/valid/request.trace.json --json
 node sdk/cli.mjs trace spec/sdk/valid/request.trace.json
 
