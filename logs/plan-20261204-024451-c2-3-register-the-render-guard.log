@@ -32,3 +32,4 @@ bookkeeping: committed logs/brief-c2-3-register-the-render-guard-20261204-024453
 bookkeeping: committed logs/gate-c2-3-register-the-render-guard-20261204-024826-683.txt, logs/plan-20261204-024451-c2-3-register-the-render-guard.log as 'plan: bookkeeping (before merging c2-3-register-the-render-guard)'
 installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
 row: c2-3-register-the-render-guard is done at ab09510dd, the commit main carries - the status and its evidence in one write
+bookkeeping: committed logs/gate-c2-3-register-the-render-guard-merged-20261204-025039-789.txt, logs/plan-20261204-024451-c2-3-register-the-render-guard.log as 'plan: bookkeeping (done c2-3-register-the-render-guard at ab09510dd, runner dc1f2cfd5)'
