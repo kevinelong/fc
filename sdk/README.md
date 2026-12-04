@@ -221,6 +221,57 @@ document and executes nothing, so it reports `used` and refuses only declaration
 only suggests text. `sdk/capability.mjs`'s header records why that split is the one the
 frozen C2.3 and C2.4 pins allow.
 
+## Agent adapter (MCP)
+
+`sdk/adapters/mcp.mjs` is the SDK as an agent sees it: a Model Context Protocol server
+over stdio, one JSON-RPC 2.0 message per line.
+
+```sh
+node sdk/adapters/mcp.mjs
+```
+
+It exposes exactly the seven operations, one tool each:
+
+| Tool | Operation | Returns |
+|---|---|---|
+| `fc_validate` | `validate` | `result.valid` plus lint and engine diagnostics |
+| `fc_repair` | `repair` | the suggested source; nothing is applied |
+| `fc_run` | `run` | exit reason, variables, say buffer, applied events |
+| `fc_trace` | `trace` | the debugger's statement trace (explicit `traceLimit`) |
+| `fc_render` | `render` | draw ops, draw hash, pixel hash and PNG identity |
+| `fc_test` | `test` | assertion counts and per-assertion facts |
+| `fc_export_html` | `export-html` | the standalone document in `result.html.text` |
+
+There is no publish, deploy, delete, payment, credential or feature-flag tool; the names
+are pinned by `spec/sdk/mcp-test.mjs`, not by convention.
+
+- **One request in, the same envelope out.** A tool's arguments *are* one request
+  document (`sdk/schemas/request.schema.json`). The adapter validates it with
+  `sdk/schema-validate.mjs` - the same validator `spec/sdk/schema-check.mjs` uses - before
+  dispatching, so an unknown field is `fc.request.invalid` naming the rule and the JSON
+  pointer, even where the operation itself would have ignored it. A valid request is
+  passed to the library function unchanged, so the text content is byte-identical to
+  `JSON.stringify(<operation>(request))`; `ok: false` is a verdict in the envelope, not an
+  MCP error.
+- **No runtime logic.** The file dispatches and speaks the transport. It imports
+  `sdk/index.mjs`, the envelope helper, `protocol.mjs` and the validator - no engine,
+  parser, healer or rasterizer.
+- **Read-only by construction.** No tool takes an `outputFile`, so `render` and
+  `export-html` run exactly as the library runs them without one: artifacts stay empty and
+  nothing is written. The child process needs no cwd of its own.
+- **Request limit.** A line over 4 MiB (`MAX_REQUEST_BYTES`) is refused with a JSON-RPC
+  error before it is buffered, and the rest of that line is discarded so the session
+  survives. JSON-RPC batches are refused (`-32600`); malformed JSON is `-32700`; an
+  unknown tool is `-32602`; an unknown method is `-32601`.
+- **Identity, not a version.** `initialize` reports `serverInfo.version` as the runtime
+  content id (`RUNTIME_VERSION`) and echoes a supported `protocolVersion`. The repository
+  states no version number, and the adapter does not invent one.
+
+The tool `inputSchema`s are `request.schema.json` with its cross-file `$ref`s inlined into
+`$defs` and the operation pinned, because a client cannot resolve `scenario.schema.json`
+over the wire. The guard validates every fixture against each tool's advertised schema
+with an empty schema map, which is what makes "self-contained" a checked fact.
+
 ## CLI
 
 ```sh
@@ -280,6 +331,7 @@ node spec/sdk/trace-test.mjs   # the trace operation: debugger parity, the limit
 node spec/sdk/render-test.mjs  # the render operation: engine goldens, frame choice, PNG bytes
 node spec/sdk/export-test.mjs  # the export operation: the page's exporter, pins, headless open, no network
 node spec/sdk/capability-test.mjs  # capabilities: the five names, source uses, declarations, exit codes
+node spec/sdk/mcp-test.mjs     # the agent adapter: seven tools, schema refusals, byte parity, limits
 ```
 
 `cli-test.mjs` spawns the CLI as a process for stdin and file input, the one-document
@@ -322,4 +374,4 @@ half of the acceptance cannot be reasoned about.
 envelope for input it rejects before an operation runs; `response`, `diagnostic`,
 `canonical`, `checkEvents`, `runProgram` and `outcome` are exported as the internal seam
 `sdk/scenario.mjs` builds on, so the operations share one event checker and one run
-verdict. The public library surface remains the six functions above.
+verdict. The public library surface remains the seven functions above.

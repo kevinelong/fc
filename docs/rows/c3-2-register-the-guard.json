@@ -1,0 +1,15 @@
+{
+  "id": "c3-2-register-the-guard",
+  "title": "Register the agent-adapter guard in the aggregate",
+  "acceptance": "`node spec/sdk/mcp-test.mjs` passes alone (52/52, exit 0); one entry is added to `tools/checks.mjs` named `sdk-mcp` with `min: 52` whose summary regex matches `mcp: N/N checks pass`, and `node tools/checks.mjs --only sdk-mcp` reports it ok; removing the schema-refusal line from `runTool` in `sdk/adapters/mcp.mjs` makes that entry red (measured on the C3.2 branch: 48/52, exit 1).",
+  "files": [
+    "tools\\checks.mjs"
+  ],
+  "size": "small",
+  "origin": "worker",
+  "depends_on": [
+    "c3-2-agent-adapter"
+  ],
+  "position": 18,
+  "note": "Discovered while landing C3.2: that row's declared files are sdk/ and spec/sdk/ only, so spec/sdk/mcp-test.mjs - 52 checks driving a real MCP child over stdio: handshake, exactly the plan's seven tools with no publish/deploy/delete/payment/credential/feature-flag name, byte-for-byte envelope parity with the library for all seven operations, schema refusals (unknown field, missing field, outputFile) that provably precede execution, capability denial not bypassed, self-contained tool inputSchemas validated against every fixture with an empty schema map, empty artifacts and an untouched cwd, and the 4 MiB line cap plus JSON-RPC error paths - could not be registered in tools/checks.mjs, and a bare `node tools/checks.mjs` never runs it. The same dead-guard gap C1.4, c2-1-register-the-scenario-guard, c2-2-register-the-trace-guard, c2-3-register-the-render-guard, c2-4-register-the-export-guard and c3-1-register-the-guard closed for the earlier SDK guards. Probes on the C3.2 branch measured the guard failing when the guarantee is removed: no schema refusal 48/52, an extra forbidden tool 48/52, a render output path 49/52 (and probe.png written), a 64 MiB cap 50/52."
+}
