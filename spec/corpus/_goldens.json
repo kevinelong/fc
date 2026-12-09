@@ -797,6 +797,13 @@
       "peers": []
     }
   },
+  "screen_size.fc": {
+    "errors": [],
+    "say": [],
+    "vars": {
+      "width": 320
+    }
+  },
   "set_make_noop.fc": {
     "errors": [],
     "say": [],

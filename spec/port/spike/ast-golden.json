@@ -20570,6 +20570,21 @@
       "type": "rungame"
     }
   ],
+  "screen_size.fc": [
+    {
+      "height": 240,
+      "type": "screen_size",
+      "width": 320
+    },
+    {
+      "target": "width",
+      "type": "assign",
+      "value": {
+        "type": "literal",
+        "value": 320
+      }
+    }
+  ],
   "set_make_noop.fc": [
     {
       "target": "x",

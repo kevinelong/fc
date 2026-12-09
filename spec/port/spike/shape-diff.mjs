@@ -196,6 +196,9 @@ const CASES = [
     r => Array.isArray(r.vars.gems) && r.vars.gems.length === 2 && r.vars.gems[0].image === 'gem'],
   ['forever bounded by stop', 'x is 0\nforever\n  x is x + 1\n  if x is 3\n    stop\n', r => r.vars.x === 3],
   ['inline else runs the action', 'a is 1\nb is 0\nif a is 2\n  b is 2\nelse b is 3\n', r => r.vars.b === 3],
+  // the logical screen: both engines must accept it, and the clearscreen that follows covers the
+  // screen at its own size (the size itself travels through `screen_size()`, not the command buffer)
+  ['screen size declares the canvas', 'screen size is 320 by 240\nclear screen to black\npset 3, 4 in red\n', r => r.cmds.length > 0],
 ];
 
 let checked = 0;

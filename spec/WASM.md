@@ -305,7 +305,11 @@ returns its byte length; the host reads `res_ptr()` for that many bytes), `parse
 (len, seed)` (the exec / `{say, errors, vars}` capture the differential uses), `set_key
 `(code, on)`, `set_mouse(x, y, down)`, `set_net(len, connected)`, `seed_store(len)`, `src_ptr()`
 (the staging pointer every host→core payload is written through — program text, peers JSON, the
-seed), and the read-only accessors `dump_say()`, `dump_vars()`, `errors_json()`, `has_game()`
+seed), `screen_size()` (the logical screen the last run declared, packed `width << 16 | height` —
+the canvas is the host's, so the size travels as a value and never as a render command; 128×128
+when nothing declared one; `index.html` sizes the canvas from it before the first frame is
+painted, 2026-12-09), and the read-only accessors `dump_say()`, `dump_vars()`, `errors_json()`,
+`has_game()`
 (`spec/port/spike/src/lib.rs:3452`, `:3514`, `:3308`, `:3472`, `:3479`, `:3486`, `:3502`, `:1226`,
 `:3531`, `:3555`, `:3545`, `:3540`, `:3307`). There is **no** `load` / `step` / `cmd_ptr` /
 `input_ptr` / `alloc`: input arrives as `set_*` calls rather than a fixed struct the host

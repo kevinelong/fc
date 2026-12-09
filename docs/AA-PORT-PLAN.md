@@ -20,5 +20,10 @@ Six rows, in `docs/rows/`:
 Order matters: aa-2 and aa-3 sit on aa-1 (coordinates), aa-6 sits on all of them, and aa-4/aa-5 are
 independent of the art pipeline but needed before a playable slice is worth exporting.
 
-The first slice of aa-1 is in: the declaration, the browser runtime and the three core copies, with
-the wasm core's parity still to do (a program that declares a screen announces the JS fallback).
+aa-1 is complete on both engines (2026-12-09). The JavaScript reference core took the declaration first; the
+Rust/wasm core caught up the same day - the statement parses into `{"height":H,"type":"screen_size","width":W}`
+(ast-diff 102/102), executes and runs (exec-diff 80/80), and the logical size reaches the host through a new
+`screen_size()` export (packed `width << 16 | height`) that `index.html` uses to size the canvas *before* the first
+frame is painted. The command buffer carries no size, so `draw-diff` still compares like with like. `screen_size` is
+covered by `spec/corpus/screen_size.fc`, 104/104 node types are now exercised, and a Playwright run of the shipped
+page proves the wasm engine: 320x240 with a pixel at (319,239), then 128x128 for the next undeclared program.

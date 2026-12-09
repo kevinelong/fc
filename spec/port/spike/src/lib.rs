@@ -210,6 +210,7 @@ enum Stmt {
     Inventory(String), InvAdd(String, Expr), InvRemove(String, Expr),
     WhenTalk(String, Option<Box<Stmt>>, Vec<Stmt>), Dialog(String, Option<Expr>, Option<Expr>), Choice(Vec<String>, Option<Expr>, Option<Expr>),
     ClearScreen(String), Draw(DrawArgs), Pset(Expr, Expr, String), Write(WriteArgs), Say(Expr),
+    ScreenSize(f64, f64),
     Each(String, Expr, Option<Cond>, Option<Box<Stmt>>, Vec<Stmt>),
     RunGame(Vec<String>), Follow(String), Goto(String), GoBack,
     MoveArrows(String, Option<Expr>), MoveBy(String, Expr, Expr, Option<String>),
@@ -457,6 +458,14 @@ fn call_arg_exprs(a: &[Tok]) -> Vec<Expr> {
 fn parse_line(ts: &[Tok]) -> Stmt {
     if ts.is_empty() { return Stmt::Call(String::new(), Vec::new(), Vec::new()); }
     let first = ts[0].sval();
+    // -- screen size is W by H (the logical screen; 2026-12-09) --
+    // The JS core's node is {type:'screen_size', width, height, lineNum}; this serializer sorts keys,
+    // so its JSON is {"height":H,"type":"screen_size","width":W}.
+    if first == "screen" && ts.len() >= 6 && ts[1].is_word("size") && ts[2].is_word("is") {
+        let w = if let TokVal::Num(n) = ts[3].v { n } else { 0.0 };
+        let h = if let TokVal::Num(n) = ts[5].v { n } else { 0.0 };
+        return Stmt::ScreenSize(w, h);
+    }
     // `halve score and halve score` — two statements on one line
     {
         let and_parts = split_on_and(ts);
@@ -1104,6 +1113,7 @@ fn emit_stmt(s: &Stmt, out: &mut String) {
         Stmt::WhenMouse(ev,then,b)=>{ out.push_str("{\"body\":"); emit_stmts(b,out); out.push_str(",\"event\":"); json_str(ev,out); out.push_str(",\"thenStmt\":"); emit_then(then,out); out.push_str(",\"type\":\"when_mouse\"}"); }
         Stmt::Say(e)=>{ out.push_str("{\"text\":"); emit_expr(e,out); out.push_str(",\"type\":\"say\"}"); }
         Stmt::ClearScreen(c)=>{ out.push_str("{\"color\":"); json_str(c,out); out.push_str(",\"type\":\"clearscreen\"}"); }
+        Stmt::ScreenSize(w,h)=>{ out.push_str("{\"height\":"); json_num(*h,out); out.push_str(",\"type\":\"screen_size\",\"width\":"); json_num(*w,out); out.push('}'); }
         Stmt::Draw(a)=>{
             out.push_str("{\"args\":{");
             let mut kv: Vec<(&str, String)> = Vec::new();
@@ -1662,7 +1672,7 @@ fn deep_clone(v: &Val) -> Val {
     }
 }
 
-struct Rt { vars: BTreeMap<String, Val>, funcs: BTreeMap<String, (Vec<String>, Vec<Stmt>)>, seed: u32, ops: u64, stopped: bool, returning: bool, cmds: Vec<Cmd>, camera: (f64,f64), tick: u64,
+struct Rt { screen_w: f64, screen_h: f64, vars: BTreeMap<String, Val>, funcs: BTreeMap<String, (Vec<String>, Vec<Stmt>)>, seed: u32, ops: u64, stopped: bool, returning: bool, cmds: Vec<Cmd>, camera: (f64,f64), tick: u64,
     store: BTreeMap<String, Val>, tile_defs: BTreeMap<String, Val>, map_rows: Vec<String>, follow: Option<String>,
     tags: BTreeMap<String, Vec<String>>, pickup_handlers: BTreeMap<String, Vec<Stmt>>, hit_handlers: BTreeMap<String, Vec<Stmt>>, defeat_handlers: BTreeMap<String, Vec<Stmt>>, every_counts: BTreeMap<u32, u64>, run_fs: Vec<String>, behavior_subjects: Vec<String>, key_state: BTreeMap<String, bool>, key_handlers: BTreeMap<String, (Option<Stmt>, Vec<Stmt>)>, time_limit_frames: Option<i64>, time_left: i64, timeout_fired: bool, timeout_handler: Option<(Option<Stmt>, Vec<Stmt>)>, particles: Vec<Particle>,
     button_handlers: BTreeMap<String, (Option<Stmt>, Vec<Stmt>)>, mouse_handlers: BTreeMap<String, (Option<Stmt>, Vec<Stmt>)>,
@@ -1773,7 +1783,7 @@ impl Rt {
         store: BTreeMap::new(), tile_defs: BTreeMap::new(), map_rows: Vec::new(), follow: None,
         tags: BTreeMap::new(), pickup_handlers: BTreeMap::new(), hit_handlers: BTreeMap::new(), defeat_handlers: BTreeMap::new(), every_counts: BTreeMap::new(), run_fs: Vec::new(), behavior_subjects: Vec::new(), key_state: BTreeMap::new(), key_handlers: BTreeMap::new(), time_limit_frames: None, time_left: 0, timeout_fired: false, timeout_handler: None, particles: Vec::new(),
         button_handlers: BTreeMap::new(), mouse_handlers: BTreeMap::new(),
-        buttons: Vec::new(), screen_stack: Vec::new(), mouse: (0.0, 0.0, false), says: Vec::new(), has_game: false, flash_frames: 0, flash_color: String::new(), shake_frames: 0, shake_mag: 0.0, emitters: Vec::new(), tweens: Vec::new(), talk_handlers: Vec::new(), choice_labels: Vec::new(), talk_prev: false, ui_text: String::new(), ui_box: (2.0, 92.0), ui_labels: Vec::new(), ui_choice_box: (6.0, 100.0), cur_line: 0, errors: Vec::new(), err_seen: BTreeSet::new(), screen_target: None, user_sprites: Vec::new(), key_in_handlers: Vec::new(), prev_player: None };
+        screen_w: 128.0, screen_h: 128.0, buttons: Vec::new(), screen_stack: Vec::new(), mouse: (0.0, 0.0, false), says: Vec::new(), has_game: false, flash_frames: 0, flash_color: String::new(), shake_frames: 0, shake_mag: 0.0, emitters: Vec::new(), tweens: Vec::new(), talk_handlers: Vec::new(), choice_labels: Vec::new(), talk_prev: false, ui_text: String::new(), ui_box: (2.0, 92.0), ui_labels: Vec::new(), ui_choice_box: (6.0, 100.0), cur_line: 0, errors: Vec::new(), err_seen: BTreeSet::new(), screen_target: None, user_sprites: Vec::new(), key_in_handlers: Vec::new(), prev_player: None };
         // Durable `save`/`load` values handed over by the host before the first frame (seed_store):
         // the host owns the persistent copy, the runtime's `load` reads this store, and every run
         // gets its own copy of the values.
@@ -2630,8 +2640,9 @@ impl Rt {
             if let Val::Obj(o) = self.get_var(&t) {
                 if let (Some(tx), Some(ty)) = (Self::obj_num(&o, "x"), Self::obj_num(&o, "y")) {
                     let cx = tx - 64.0; let cy = ty - 64.0;
-                    let cx = if cx < 0.0 { 0.0 } else if cx > ww - 128.0 { ww - 128.0 } else { cx };
-                    let cy = if cy < 0.0 { 0.0 } else if cy > wh - 128.0 { wh - 128.0 } else { cy };
+                    let (lim_x, lim_y) = ((ww - self.screen_w).max(0.0), (wh - self.screen_h).max(0.0));
+                    let cx = if cx < 0.0 { 0.0 } else if cx > lim_x { lim_x } else { cx };
+                    let cy = if cy < 0.0 { 0.0 } else if cy > lim_y { lim_y } else { cy };
                     self.camera = (cx, cy);
                 }
             }
@@ -2863,7 +2874,18 @@ impl Rt {
             }
             Stmt::Return(_) => { self.returning=true; }
             Stmt::Stop => { self.stopped=true; }
-            Stmt::ClearScreen(color) => { let c = color_of(&self.vars, color); self.cmds.push(Cmd::Rect(0.0,0.0,128.0,128.0,c)); }
+            Stmt::ScreenSize(w, h) => {
+                // no_std: f64::round is std-only, and these are positive numbers, so truncating x+0.5
+                // is Math.round for every value this statement accepts
+                let (w, h) = (((*w + 0.5) as i64) as f64, ((*h + 0.5) as i64) as f64);
+                if w >= 40.0 && w <= 1024.0 && h >= 40.0 && h <= 1024.0 {
+                    self.screen_w = w; self.screen_h = h; self.camera = (0.0, 0.0);
+                } else {
+                    // the JS core's wording, word for word: err-diff compares the texts
+                    self.error("screen size needs a width and a height between 40 and 1024, like \"screen size is 320 by 240\"");
+                }
+            }
+            Stmt::ClearScreen(color) => { let c = color_of(&self.vars, color); self.cmds.push(Cmd::Rect(0.0,0.0,self.screen_w,self.screen_h,c)); }
             Stmt::Pset(x, y, color) => {
                 // plot a single pixel — a 1x1 rect, no camera offset (matches JS pset)
                 let px = js_floor(as_num(&self.eval(x)));
@@ -3469,6 +3491,15 @@ fn emit_cmd(c: &Cmd, out: &mut String) {
 // Multi-frame stepping: parse_render runs frame 1 and stashes the runtime;
 // each step_frame() call advances one more frame and returns that frame's cmds.
 static mut LIVE_RT: Option<Rt> = None;
+/// The logical screen the last run declared, packed for the host: `width << 16 | height`.
+/// The canvas is host-owned, so the size travels as a value rather than as a render command - which is
+/// also what keeps `draw-diff` comparing like with like.
+#[no_mangle] pub extern "C" fn screen_size() -> u32 {
+    match unsafe { (*core::ptr::addr_of_mut!(LIVE_RT)).as_ref() } {
+        Some(rt) => (((rt.screen_w as u32) & 0xffff) << 16) | ((rt.screen_h as u32) & 0xffff),
+        None => (128 << 16) | 128,
+    }
+}
 #[no_mangle] pub extern "C" fn set_key(code: u32, on: u32) {
     let rt = match unsafe { (*core::ptr::addr_of_mut!(LIVE_RT)).as_mut() } { Some(r) => r, None => return };
     let name = match code { 0=>"up",1=>"down",2=>"left",3=>"right",4=>"space",5=>"a",6=>"b",_=>return };

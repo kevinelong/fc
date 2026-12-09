@@ -1,9 +1,7 @@
 {
-  "programs": 142,
+  "programs": 143,
   "declared": 104,
-  "uncovered": [
-    "screen_size"
-  ],
+  "uncovered": [],
   "uncoveredFields": [
     "assign.left",
     "assign.op",
