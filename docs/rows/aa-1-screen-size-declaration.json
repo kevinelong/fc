@@ -1,0 +1,16 @@
+{
+    "id": "aa-1-screen-size-declaration",
+    "title": "AA1. A program declares its logical screen size",
+    "acceptance": "A program that says `screen size is 320 by 240` runs with a 320x240 logical screen: the canvas element's width and height attributes are 320 and 240, drawing at x=319,y=239 lands inside it, the default (no declaration) stays exactly 128x128, and every existing example renders pixel-identically (the visual goldens are unchanged). Measured by a Playwright run of index.html: set the editor text, press Run, read canvas.width/height and two pixels, for the declared and the undeclared program.",
+    "files": [
+        "index.html",
+        "spec/corpus/",
+        "LANGUAGE.md",
+        "README.md"
+    ],
+    "size": "medium",
+    "origin": "human",
+    "position": 10,
+    "depends_on": [],
+    "note": "The plan's own first step (docs/DISPLAY-PROFILES-PLAN.md): centralise the 128 and 64 constants before adding syntax, then add the one plain-English declaration. The screen is the coordinate space; the display stays a CSS scale of it, so resizing the browser changes presentation only. Measured 2026-12-09, first slice: `screen size is W by H` parses and the JavaScript reference runtime sizes the canvas, the world and the camera to it - a Playwright run shows a declared 320x240 screen with a pixel written at 319,239, and the next program (no declaration) back at 128x128. Programs that declare a screen run on the JS core and the fallback is announced, because the wasm core's parser (the Rust port, still a subset) does not know the statement yet - that parity is the rest of this row. The three core copies (index.html, spec/lang/fc-core.mjs, spec/port/spike/fc-core-record.mjs) are byte-identical again by code, and `node tools/checks.mjs --strict` is green."
+}

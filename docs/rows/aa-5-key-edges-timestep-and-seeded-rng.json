@@ -1,0 +1,17 @@
+{
+    "id": "aa-5-key-edges-timestep-and-seeded-rng",
+    "title": "AA5. Pressed-once keys, a delta time, a seed",
+    "acceptance": "`key \"space\" was pressed` is true on exactly one frame per press (held state remains `if key \"space\"`), `delta seconds` reports the frame time in seconds, and `seed is N` makes `random` reproducible across runs. Acceptance: a corpus program reports the same first three random numbers for a fixed seed on two runs, and an edge-press counter reports exactly the number of synthetic presses the test sends.",
+    "files": [
+        "index.html",
+        "spec/",
+        "examples/"
+    ],
+    "size": "medium",
+    "origin": "human",
+    "position": 14,
+    "depends_on": [
+        "aa-1-screen-size-declaration"
+    ],
+    "note": "Alien Alley needs edge presses (fire, advance, name entry), dt-based motion and a seeded star map (rust/src/main.rs is_key_pressed, game.rs update(dt), init_map). FC's `if key` is held state; `random N` has no seed; the loop has no dt."
+}

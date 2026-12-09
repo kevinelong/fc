@@ -697,6 +697,17 @@ body.touch.playing #back-btn {
 
 const canvas = document.getElementById('screen');
 const ctx = canvas.getContext('2d');
+// The logical screen, in the language's own coordinates (2026-12-09). 128x128 is the default and
+// stays the default for every program that does not say otherwise; `screen size is W by H` moves it.
+// The display is a CSS scale of this: resizing the browser changes presentation, never coordinates.
+let logicalW = 128, logicalH = 128;
+function applyLogicalSize(w, h) {
+  logicalW = Math.max(40, Math.min(1024, Math.round(w) || 128));
+  logicalH = Math.max(40, Math.min(1024, Math.round(h) || 128));
+  canvas.width = logicalW;
+  canvas.height = logicalH;
+  resizeCanvas();
+}
 const editor = document.getElementById('editor');
 const errorsDiv = document.getElementById('errors');
 
@@ -705,14 +716,14 @@ function resizeCanvas() {
   const wrap = document.getElementById('canvas-wrap');
   const maxW = wrap.clientWidth - 16;
   const maxH = wrap.clientHeight - 16;
-  const scale = Math.max(2, Math.floor(Math.min(maxW / 128, maxH / 128)));
-  const displayPx = 128 * scale;
-  canvas.style.width = displayPx + 'px';
-  canvas.style.height = displayPx + 'px';
+  const scale = Math.max(1, Math.floor(Math.min(maxW / logicalW, maxH / logicalH)));
+  const displayW = logicalW * scale, displayH = logicalH * scale;
+  canvas.style.width = displayW + 'px';
+  canvas.style.height = displayH + 'px';
   const disp = document.getElementById('display');
-  if (disp) { disp.style.width = displayPx + 'px'; disp.style.height = displayPx + 'px'; }
+  if (disp) { disp.style.width = displayW + 'px'; disp.style.height = displayH + 'px'; }
   const frame = document.getElementById('screen-frame');
-  if (frame) { frame.style.width = displayPx + 'px'; frame.style.height = displayPx + 'px'; }
+  if (frame) { frame.style.width = displayW + 'px'; frame.style.height = displayH + 'px'; }
   const sl = document.getElementById('scanlines');
   if (sl) sl.style.setProperty('--scale', scale + 'px');
   const sp = document.getElementById('subpixels');
@@ -1909,6 +1920,14 @@ function parse(source) {
     }
 
     const first = raw[0] ? tv(raw[0]) : '';
+
+    // -- screen size is W by H (the logical screen; 2026-12-09) --
+    // Distinct from `to screen X`, which starts a function definition, because the third word is a
+    // number here and `to` is the first word there.
+    if (first === 'screen' && raw[1] && tv(raw[1]) === 'size' && raw[2] && tv(raw[2]) === 'is') {
+      const nums = raw.filter(t => t.type === 'number').map(t => Number(t.value));
+      return { type: 'screen_size', width: nums[0] || 0, height: nums[1] || 0, lineNum };
+    }
 
     // -- "and" chaining: split at top-level "and" between statements --
     // We handle this by looking for "and" that separates commands
@@ -3476,6 +3495,7 @@ class Runtime {
     this._prevPositions = {};
     this.camera = { x: 0, y: 0 };
     this.followTarget = null;
+    this.screen = { width: 128, height: 128 };
     this.world = { width: 128, height: 128 };
     this._screenStack = [];
     this._screenTarget = null;
@@ -3517,7 +3537,11 @@ class Runtime {
     this._prevPositions = {};
     this.camera = { x: 0, y: 0 };
     this.followTarget = null;
+    this.screen = { width: 128, height: 128 };
     this.world = { width: 128, height: 128 };
+    // The screen goes back to its default with everything else, and the canvas with it, so a run that
+    // declared 320 by 240 does not leave the next program drawn into a canvas it did not ask for.
+    if (typeof applyLogicalSize === 'function') applyLogicalSize(128, 128);
     this._screenStack = [];
     this._screenTarget = null;
     this.errors = [];
@@ -4309,10 +4333,23 @@ class Runtime {
           break;
         }
 
+        case 'screen_size': {
+          const w = Math.round(Number(stmt.width)), h = Math.round(Number(stmt.height));
+          if (!(w >= 40 && w <= 1024 && h >= 40 && h <= 1024)) {
+            this.error('screen size needs a width and a height between 40 and 1024, like "screen size is 320 by 240"');
+            break;
+          }
+          this.screen = { width: w, height: h };
+          this.world = { width: w, height: h };
+          this.camera = { x: 0, y: 0 };
+          if (typeof applyLogicalSize === 'function') applyLogicalSize(w, h);
+          break;
+        }
+
         case 'clearscreen': {
           const color = this.colorOf(stmt.color);
           ctx.fillStyle = color;
-          ctx.fillRect(0, 0, 128, 128);
+          ctx.fillRect(0, 0, this.screen.width, this.screen.height);
           break;
         }
 
@@ -5181,8 +5218,8 @@ class Runtime {
       if (self.followTarget) {
         const t = self.vars[self.followTarget];
         if (t && typeof t.x === 'number') {
-          self.camera.x = Math.max(0, Math.min(self.world.width - 128, t.x - 64));
-          self.camera.y = Math.max(0, Math.min(self.world.height - 128, t.y - 64));
+          self.camera.x = Math.max(0, Math.min(self.world.width - self.screen.width, t.x - 64));
+          self.camera.y = Math.max(0, Math.min(self.world.height - self.screen.height, t.y - 64));
         }
       }
 
@@ -5729,7 +5766,7 @@ function fcScaffoldHeader(src) {
 function fcScaffoldFor(src, starter) { return fcScaffoldHeader(src) + starter.code; }
 function fcCanvasDrawn() {
   try {
-    const d = ctx.getImageData(0, 0, 128, 128).data;
+    const d = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
     for (let i = 0; i < d.length; i += 4) if (d[i] > 8 || d[i + 1] > 8 || d[i + 2] > 8) return true;
     return false;
   } catch (_) { return true; }   // if we cannot read the canvas, never claim a dead end
@@ -5893,10 +5930,23 @@ function fcShowGenerated(prompt, code, attempts) {
 }
 function run(source, explicit) {
   if (explicit) { fcScheduleFloor(source); fcNetRecord('runs'); }
+  // Every run starts from the default logical screen, whichever engine takes it: a program that does
+  // not declare a size must never inherit the canvas a previous program declared (2026-12-09).
+  applyLogicalSize(128, 128);
   // wasm is the default engine; WASMCORE.run() falls back to runJSCore() itself
   // if the wasm fails to load. ?core=js (or no WebAssembly) keeps the JS core.
   const hints = lintHints(source);
   const healed = fcHeal(source);
+  // The wasm core does not know `screen size` yet (its parser is the Rust port's, still a subset), so a
+  // program that declares a screen runs on the JavaScript reference core - and says so, because a
+  // fallback that does not announce itself is how an engine difference becomes a mystery (2026-12-09).
+  const declaresScreen = /^\s*screen\s+size\s+is\b/im.test(source);
+  if (declaresScreen) {
+    runJSCore(source);
+    if (healed.changes.length) fcShowFix(healed);
+    else if (hints.length) showErrors(hints.join('\n'), true);
+    return;
+  }
   if (typeof WASMCORE !== "undefined" && WASMCORE.active) {
     WASMCORE.run(source);
     // if still active it was a clean wasm run -> clear stale errors; if it fell
@@ -5913,7 +5963,7 @@ function run(source, explicit) {
 function runJSCore(source) {
   runtime.reset();
   ctx.fillStyle = '#000000';
-  ctx.fillRect(0, 0, 128, 128);
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
   fcDiagClear();
 
   if (!source.trim()) return;
@@ -5926,7 +5976,7 @@ function runJSCore(source) {
     if (runtime.sayBuffer.length > 0 && !runtime.gameLoop) {
       // Draw say output on canvas
       ctx.fillStyle = '#000000';
-      ctx.fillRect(0, 0, 128, 128);
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
       runtime.sayBuffer.forEach((text, i) => {
         drawText(text, 2, 2 + i * 7, '#fff1e8');
       });
@@ -5949,7 +5999,7 @@ function runDebugTrace(source) {
   try { if (window.WASMCORE && window.WASMCORE.pause) window.WASMCORE.pause(); } catch (_) {}
   runtime.stopped = true;                 // halt any JS-core RAF loop
   runtime.reset();                        // reset() clears stopped + _trace
-  ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, 128, 128);
+  ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, canvas.width, canvas.height);
   let program;
   try { program = parse(source); }
   catch (e) { return { trace: [], error: 'I got confused: ' + e.message }; }
@@ -7157,7 +7207,7 @@ function fcShake(magnitude) {
 function fcFlash(color) {
   if (fcEffectsReduced()) return;
   ctx.fillStyle = cvdMap(resolveColor(color));
-  ctx.fillRect(0, 0, 128, 128);
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
 }
 const FX = { flash: fcFlash, shake: fcShake };
 // ---- True subpixel rendering (opt-in) --------------------------------------
@@ -7177,7 +7227,7 @@ function fcSubpixelSetup() {
   const disp = document.getElementById('display'), scr = document.getElementById('screen');
   if (!disp || !scr) return false;
   if (!fcSubCtx) {
-    disp.width = 128 * FC_SUB.S; disp.height = 128 * FC_SUB.S;
+    disp.width = canvas.width * FC_SUB.S; disp.height = canvas.height * FC_SUB.S;
     fcSubCtx = disp.getContext('2d');
     fcSubCtx.imageSmoothingEnabled = false;
     fcSubOut = fcSubCtx.createImageData(disp.width, disp.height);
@@ -7188,11 +7238,12 @@ function fcSubpixelFrame() {
   if (!fcSubCtx) return;
   const scr = document.getElementById('screen');
   if (!scr) return;
-  const src = scr.getContext('2d').getImageData(0, 0, 128, 128).data;
-  const out = fcSubOut.data, k = FC_SUB.leak, g = FC_SUB.gain, W = 128 * FC_SUB.S;
-  for (let y = 0; y < 128; y++) {
-    const row = y * 128 * 4, orow = y * W * 4;
-    for (let x = 0; x < 128; x++) {
+  const sw = scr.width || 128, sh = scr.height || 128;
+  const src = scr.getContext('2d').getImageData(0, 0, sw, sh).data;
+  const out = fcSubOut.data, k = FC_SUB.leak, g = FC_SUB.gain, W = sw * FC_SUB.S;
+  for (let y = 0; y < sh; y++) {
+    const row = y * sw * 4, orow = y * W * 4;
+    for (let x = 0; x < sw; x++) {
       const i = row + x * 4, o = orow + x * FC_SUB.S * 4;
       const r = src[i], gg = src[i + 1], b = src[i + 2];
       const kr = r * k * g, kg = gg * k * g, kb = b * k * g;
@@ -7322,7 +7373,7 @@ window.WASMCORE = (function () {
     setMouse(x, y) { if (w && w.set_mouse) { try { w.set_mouse(x | 0, y | 0, 1); } catch (_) {} } },   // canvas tap -> button/mouse handlers
     async run(source) {
       this.stop(); this.paused = false;
-      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, 128, 128);
+      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, canvas.width, canvas.height);
       try {
         await this.load();
         this.seedStore();
@@ -7333,7 +7384,7 @@ window.WASMCORE = (function () {
         if (!this.hasGame()) {
           const lines = this.say();
           if (lines.length) {
-            ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, 128, 128);
+            ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, canvas.width, canvas.height);
             for (let i = 0; i < lines.length; i++) drawText(lines[i], 2, 2 + i * 7, '#fff1e8');
           }
         }
@@ -7352,7 +7403,7 @@ if (WASMCORE.active) {
   // route canvas taps into the wasm core (button hit-test + `when mouse clicked`)
   const wasmTap = (clientX, clientY) => {
     const r = canvas.getBoundingClientRect();
-    WASMCORE.setMouse(Math.floor((clientX - r.left) * 128 / r.width), Math.floor((clientY - r.top) * 128 / r.height));
+    WASMCORE.setMouse(Math.floor((clientX - r.left) * (canvas.width || 128) / r.width), Math.floor((clientY - r.top) * (canvas.height || 128) / r.height));
   };
   canvas.addEventListener('pointerdown', e => wasmTap(e.clientX, e.clientY));
   canvas.addEventListener('touchstart', e => { if (e.touches[0]) wasmTap(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });

@@ -1,0 +1,17 @@
+{
+    "id": "aa-2-image-assets-and-frames",
+    "title": "AA2. Imported art: any size, frames, tint, region blits",
+    "acceptance": "A PNG can be imported into a program's assets and drawn at any size, as one frame of a strip, flipped and tinted, and as a sub-rectangle (`draw part of \"hud\" at ..., size ...`). Acceptance: an example page draws the Alien Alley HUD strip, one 8x8 digit sprite at an 8 px pitch and a 5-frame explosion from imported art; its screenshot matches a committed golden within the visual-golden tolerance.",
+    "files": [
+        "index.html",
+        "examples/",
+        "sprite-editor.html"
+    ],
+    "size": "medium",
+    "origin": "human",
+    "position": 11,
+    "depends_on": [
+        "aa-1-screen-size-declaration"
+    ],
+    "note": "Alien Alley blits centered textures of arbitrary size, tinted (WHITE), with blink variants and a 5-frame explosion, plus an 8x8 digit atlas and a HUD strip (rust/src/game.rs draw_play/draw_hud). FC has 40+ built-in 8x8 sprites and no import."
+}

@@ -1,0 +1,17 @@
+{
+    "id": "aa-4-save-load-and-name-entry",
+    "title": "AA4. A save file, and a name typed into the game",
+    "acceptance": "A program can write and read a small named save (localStorage in the browser, a file under .fc in the app) and ask the player to type a name (letters, digits, space, Backspace, Enter, 20 characters) into a field it draws; acceptance is an example that preserves a top-10 table across two runs on the same machine, with the stored JSON shown in the test.",
+    "files": [
+        "index.html",
+        "examples/",
+        "fc-app/"
+    ],
+    "size": "medium",
+    "origin": "human",
+    "position": 13,
+    "depends_on": [
+        "aa-1-screen-size-declaration"
+    ],
+    "note": "Alien Alley keeps ten scores in a `%-20s %d` text file and types a name at game over (rust/src/game.rs save_scores / the entry state). FC has no file I/O and no text entry; its cloud saves require sign-in."
+}

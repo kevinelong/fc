@@ -920,6 +920,11 @@ function parse(source) {
     }
 
     const first = raw[0] ? tv(raw[0]) : '';
+    // -- screen size is W by H (the logical screen; 2026-12-09) --
+    if (first === 'screen' && raw[1] && tv(raw[1]) === 'size' && raw[2] && tv(raw[2]) === 'is') {
+      const nums = raw.filter(t => t.type === 'number').map(t => Number(t.value));
+      return { type: 'screen_size', width: nums[0] || 0, height: nums[1] || 0, lineNum };
+    }
 
     // -- "and" chaining: split at top-level "and" between statements --
     // We handle this by looking for "and" that separates commands
@@ -2486,6 +2491,7 @@ class Runtime {
     this._prevPositions = {};
     this.camera = { x: 0, y: 0 };
     this.followTarget = null;
+    this.screen = { width: 128, height: 128 };
     this.world = { width: 128, height: 128 };
     this._screenStack = [];
     this._screenTarget = null;
@@ -2527,7 +2533,9 @@ class Runtime {
     this._prevPositions = {};
     this.camera = { x: 0, y: 0 };
     this.followTarget = null;
+    this.screen = { width: 128, height: 128 };
     this.world = { width: 128, height: 128 };
+    if (typeof applyLogicalSize === 'function') applyLogicalSize(128, 128);
     this._screenStack = [];
     this._screenTarget = null;
     this.errors = [];
@@ -3315,10 +3323,23 @@ class Runtime {
           break;
         }
 
+        case 'screen_size': {
+          const w = Math.round(Number(stmt.width)), h = Math.round(Number(stmt.height));
+          if (!(w >= 40 && w <= 1024 && h >= 40 && h <= 1024)) {
+            this.error('screen size needs a width and a height between 40 and 1024, like "screen size is 320 by 240"');
+            break;
+          }
+          this.screen = { width: w, height: h };
+          this.world = { width: w, height: h };
+          this.camera = { x: 0, y: 0 };
+          if (typeof applyLogicalSize === 'function') applyLogicalSize(w, h);
+          break;
+        }
+
         case 'clearscreen': {
           const color = this.colorOf(stmt.color);
           ctx.fillStyle = color;
-          ctx.fillRect(0, 0, 128, 128);
+          ctx.fillRect(0, 0, this.screen.width, this.screen.height);
           break;
         }
 
@@ -4187,8 +4208,8 @@ class Runtime {
       if (self.followTarget) {
         const t = self.vars[self.followTarget];
         if (t && typeof t.x === 'number') {
-          self.camera.x = Math.max(0, Math.min(self.world.width - 128, t.x - 64));
-          self.camera.y = Math.max(0, Math.min(self.world.height - 128, t.y - 64));
+          self.camera.x = Math.max(0, Math.min(self.world.width - self.screen.width, t.x - 64));
+          self.camera.y = Math.max(0, Math.min(self.world.height - self.screen.height, t.y - 64));
         }
       }
 

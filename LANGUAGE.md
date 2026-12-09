@@ -396,6 +396,22 @@ enemies is list of 3 sprites {image: "slime"}
 
 `list of N sprites` places each item at a random `(x, y)` in world bounds with at least 12px spacing from every other sprite already in scope. Falls back to pure-random after 80 attempts.
 
+## Screen size
+
+```
+screen size is 320 by 240          -- the space the program draws in; 128 by 128 unless you say
+```
+
+A program draws into a **logical screen**, 128 by 128 by default. Declaring another size changes the
+coordinate space, not the window: FC scales the screen up to fit (whole pixels, never blurred), and
+resizing the browser changes only how large those dots look. Width and height are each 40 to 1024;
+`docs/DISPLAY-PROFILES-PLAN.md` is where the sizes beyond that, and resizing the screen while a game
+runs, are planned.
+
+- Every existing program is unchanged: no declaration means exactly 128 by 128.
+- `on hud` still means the whole visible screen, at whatever size it is.
+- The world stays independent - a 320 by 240 screen can look around a larger world.
+
 ## World and camera
 
 ```

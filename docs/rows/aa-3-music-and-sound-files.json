@@ -1,0 +1,17 @@
+{
+    "id": "aa-3-music-and-sound-files",
+    "title": "AA3. Music files that loop and switch, beside SFX",
+    "acceptance": "A program can play a bundled Ogg track on a loop, switch tracks by state without restarting or stacking, and fire one-shot sounds; acceptance is an example whose Run plays the three-track intro/main/end cycle and whose audio state is asserted from the runtime's own track name (not by ear), with the checks suite green.",
+    "files": [
+        "index.html",
+        "examples/",
+        "assets/"
+    ],
+    "size": "large",
+    "origin": "human",
+    "position": 12,
+    "depends_on": [
+        "aa-2-image-assets-and-frames"
+    ],
+    "note": "Alien Alley carries three Ogg tracks (intro/main/end) and 11 kHz WAV effects, switched idempotently every frame (rust/src/assets.rs Audio::music). FC synthesises SFX and songs; it has no audio file import and no looping track state."
+}

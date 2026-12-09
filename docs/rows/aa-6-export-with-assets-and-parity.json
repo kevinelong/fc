@@ -1,0 +1,19 @@
+{
+    "id": "aa-6-export-with-assets-and-parity",
+    "title": "AA6. Export one HTML with the assets, and prove it against the 1994 frames",
+    "acceptance": "The standalone export embeds the program's imported assets, opens with no server, and the exported page renders the same first frame as the in-editor run (compared by drawing hash). Acceptance for the track: an fc Alien Alley slice screenshot is compared with rust/shots and fidelity/original captures at 320x200 and the differences are listed, not waved at.",
+    "files": [
+        "index.html",
+        "share/",
+        "tools/"
+    ],
+    "size": "large",
+    "origin": "human",
+    "position": 15,
+    "depends_on": [
+        "aa-2-image-assets-and-frames",
+        "aa-3-music-and-sound-files",
+        "aa-5-key-edges-timestep-and-seeded-rng"
+    ],
+    "note": "Alien Alley ships as one 5.8 MB HTML with art and music inside and keeps a pixel-fidelity record against DOSBox captures (aa/docs/FIDELITY.md). FC's export mirrors programs into JS/HTML but has not embedded binary assets, and its golden-shots infrastructure is the natural place for the comparison."
+}
