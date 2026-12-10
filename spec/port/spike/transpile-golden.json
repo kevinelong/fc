@@ -215,6 +215,12 @@
     "lua": "-- Illustrative Lua translation of your fc program.\n-- Read-only — shows the shape. draw_*/play_sound/etc. are\n-- fantasy-console calls (fc has a built-in game engine).\n\nlist = {\"a\", \"b\", \"c\"}\nfirst = list[1]\nsecond = list[2]\n",
     "gdscript": "# Illustrative GDScript translation of your fc program.\n# Read-only — shows the shape. draw_*/play_sound/etc. are\n# fantasy-console calls (fc has a built-in game engine).\n\nlist = [\"a\", \"b\", \"c\"]\nfirst = list[0]\nsecond = list[1]\n"
   },
+  "key_once.fc": {
+    "python": "# Illustrative Python translation of your fc program.\n# Read-only — shows the shape. draw_*/play_sound/etc. are\n# fantasy-console calls (fc has a built-in game engine).\n\nx = 0\nif None:\n    pass\nx = 1\n",
+    "js": "// Illustrative JavaScript translation of your fc program.\n// Read-only — shows the shape. draw_*/play_sound/etc. are\n// fantasy-console calls (fc has a built-in game engine).\n\nlet x = 0;\nif (null /* key_pressed_once */) {\n}\nx = 1;\n",
+    "lua": "-- Illustrative Lua translation of your fc program.\n-- Read-only — shows the shape. draw_*/play_sound/etc. are\n-- fantasy-console calls (fc has a built-in game engine).\n\nx = 0\nif nil  -- key_pressed_once then\nend\nx = 1\n",
+    "gdscript": "# Illustrative GDScript translation of your fc program.\n# Read-only — shows the shape. draw_*/play_sound/etc. are\n# fantasy-console calls (fc has a built-in game engine).\n\nx = 0\nif null  # key_pressed_once:\nx = 1\n"
+  },
   "list_explicit_image.fc": {
     "python": "# Illustrative Python translation of your fc program.\n# Read-only — shows the shape. draw_*/play_sound/etc. are\n# fantasy-console calls (fc has a built-in game engine).\n\ncoins = [new_sprite({\"image\": \"gem\"}) for _ in range(3)]\n\ndef draw():\n    clear_screen(\"black\")\n    for c in coins:\n        draw_sprite(c[\"x\"], c[\"y\"])\nrun_game(update, draw)\n",
     "js": "// Illustrative JavaScript translation of your fc program.\n// Read-only — shows the shape. draw_*/play_sound/etc. are\n// fantasy-console calls (fc has a built-in game engine).\n\nlet coins = Array.from({length: 3}, () => new_sprite({image: \"gem\"}));\n\nfunction draw() {\n  clear_screen(\"black\");\n  for (const c of coins) {\n    draw_sprite(c.x, c.y);\n  }\n}\nrun_game(update, draw);\n",
@@ -364,6 +370,12 @@
     "js": "// Illustrative JavaScript translation of your fc program.\n// Read-only — shows the shape. draw_*/play_sound/etc. are\n// fantasy-console calls (fc has a built-in game engine).\n\n// screen_size (width=320, height=240)\nlet width = 320;\n",
     "lua": "-- Illustrative Lua translation of your fc program.\n-- Read-only — shows the shape. draw_*/play_sound/etc. are\n-- fantasy-console calls (fc has a built-in game engine).\n\n-- screen_size (width=320, height=240)\nwidth = 320\n",
     "gdscript": "# Illustrative GDScript translation of your fc program.\n# Read-only — shows the shape. draw_*/play_sound/etc. are\n# fantasy-console calls (fc has a built-in game engine).\n\n# screen_size (width=320, height=240)\nwidth = 320\n"
+  },
+  "seed_delta.fc": {
+    "python": "# Illustrative Python translation of your fc program.\n# Read-only — shows the shape. draw_*/play_sound/etc. are\n# fantasy-console calls (fc has a built-in game engine).\n\nseed(7)\na = random.randint(0, 100)\nb = random.randint(0, 100)\nstep = 0.016666666666666666\n",
+    "js": "// Illustrative JavaScript translation of your fc program.\n// Read-only — shows the shape. draw_*/play_sound/etc. are\n// fantasy-console calls (fc has a built-in game engine).\n\nseed(7);\nlet a = Math.floor(Math.random() * (100 + 1));\nlet b = Math.floor(Math.random() * (100 + 1));\nlet step = 0.016666666666666666;\n",
+    "lua": "-- Illustrative Lua translation of your fc program.\n-- Read-only — shows the shape. draw_*/play_sound/etc. are\n-- fantasy-console calls (fc has a built-in game engine).\n\nseed(7)\na = math.random(0, 100)\nb = math.random(0, 100)\nstep = 0.016666666666666666\n",
+    "gdscript": "# Illustrative GDScript translation of your fc program.\n# Read-only — shows the shape. draw_*/play_sound/etc. are\n# fantasy-console calls (fc has a built-in game engine).\n\nseed(7)\na = randi_range(0, 100)\nb = randi_range(0, 100)\nstep = 0.016666666666666666\n"
   },
   "set_make_noop.fc": {
     "python": "# Illustrative Python translation of your fc program.\n# Read-only — shows the shape. draw_*/play_sound/etc. are\n# fantasy-console calls (fc has a built-in game engine).\n\nx = 1\n# set x to 99  (unknown command — ignored)\n# make a thing  (unknown command — ignored)\nx *= 2\n",

@@ -12072,6 +12072,33 @@
       "type": "rungame"
     }
   ],
+  "key_once.fc": [
+    {
+      "target": "x",
+      "type": "assign",
+      "value": {
+        "type": "literal",
+        "value": 0
+      }
+    },
+    {
+      "body": [],
+      "condition": {
+        "key": "space",
+        "type": "key_pressed_once"
+      },
+      "thenStmt": null,
+      "type": "if"
+    },
+    {
+      "target": "x",
+      "type": "assign",
+      "value": {
+        "type": "literal",
+        "value": 1
+      }
+    }
+  ],
   "langton.fc": [
     {
       "target": "grid",
@@ -20749,6 +20776,45 @@
       "value": {
         "type": "literal",
         "value": 320
+      }
+    }
+  ],
+  "seed_delta.fc": [
+    {
+      "type": "seed",
+      "value": {
+        "type": "literal",
+        "value": 7
+      }
+    },
+    {
+      "target": "a",
+      "type": "assign",
+      "value": {
+        "max": {
+          "type": "literal",
+          "value": 100
+        },
+        "type": "random"
+      }
+    },
+    {
+      "target": "b",
+      "type": "assign",
+      "value": {
+        "max": {
+          "type": "literal",
+          "value": 100
+        },
+        "type": "random"
+      }
+    },
+    {
+      "target": "step",
+      "type": "assign",
+      "value": {
+        "type": "literal",
+        "value": 0.016666666666666666
       }
     }
   ],

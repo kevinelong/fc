@@ -963,6 +963,10 @@ function parse(source) {
       return { type: 'def_sprite', name: sname, hex: hexTok ? String(hexTok.value).toLowerCase() : '', lineNum };
     }
 
+    // -- seed is N (a repeatable run: the same seed, the same random draws; 2026-12-10) --
+    if (first === 'seed' && raw[1] && tv(raw[1]) === 'is') {
+      return { type: 'seed', value: parseExpression(raw.slice(2)), lineNum };
+    }
     // -- image "name" is "<data uri or base64>" (imported art; 2026-12-09) --
     if (first === 'image' && raw[1] && raw[1].type === 'string') {
       const iname = raw[1].value;
@@ -1803,6 +1807,10 @@ function parse(source) {
       if (rest.every(w => ['is', 'held', 'pressed', 'down', 'being'].includes(w))) {
         return { type: 'key_pressed', key: tokens[1].value.toLowerCase() };
       }
+      // `key "space" was pressed` is the edge, not the level: true on the frame the key goes down
+      if (rest.length === 2 && rest[0] === 'was' && rest[1] === 'pressed') {
+        return { type: 'key_pressed_once', key: tokens[1].value.toLowerCase() };
+      }
     }
 
     // Handle "not" prefix
@@ -1936,11 +1944,18 @@ function parse(source) {
     if (tokens.length === 0) return { type: 'literal', value: 0 };
     if (tokens.length === 1) {
       const t = tokens[0];
+      // `delta` is the step between frames: fc runs a fixed 60 frames a second, so this is a
+      // constant and two runs of the same program agree (a wall clock could not be diffed)
+      if (t.type === 'word' && tv(t) === 'delta') return { type: 'literal', value: 1 / 60 };
       if (t.type === 'number') return { type: 'literal', value: t.value };
       if (t.type === 'string') return { type: 'literal', value: t.value };
       if (t.value === 'yes') return { type: 'literal', value: true };
       if (t.value === 'no') return { type: 'literal', value: false };
       return { type: 'ref', name: t.value };
+    }
+
+    if (tokens.length === 2 && tokens[0].type === 'word' && tv(tokens[0]) === 'delta' && tv(tokens[1]) === 'seconds') {
+      return { type: 'literal', value: 1 / 60 };
     }
 
     // Strip a fully-wrapping paren group: ( EXPR ) -> EXPR. Only when the opening
@@ -2485,6 +2500,8 @@ class Runtime {
     this.gameLoop = null;
     this.animFrame = null;
     this.keyState = {};
+    this._prevKeys = {};
+    this._seededRandom = null;
     this.keyJustPressed = {};
     this.mouseState = { x: 0, y: 0, down: false, clicked: false };
     this.eventHandlers = { key: {}, key_in: [], mouse: {}, timeout: null }; this.timeLimitFrames = undefined; this.timeoutFired = false;
@@ -2520,6 +2537,8 @@ class Runtime {
     if (this._rafId) cancelAnimationFrame(this._rafId);
     if (this._watchdog) clearInterval(this._watchdog);
     if (this.animFrame) clearInterval(this.animFrame);
+    if (this._seededRandom) { Math.random = this._seededRandom; this._seededRandom = null; }
+    this._prevKeys = {};
     AUDIO.stopMusic();
     NET.close();   // drop any relay socket; re-opened if the program calls `join`
     this._everyCounters = {};
@@ -2795,6 +2814,7 @@ class Runtime {
     if (!node) return false;
     switch (node.type) {
       case 'key_pressed': return !!this.keyState[node.key];
+      case 'key_pressed_once': return !!this.keyState[node.key] && !this._prevKeys[node.key];
       case 'eq': return this.evalExpr(node.left) == this.evalExpr(node.right);
       case 'neq': return this.evalExpr(node.left) != this.evalExpr(node.right);
       case 'cmp': {
@@ -3376,6 +3396,20 @@ class Runtime {
         case 'def_song':
           AUDIO.defineSong(stmt.name, stmt.tempo, stmt.rows);
           break;
+        case 'seed': {
+          // mulberry32, the same stream the wasm core's seed uses, so a seeded program draws the
+          // same numbers on both engines
+          const w0 = Math.trunc(this.evalExpr(stmt.value)) >>> 0;
+          let a = w0 >>> 0;
+          if (!this._seededRandom) this._seededRandom = Math.random;
+          Math.random = function () {
+            a = (a + 0x6D2B79F5) | 0;
+            let t = Math.imul(a ^ (a >>> 15), 1 | a);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          };
+          break;
+        }
 
         case 'def_sfx':
           AUDIO.defineSfx(stmt.name, stmt.recipe);
@@ -4329,6 +4363,8 @@ class Runtime {
       // the host shows whatever the engine just reported (no-op in the headless
       // oracle, where fcPumpDiagnostics does not exist)
       if (typeof fcPumpDiagnostics === 'function') fcPumpDiagnostics();
+      // the edge a `was pressed` check reads exists for exactly one frame
+      self._prevKeys = Object.assign({}, self.keyState);
     }
 
     // Draw one frame immediately so canvas isn't blank

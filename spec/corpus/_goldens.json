@@ -498,6 +498,13 @@
       "second": "b"
     }
   },
+  "key_once.fc": {
+    "errors": [],
+    "say": [],
+    "vars": {
+      "x": 1
+    }
+  },
   "list_explicit_image.fc": {
     "errors": [],
     "say": [],
@@ -812,6 +819,15 @@
     "say": [],
     "vars": {
       "width": 320
+    }
+  },
+  "seed_delta.fc": {
+    "errors": [],
+    "say": [],
+    "vars": {
+      "a": 1,
+      "b": 6,
+      "step": 0.016666666666666666
     }
   },
   "set_make_noop.fc": {

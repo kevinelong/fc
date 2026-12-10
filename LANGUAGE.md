@@ -478,6 +478,9 @@ to update
 
 Normalized keys: `up`, `down`, `left`, `right`, `space`, `enter`, `esc`, plus letters/digits as their lowercase character.
 
+`key "space" was pressed` is the **edge**: true on the one frame the key goes down, so a shot fires
+once per press rather than once per frame. `if key "space"` is the level and stays true while it is held.
+
 **Space and Enter** automatically trigger the first visible button (focused-default).
 
 ## Collision detection
@@ -609,7 +612,12 @@ Equivalent to `if random < N% do X` but reads like a designer wrote it.
 ```
 x is random 128                       -- integer 0..128 inclusive
 draw circle at random 128, random 128 size 5 in red
+seed is 7                             -- every run from here draws the same numbers
 ```
+
+`seed is N` fixes the stream: the same program with the same seed draws the same values on every run,
+and on both engines (it is the same generator, mulberry32). A program without it keeps the browser's
+own randomness.
 
 ## List utilities
 
@@ -630,6 +638,19 @@ write "hp {player.hp} / {player.max_hp}" at 2, 12 in red
 ```
 
 `{name}` is replaced by the variable's value at draw time.
+
+## Frame time
+
+`delta` is the step between frames - **1/60 of a second**, because fc runs a fixed 60 logical frames a
+second. Multiply a speed by it and motion is per second rather than per frame:
+
+```
+to update
+  add 120 * delta to player.x
+```
+
+The step is a constant rather than a wall clock on purpose: the same program is then the same
+everywhere, which is what lets one run be compared with another.
 
 ## Game loop
 

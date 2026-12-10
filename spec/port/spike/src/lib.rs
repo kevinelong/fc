@@ -187,7 +187,7 @@ enum Expr { Lit(LitVal), Ref(String), Math(String, Box<Expr>, Box<Expr>),
     Load(Box<Expr>), SolidAt(Box<Expr>, Box<Expr>), At(u32, Box<Expr>) }
 #[derive(Clone)]
 enum Cond { Or(Box<Cond>,Box<Cond>), And(Box<Cond>,Box<Cond>), Not(Box<Cond>), NotExpr(Expr),
-    Eq(Expr,Expr), Neq(Expr,Expr), Cmp(String,Expr,Expr), Has(Expr,Expr), In(Expr,Expr), InvHas(String,Expr), Bare(Expr), Key(String),
+    Eq(Expr,Expr), Neq(Expr,Expr), Cmp(String,Expr,Expr), Has(Expr,Expr), In(Expr,Expr), InvHas(String,Expr), Bare(Expr), Key(String), KeyOnce(String),
     Between(Expr,Expr,Expr) }
 #[derive(Clone)]
 enum Stmt {
@@ -216,7 +216,7 @@ enum Stmt {
     MoveArrows(String, Option<Expr>), MoveBy(String, Expr, Expr, Option<String>),
     PlaySound(String, String), StopSound, Button(String, Expr, Expr), Return(Option<Expr>), Stop,
     Jump(String, f64), Broadcast(Expr), NetJoin(String, String), DefSfx(String, SfxRecipe),
-    DefSprite(String, String), DefSong(String, f64, Vec<String>), DefImage(String, String),
+    DefSprite(String, String), DefSong(String, f64, Vec<String>), DefImage(String, String), Seed(Expr),
     Chain(Vec<Stmt>), Probability(f64, Box<Stmt>), RestorePos(String),
     Walk(String, String), Face(String, String), WalkToward(String, String), FaceToward(String, String),
     StopWalking(String), ClearVar(String),
@@ -256,6 +256,10 @@ fn parse_expr(ts: &[Tok]) -> Expr {
 }
 fn parse_expr_inner(ts: &[Tok]) -> Expr {
     if ts.is_empty() { return Expr::Lit(LitVal::Num(0.0)); }
+    // `delta` is the step between frames: fc runs a fixed 60 frames a second, so this is a constant
+    // and two runs of the same program agree (a wall clock could not be diffed)
+    if ts.len() == 1 && ts[0].is_word("delta") { return Expr::Lit(LitVal::Num(1.0 / 60.0)); }
+    if ts.len() == 2 && ts[0].is_word("delta") && ts[1].is_word("seconds") { return Expr::Lit(LitVal::Num(1.0 / 60.0)); }
     // strip a fully-wrapping paren group: ( EXPR ) -> EXPR. only when the opening
     // paren's match is the LAST token (so (a+b)*(c) isn't mis-stripped).
     if ts[0].t==7 {
@@ -401,6 +405,10 @@ fn parse_cond(ts: &[Tok]) -> Cond {
     }
     if let Some(k)=find_word(ts,"or") { return Cond::Or(Box::new(parse_cond(&ts[..k])), Box::new(parse_cond(&ts[k+1..]))); }
     if let Some(k)=find_word(ts,"and") { return Cond::And(Box::new(parse_cond(&ts[..k])), Box::new(parse_cond(&ts[k+1..]))); }
+    if !ts.is_empty() && ts[0].is_word("key") && ts.len() >= 4
+        && ts[ts.len()-2].is_word("was") && ts[ts.len()-1].is_word("pressed") {
+        return Cond::KeyOnce(ts.get(1).map(|t| t.sval().to_lowercase()).unwrap_or_default());
+    }
     if !ts.is_empty() && ts[0].is_word("key") { return Cond::Key(ts.get(1).map(|t| t.sval().to_string()).unwrap_or_default()); }
     for i in 0..ts.len() { if ts[i].t==4 { let o=ts[i].sval(); if matches!(o, ">"|"<"|">="|"<="|"!="|"==") {
         return Cond::Cmp(o.to_string(), parse_expr(&ts[..i]), parse_expr(&ts[i+1..])); } } }
@@ -835,6 +843,9 @@ fn parse_line(ts: &[Tok]) -> Stmt {
         let rows: Vec<String> = ts.iter().skip(2).filter(|t| t.t == 1).map(|t| t.sval().to_string()).collect();
         return Stmt::DefSong(ts[1].sval().to_string(), tempo, rows);
     }
+    if ts[0].is_word("seed") && ts.get(1).map_or(false, |t| t.is_word("is")) {
+        return Stmt::Seed(parse_expr(&ts[2..]));
+    }
     if let Some(k)=find_word(ts,"is") { return Stmt::Assign(tokens_to_ref(&ts[..k]), parse_expr(&ts[k+1..])); }
     call_fallback(ts)
 }
@@ -1027,6 +1038,7 @@ fn emit_cond(c: &Cond, out: &mut String) {
         Cond::In(v,l)=>{ out.push_str("{\"list\":"); emit_expr(l,out); out.push_str(",\"type\":\"in\",\"value\":"); emit_expr(v,out); out.push('}'); }
         Cond::Bare(e)=>emit_expr(e,out),
         Cond::Key(k)=>{ out.push_str("{\"key\":"); json_str(k,out); out.push_str(",\"type\":\"key_pressed\"}"); }
+        Cond::KeyOnce(k)=>{ out.push_str("{\"key\":"); json_str(k,out); out.push_str(",\"type\":\"key_pressed_once\"}"); }
     }
 }
 fn emit_tok(t: &Tok, out: &mut String) {
@@ -1063,6 +1075,7 @@ fn emit_stmt(s: &Stmt, out: &mut String) {
             out.push_str("],\"type\":\"when_generic\"}"); }
         Stmt::DefSprite(n,h)=>{ out.push_str("{\"hex\":"); json_str(h,out); out.push_str(",\"name\":"); json_str(n,out); out.push_str(",\"type\":\"def_sprite\"}"); }
         Stmt::DefImage(n,src)=>{ out.push_str("{\"name\":"); json_str(n,out); out.push_str(",\"src\":"); json_str(src,out); out.push_str(",\"type\":\"def_image\"}"); }
+        Stmt::Seed(e)=>{ out.push_str("{\"type\":\"seed\",\"value\":"); emit_expr(e,out); out.push('}'); }
         Stmt::DefSong(n,tp,rows)=>{ out.push_str("{\"name\":"); json_str(n,out); out.push_str(",\"rows\":["); for (i,r) in rows.iter().enumerate() { if i>0 {out.push(',');} json_str(r,out); } out.push_str("],\"tempo\":"); json_num(*tp,out); out.push_str(",\"type\":\"def_song\"}"); }
         Stmt::Add(t,v)=>{ out.push_str("{\"target\":"); json_str(t,out); out.push_str(",\"type\":\"add\",\"value\":"); emit_expr(v,out); out.push('}'); }
         Stmt::Remove(t,v)=>{ out.push_str("{\"target\":"); json_str(t,out); out.push_str(",\"type\":\"remove\",\"value\":"); emit_expr(v,out); out.push('}'); }
@@ -1693,7 +1706,7 @@ fn deep_clone(v: &Val) -> Val {
 
 struct Rt { screen_w: f64, screen_h: f64, vars: BTreeMap<String, Val>, funcs: BTreeMap<String, (Vec<String>, Vec<Stmt>)>, seed: u32, ops: u64, stopped: bool, returning: bool, cmds: Vec<Cmd>, camera: (f64,f64), tick: u64,
     store: BTreeMap<String, Val>, tile_defs: BTreeMap<String, Val>, map_rows: Vec<String>, follow: Option<String>,
-    tags: BTreeMap<String, Vec<String>>, pickup_handlers: BTreeMap<String, Vec<Stmt>>, hit_handlers: BTreeMap<String, Vec<Stmt>>, defeat_handlers: BTreeMap<String, Vec<Stmt>>, every_counts: BTreeMap<u32, u64>, run_fs: Vec<String>, behavior_subjects: Vec<String>, key_state: BTreeMap<String, bool>, key_handlers: BTreeMap<String, (Option<Stmt>, Vec<Stmt>)>, time_limit_frames: Option<i64>, time_left: i64, timeout_fired: bool, timeout_handler: Option<(Option<Stmt>, Vec<Stmt>)>, particles: Vec<Particle>,
+    tags: BTreeMap<String, Vec<String>>, pickup_handlers: BTreeMap<String, Vec<Stmt>>, hit_handlers: BTreeMap<String, Vec<Stmt>>, defeat_handlers: BTreeMap<String, Vec<Stmt>>, every_counts: BTreeMap<u32, u64>, run_fs: Vec<String>, behavior_subjects: Vec<String>, key_state: BTreeMap<String, bool>, prev_key_state: BTreeMap<String, bool>, key_handlers: BTreeMap<String, (Option<Stmt>, Vec<Stmt>)>, time_limit_frames: Option<i64>, time_left: i64, timeout_fired: bool, timeout_handler: Option<(Option<Stmt>, Vec<Stmt>)>, particles: Vec<Particle>,
     button_handlers: BTreeMap<String, (Option<Stmt>, Vec<Stmt>)>, mouse_handlers: BTreeMap<String, (Option<Stmt>, Vec<Stmt>)>,
     buttons: Vec<(String, f64, f64, f64, f64)>, screen_stack: Vec<String>, mouse: (f64, f64, bool),
     says: Vec<String>, has_game: bool, flash_frames: i64, flash_color: String, shake_frames: i64, shake_mag: f64, emitters: Vec<Emitter>, tweens: Vec<Tween>, talk_handlers: Vec<(String, Option<Box<Stmt>>, Vec<Stmt>)>, choice_labels: Vec<(String, String)>, talk_prev: bool, ui_text: String, ui_box: (f64, f64), ui_labels: Vec<String>, ui_choice_box: (f64, f64),
@@ -1800,7 +1813,7 @@ impl Rt {
     fn new(seed: u32) -> Self {
         let mut rt = Rt { vars: BTreeMap::new(), funcs: BTreeMap::new(), seed, ops: 0, stopped: false, returning: false, cmds: Vec::new(), camera: (0.0,0.0), tick: 0,
         store: BTreeMap::new(), tile_defs: BTreeMap::new(), map_rows: Vec::new(), follow: None,
-        tags: BTreeMap::new(), pickup_handlers: BTreeMap::new(), hit_handlers: BTreeMap::new(), defeat_handlers: BTreeMap::new(), every_counts: BTreeMap::new(), run_fs: Vec::new(), behavior_subjects: Vec::new(), key_state: BTreeMap::new(), key_handlers: BTreeMap::new(), time_limit_frames: None, time_left: 0, timeout_fired: false, timeout_handler: None, particles: Vec::new(),
+        tags: BTreeMap::new(), pickup_handlers: BTreeMap::new(), hit_handlers: BTreeMap::new(), defeat_handlers: BTreeMap::new(), every_counts: BTreeMap::new(), run_fs: Vec::new(), behavior_subjects: Vec::new(), key_state: BTreeMap::new(), prev_key_state: BTreeMap::new(), key_handlers: BTreeMap::new(), time_limit_frames: None, time_left: 0, timeout_fired: false, timeout_handler: None, particles: Vec::new(),
         button_handlers: BTreeMap::new(), mouse_handlers: BTreeMap::new(),
         screen_w: 128.0, screen_h: 128.0, buttons: Vec::new(), screen_stack: Vec::new(), mouse: (0.0, 0.0, false), says: Vec::new(), has_game: false, flash_frames: 0, flash_color: String::new(), shake_frames: 0, shake_mag: 0.0, emitters: Vec::new(), tweens: Vec::new(), talk_handlers: Vec::new(), choice_labels: Vec::new(), talk_prev: false, ui_text: String::new(), ui_box: (2.0, 92.0), ui_labels: Vec::new(), ui_choice_box: (6.0, 100.0), cur_line: 0, errors: Vec::new(), err_seen: BTreeSet::new(), screen_target: None, user_sprites: Vec::new(), key_in_handlers: Vec::new(), prev_player: None };
         // Durable `save`/`load` values handed over by the host before the first frame (seed_store):
@@ -2171,6 +2184,8 @@ impl Rt {
             }
             Cond::In(v, l) => { let val=self.eval(v); match self.eval(l) { Val::List(items) => items.borrow().iter().any(|it| strict_eq(it, &val)), _ => false } }
             Cond::Key(k) => *self.key_state.get(&k.to_lowercase()).unwrap_or(&false),
+            Cond::KeyOnce(k) => *self.key_state.get(&k.to_lowercase()).unwrap_or(&false)
+                && !*self.prev_key_state.get(&k.to_lowercase()).unwrap_or(&false),
         }
     }
     fn exec_block(&mut self, stmts: &[Stmt]) {
@@ -2796,6 +2811,7 @@ impl Rt {
             Stmt::WhenGeneric(_, _) => { /* the JS parse bucket keeps an unrecognised `when` inert */ }
             Stmt::DefSprite(n, h) => { if h.len() == 64 { self.user_sprites.push((n.clone(), h.clone())); } }
             Stmt::DefImage(_, _) => { /* the host decoded it; the core only needs the name */ }
+            Stmt::Seed(e) => { self.seed = as_num(&self.eval(e)) as i64 as u32; }
             Stmt::DefSong(n, tp, rows) => {
                 // hand the notes to the host's audio engine (the JS core calls AUDIO.defineSong)
                 self.cmds.push(Cmd::Song(n.clone(), *tp, rows.clone()));
@@ -3376,6 +3392,7 @@ static mut RES: [u8; RES_CAP] = [0; RES_CAP];
     let program = parse_program(&src);
     let mut rt = Rt::new(seed);
     rt.exec_block(&program);
+    rt.prev_key_state = rt.key_state.clone();
     // The JS oracle runs frame 1 as soon as a game loop starts, which is where it
     // seeds the multiplayer vars; mirror that so an exec comparison sees the same
     // variables (a headless run has no net input).
@@ -3591,6 +3608,7 @@ static mut PENDING_STORE: Option<Vec<(String, Val)>> = None;
     rt.ops = 0;
     let fs = rt.run_fs.clone();
     rt.frame_step(&fs);
+    rt.prev_key_state = rt.key_state.clone();
     let mut s = String::new();
     s.push('[');
     for (i,c) in rt.cmds.iter().enumerate() { if i>0 {s.push(',');} emit_cmd(c,&mut s); }

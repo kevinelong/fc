@@ -1,6 +1,6 @@
 {
-  "programs": 147,
-  "declared": 105,
+  "programs": 149,
+  "declared": 107,
   "uncovered": [],
   "uncoveredFields": [
     "assign.left",
