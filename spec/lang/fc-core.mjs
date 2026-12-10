@@ -1938,6 +1938,7 @@ function parse(source) {
       // `delta` is the step between frames: fc runs a fixed 60 frames a second, so this is a
       // constant and two runs of the same program agree (a wall clock could not be diffed)
       if (t.type === 'word' && tv(t) === 'delta') return { type: 'literal', value: 1 / 60 };
+      if (t.type === 'word' && tv(t) === 'typed') return { type: 'typed' };
       if (t.type === 'number') return { type: 'literal', value: t.value };
       if (t.type === 'string') return { type: 'literal', value: t.value };
       if (t.value === 'yes') return { type: 'literal', value: true };
@@ -2494,6 +2495,7 @@ class Runtime {
     this._prevKeys = {};
     this._seededRandom = null;
     this._frames = 0;
+    this._typed = '';
     this.keyJustPressed = {};
     this.mouseState = { x: 0, y: 0, down: false, clicked: false };
     this.eventHandlers = { key: {}, key_in: [], mouse: {}, timeout: null }; this.timeLimitFrames = undefined; this.timeoutFired = false;
@@ -2674,6 +2676,7 @@ class Runtime {
   evalExpr(node) {
     if (!node) return 0;
     switch (node.type) {
+      case 'typed': return this._typed || '';
       case 'literal': {
         if (Array.isArray(node.value)) return node.value.map(item => this.evalExpr(item));
         if (typeof node.value === 'object' && node.value !== null && !Array.isArray(node.value)) {
@@ -2807,6 +2810,7 @@ class Runtime {
     switch (node.type) {
       case 'key_pressed': return !!this.keyState[node.key];
       case 'key_pressed_once': return !!this.keyState[node.key] && !this._prevKeys[node.key];
+      case 'typed': return this._typed || '';
       case 'eq': return this.evalExpr(node.left) == this.evalExpr(node.right);
       case 'neq': return this.evalExpr(node.left) != this.evalExpr(node.right);
       case 'cmp': {
@@ -4366,6 +4370,7 @@ class Runtime {
       if (typeof fcPumpDiagnostics === 'function') fcPumpDiagnostics();
       // the edge a `was pressed` check reads exists for exactly one frame
       self._prevKeys = Object.assign({}, self.keyState);
+      self._typed = '';
     }
 
     // Draw one frame immediately so canvas isn't blank

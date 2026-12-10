@@ -655,6 +655,24 @@ write "hp {player.hp} / {player.max_hp}" at 2, 12 in red
 
 `{name}` is replaced by the variable's value at draw time.
 
+## Typed text
+
+`typed` is the characters typed since the last frame - a name field in three lines:
+
+```
+name is ""
+to update
+  if typed is not ""
+    add typed to name
+  if key "enter" was pressed
+    save name as "high-score-name"
+```
+
+It is the host's keyboard, so a program that reads it runs on the JavaScript reference core for now
+(the wasm port is the next row); everything else about the program is unchanged. Letters and digits
+arrive as themselves, one per press - a held key does not repeat, which is what makes a name field
+usable.
+
 ## Frame time
 
 `delta` is the step between frames - **1/60 of a second**, because fc runs a fixed 60 logical frames a

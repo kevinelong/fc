@@ -3117,6 +3117,7 @@ function parse(source) {
       // `delta` is the step between frames: fc runs a fixed 60 frames a second, so this is a
       // constant and two runs of the same program agree (a wall clock could not be diffed)
       if (t.type === 'word' && tv(t) === 'delta') return { type: 'literal', value: 1 / 60 };
+      if (t.type === 'word' && tv(t) === 'typed') return { type: 'typed' };
       if (t.type === 'number') return { type: 'literal', value: t.value };
       if (t.type === 'string') return { type: 'literal', value: t.value };
       if (t.value === 'yes') return { type: 'literal', value: true };
@@ -3676,6 +3677,7 @@ class Runtime {
     this._prevKeys = {};
     this._seededRandom = null;
     this._frames = 0;
+    this._typed = '';   // characters typed since the last frame
     this.keyJustPressed = {};
     this.mouseState = { x: 0, y: 0, down: false, clicked: false };
     this.eventHandlers = { key: {}, key_in: [], mouse: {}, timeout: null }; this.timeLimitFrames = undefined; this.timeoutFired = false;
@@ -3858,6 +3860,7 @@ class Runtime {
   evalExpr(node) {
     if (!node) return 0;
     switch (node.type) {
+      case 'typed': return this._typed || '';
       case 'literal': {
         if (Array.isArray(node.value)) return node.value.map(item => this.evalExpr(item));
         if (typeof node.value === 'object' && node.value !== null && !Array.isArray(node.value)) {
@@ -3991,6 +3994,7 @@ class Runtime {
     switch (node.type) {
       case 'key_pressed': return !!this.keyState[node.key];
       case 'key_pressed_once': return !!this.keyState[node.key] && !this._prevKeys[node.key];
+      case 'typed': return this._typed || '';
       case 'eq': return this.evalExpr(node.left) == this.evalExpr(node.right);
       case 'neq': return this.evalExpr(node.left) != this.evalExpr(node.right);
       case 'cmp': {
@@ -5556,6 +5560,7 @@ class Runtime {
       if (typeof fcPumpDiagnostics === 'function') fcPumpDiagnostics();
       // the edge a `was pressed` check reads exists for exactly one frame
       self._prevKeys = Object.assign({}, self.keyState);
+      self._typed = '';
     }
 
     // Draw one frame immediately so canvas isn't blank
@@ -6216,6 +6221,13 @@ async function run(source, explicit) {
   // if the wasm fails to load. ?core=js (or no WebAssembly) keeps the JS core.
   const hints = lintHints(source);
   const healed = fcHeal(source);
+  // `typed` is host-fed and the wasm core does not know it yet: announce the fallback rather than
+  // silently answering an empty string
+  if (/(^|[^A-Za-z0-9_])typed([^A-Za-z0-9_]|$)/m.test(source)) {
+    runJSCore(source);
+    if (healed.changes.length) fcShowFix(healed);
+    return;
+  }
   if (typeof WASMCORE !== "undefined" && WASMCORE.active) {
     WASMCORE.run(source);
     // if still active it was a clean wasm run -> clear stale errors; if it fell
@@ -6392,6 +6404,7 @@ function pressKey(key) {
   if (typeof WASMCORE !== "undefined" && WASMCORE.active) WASMCORE.setKey(key, true);
   const wasPressed = runtime.keyState[key];
   runtime.keyState[key] = true;
+  if (key.length === 1) runtime._typed = (runtime._typed || '') + key;   // `typed` (2026-12-10)
   if (wasPressed) return;
   runtime.processKeyPress(key);
   // Space / Enter activates the first visible button (like a focused default action)

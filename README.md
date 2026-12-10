@@ -37,7 +37,7 @@ in plain English." The thesis: if you can describe a program to a friend, you sh
 be able to type that description and have it run.
 
 ## What it has (working today)
-A logical screen you set (`screen size is 320 by 240`; 128 by 128 unless you say) · imported art (`image "hud" is "data:image/png;base64,…"`, any size, frames, tints, atlas cells) · repeatable runs (`seed is 7`), a fixed 60 Hz `delta`, key edges (`key "space" was pressed`) · sprites + an in-app pixel editor · sound (built-in SFX, `define sound`, songs, and audio files carried in the program: `music "boss" is "data:audio/ogg;base64,..."`) ·
+A logical screen you set (`screen size is 320 by 240`; 128 by 128 unless you say) · imported art (`image "hud" is "data:image/png;base64,…"`, any size, frames, tints, atlas cells) · repeatable runs (`seed is 7`), a fixed 60 Hz `delta`, key edges (`key "space" was pressed`) · typed text (`typed`) with `save`/`load` for names and high scores · sprites + an in-app pixel editor · sound (built-in SFX, `define sound`, songs, and audio files carried in the program: `music "boss" is "data:audio/ogg;base64,..."`) ·
 tile/map system + map editor · declarative collision (`coins are pickups`, `when
 player hits any enemy`) · screens/menus with a back-stack · on-screen gamepad +
 keyboard/mouse/touch · camera/scrolling · enemy behaviors (chase/wander/patrol) ·
