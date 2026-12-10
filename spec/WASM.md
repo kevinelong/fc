@@ -230,6 +230,7 @@ A record is `{"op": …}` plus the fields its op needs (`emit_cmd`,
 |---|---|---|
 | `rect` | color, x, y, w, h | `draw rect` (defaults baked at emit time, §2) |
 | `circle` | color, x, y, r | `draw circle` |
+| `image` | name, x, y, w, h, frame, of | `draw image "n" at x, y [size w, h] [frame N of M]` — `w`/`h` are 0 for "the art's own size", which the host resolves; **new 2026-12-09** |
 | `line` | color, x1, y1, x2, y2 | `draw line` |
 | `text` | color, x, y, text | `write` / `draw text` (case preserved, §2) |
 | `sound` | kind, name | `play …`; `kind` is `music` / `stopmusic` / (empty) |

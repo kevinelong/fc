@@ -1,9 +1,7 @@
 {
-  "programs": 143,
+  "programs": 145,
   "declared": 105,
-  "uncovered": [
-    "def_image"
-  ],
+  "uncovered": [],
   "uncoveredFields": [
     "assign.left",
     "assign.op",

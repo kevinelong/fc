@@ -10640,6 +10640,69 @@
       "type": "else"
     }
   ],
+  "image_frames.fc": [
+    {
+      "name": "strip",
+      "src": "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAECAYAAACzzX7wAAAAFUlEQVR4nGP4z8DwHxkzPEDDtFcAAO+dPdHKGcxpAAAAAElFTkSuQmCC",
+      "type": "def_image"
+    },
+    {
+      "args": {
+        "frame": {
+          "type": "literal",
+          "value": 1
+        },
+        "h": {
+          "type": "literal",
+          "value": 40
+        },
+        "imageName": "strip",
+        "of": {
+          "type": "literal",
+          "value": 2
+        },
+        "w": {
+          "type": "literal",
+          "value": 80
+        },
+        "x": {
+          "type": "literal",
+          "value": 10
+        },
+        "y": {
+          "type": "literal",
+          "value": 10
+        }
+      },
+      "hud": false,
+      "shape": "image",
+      "type": "draw"
+    },
+    {
+      "args": {
+        "frame": {
+          "type": "literal",
+          "value": 2
+        },
+        "imageName": "strip",
+        "of": {
+          "type": "literal",
+          "value": 2
+        },
+        "x": {
+          "type": "literal",
+          "value": 100
+        },
+        "y": {
+          "type": "literal",
+          "value": 10
+        }
+      },
+      "hud": false,
+      "shape": "image",
+      "type": "draw"
+    }
+  ],
   "inline_english_cmp.fc": [
     {
       "target": "score",

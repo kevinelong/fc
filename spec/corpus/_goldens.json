@@ -427,6 +427,11 @@
       "x": 10
     }
   },
+  "image_frames.fc": {
+    "errors": [],
+    "say": [],
+    "vars": {}
+  },
   "inline_english_cmp.fc": {
     "errors": [],
     "say": [],

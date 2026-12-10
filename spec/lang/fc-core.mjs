@@ -2160,7 +2160,7 @@ function parse(source) {
     }
 
     // Find positions of all keyword delimiters
-    const KEYWORDS = ['at', 'size', 'from', 'to', 'in'];
+    const KEYWORDS = ['at', 'size', 'from', 'to', 'in', 'frame', 'of'];
     const positions = [];
     for (let i = 2; i < raw.length; i++) {
       if (raw[i].type === 'word' && KEYWORDS.includes(tv(raw[i]))) {
@@ -2193,6 +2193,8 @@ function parse(source) {
       if (kw === 'at') { args.x = first; args.y = second; }
       else if (kw === 'size') { args.w = first; args.h = second || first; }
       else if (kw === 'from') { args.x1 = first; args.y1 = second; }
+      else if (kw === 'frame') { args.frame = first; }
+      else if (kw === 'of') { args.of = first; }
       else if (kw === 'to') { args.x2 = first; args.y2 = second; }
     }
     return { type: 'draw', shape, args, hud: hudFlag, lineNum };
@@ -3934,19 +3936,21 @@ class Runtime {
           this.error('draw image needs a quoted name, like draw image "hud" at 0, 0');
           break;
         }
-        const art = (typeof FC_IMAGES === 'object' && FC_IMAGES) ? FC_IMAGES[name] : null;
-        const w = a.w ? this.evalExpr(a.w) : (art ? art.width : 8);
-        const h = a.h ? this.evalExpr(a.h) : (art ? art.height : w);
+        const w = a.w ? this.evalExpr(a.w) : 0;
+        const h = a.h ? this.evalExpr(a.h) : 0;
+        const frame = a.frame ? this.evalExpr(a.frame) : 1;
+        const of = a.of ? this.evalExpr(a.of) : 1;
         if (typeof ctx.__image === 'function') {
-          ctx.__image(name, x, y, w, h);
+          ctx.__image(name, x, y, w, h, frame, of);
           break;
         }
-        if (!art) {
+        const rect = (typeof fcImageRect === 'function') ? fcImageRect(name, w, h, frame, of) : null;
+        if (!rect) {
           this.error('no image called ' + name + ' — declare it with image "' + name + '" is "data:image/png;base64,..."');
-          ctx.fillRect(x, y, w, h);
+          ctx.fillRect(x, y, w || 8, h || 8);
           break;
         }
-        ctx.drawImage(art, 0, 0, art.width, art.height, x, y, w, h);
+        ctx.drawImage(rect.img, rect.sx, rect.sy, rect.sw, rect.sh, x, y, rect.dw, rect.dh);
         break;
       }
       case 'sprite': {

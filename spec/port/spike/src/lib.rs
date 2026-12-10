@@ -216,7 +216,7 @@ enum Stmt {
     MoveArrows(String, Option<Expr>), MoveBy(String, Expr, Expr, Option<String>),
     PlaySound(String, String), StopSound, Button(String, Expr, Expr), Return(Option<Expr>), Stop,
     Jump(String, f64), Broadcast(Expr), NetJoin(String, String), DefSfx(String, SfxRecipe),
-    DefSprite(String, String), DefSong(String, f64, Vec<String>),
+    DefSprite(String, String), DefSong(String, f64, Vec<String>), DefImage(String, String),
     Chain(Vec<Stmt>), Probability(f64, Box<Stmt>), RestorePos(String),
     Walk(String, String), Face(String, String), WalkToward(String, String), FaceToward(String, String),
     StopWalking(String), ClearVar(String),
@@ -236,6 +236,7 @@ struct BehaviorArgs { kind: String, subject: String, target: String,
 struct SfxRecipe { tone: bool, wave: String, f0: f64, f1: Option<f64>, dur: f64, notes: Vec<f64> }
 #[derive(Clone, Default)]
 struct DrawArgs { shape: String, hud: bool, sprite_name: Option<String>, sprite_name_expr: Option<Expr>,
+    image_name: Option<String>, frame: Option<Expr>, of: Option<Expr>,
     x: Option<Expr>, y: Option<Expr>, w: Option<Expr>, h: Option<Expr>,
     x1: Option<Expr>, y1: Option<Expr>, x2: Option<Expr>, y2: Option<Expr>, color: Option<String> }
 #[derive(Clone)]
@@ -822,6 +823,13 @@ fn parse_line(ts: &[Tok]) -> Stmt {
         let hex = ts.iter().skip(2).find(|t| t.t == 1).map(|t| t.sval().to_lowercase()).unwrap_or_default();
         return Stmt::DefSprite(ts[1].sval().to_string(), hex);
     }
+    // image "name" is "<data uri or base64>" — imported art: the bytes are the program's own text,
+    // the host decodes them, and the core only ever names one (2026-12-09/10).
+    if ts[0].is_word("image") && ts.get(1).map_or(false, |t| t.t == 1) {
+        let is_at = find_word(ts, "is").unwrap_or(2);
+        let src = ts.iter().skip(is_at + 1).find(|t| t.t == 1).map(|t| t.sval().to_string()).unwrap_or_default();
+        return Stmt::DefImage(ts[1].sval().to_string(), src);
+    }
     if ts[0].is_word("song") && ts.get(1).map_or(false, |t| t.t == 1) {
         let tempo = ts.iter().find(|t| t.t == 2).map(|t| t.sval().parse::<f64>().unwrap_or(120.0)).unwrap_or(120.0);
         let rows: Vec<String> = ts.iter().skip(2).filter(|t| t.t == 1).map(|t| t.sval().to_string()).collect();
@@ -1054,6 +1062,7 @@ fn emit_stmt(s: &Stmt, out: &mut String) {
             for (i,(ty,v)) in toks.iter().enumerate() { if i>0 {out.push(',');} out.push_str("{\"type\":"); json_str(ty,out); out.push_str(",\"value\":"); json_str(v,out); out.push('}'); }
             out.push_str("],\"type\":\"when_generic\"}"); }
         Stmt::DefSprite(n,h)=>{ out.push_str("{\"hex\":"); json_str(h,out); out.push_str(",\"name\":"); json_str(n,out); out.push_str(",\"type\":\"def_sprite\"}"); }
+        Stmt::DefImage(n,src)=>{ out.push_str("{\"name\":"); json_str(n,out); out.push_str(",\"src\":"); json_str(src,out); out.push_str(",\"type\":\"def_image\"}"); }
         Stmt::DefSong(n,tp,rows)=>{ out.push_str("{\"name\":"); json_str(n,out); out.push_str(",\"rows\":["); for (i,r) in rows.iter().enumerate() { if i>0 {out.push(',');} json_str(r,out); } out.push_str("],\"tempo\":"); json_num(*tp,out); out.push_str(",\"type\":\"def_song\"}"); }
         Stmt::Add(t,v)=>{ out.push_str("{\"target\":"); json_str(t,out); out.push_str(",\"type\":\"add\",\"value\":"); emit_expr(v,out); out.push('}'); }
         Stmt::Remove(t,v)=>{ out.push_str("{\"target\":"); json_str(t,out); out.push_str(",\"type\":\"remove\",\"value\":"); emit_expr(v,out); out.push('}'); }
@@ -1119,6 +1128,9 @@ fn emit_stmt(s: &Stmt, out: &mut String) {
             let mut kv: Vec<(&str, String)> = Vec::new();
             if let Some(c)=&a.color { let mut s=String::new(); json_str(c,&mut s); kv.push(("color", s)); }
             if let Some(e)=&a.h { kv.push(("h", expr_json(e))); }
+            if let Some(s)=&a.image_name { let mut j=String::new(); json_str(s,&mut j); kv.push(("imageName", j)); }
+            if let Some(e)=&a.frame { kv.push(("frame", expr_json(e))); }
+            if let Some(e)=&a.of { kv.push(("of", expr_json(e))); }
             if let Some(s)=&a.sprite_name { let mut j=String::new(); json_str(s,&mut j); kv.push(("spriteName", j)); }
             if let Some(e)=&a.sprite_name_expr { kv.push(("spriteNameExpr", expr_json(e))); }
             if let Some(e)=&a.w { kv.push(("w", expr_json(e))); }
@@ -1401,6 +1413,11 @@ fn parse_draw(ts: &[Tok]) -> Stmt {
         if nm.len()==1 && nm[0].t==1 { a.sprite_name = Some(nm[0].sval().to_lowercase()); }
         else if !nm.is_empty() { a.sprite_name_expr = Some(parse_expr(nm)); }
         idx = at;
+    } else if !body.is_empty() && body[0].is_word("image") && body.get(1).map_or(false, |t| t.t == 1) {
+        // draw image "name" at x, y [size w, h] [frame N of M] — the name is a string literal
+        a.shape = "image".to_string();
+        a.image_name = Some(body[1].sval().to_string());
+        idx = 2;
     } else if !body.is_empty() {
         a.shape = body[0].sval().to_string(); // rect/circle/line
         idx = 1;
@@ -1412,7 +1429,7 @@ fn parse_draw(ts: &[Tok]) -> Stmt {
         let seg_start = j + 1;
         // collect tokens until next landmark word
         let mut k = seg_start;
-        while k < body.len() && !matches!(body[k].sval(), "at"|"size"|"from"|"to"|"in") { k += 1; }
+        while k < body.len() && !matches!(body[k].sval(), "at"|"size"|"from"|"to"|"in"|"frame"|"of") { k += 1; }
         let seg = &body[seg_start..k];
         match kw {
             "at" => { let p = split_top_commas(seg); a.x = p.get(0).map(|s| parse_expr(s)); a.y = p.get(1).map(|s| parse_expr(s)); }
@@ -1420,6 +1437,8 @@ fn parse_draw(ts: &[Tok]) -> Stmt {
             "from" => { let p = split_top_commas(seg); a.x1 = p.get(0).map(|s| parse_expr(s)); a.y1 = p.get(1).map(|s| parse_expr(s)); }
             "to" => { let p = split_top_commas(seg); a.x2 = p.get(0).map(|s| parse_expr(s)); a.y2 = p.get(1).map(|s| parse_expr(s)); }
             "in" => { a.color = Some(word_join(seg)); }
+            "frame" => { a.frame = Some(parse_expr(seg)); }
+            "of" => { a.of = Some(parse_expr(seg)); }
             _ => {}
         }
         j = k;
@@ -2776,6 +2795,7 @@ impl Rt {
             Stmt::WhenKeyIn(keys, _then, body) => { self.key_in_handlers.push((keys.clone(), body.clone())); }
             Stmt::WhenGeneric(_, _) => { /* the JS parse bucket keeps an unrecognised `when` inert */ }
             Stmt::DefSprite(n, h) => { if h.len() == 64 { self.user_sprites.push((n.clone(), h.clone())); } }
+            Stmt::DefImage(_, _) => { /* the host decoded it; the core only needs the name */ }
             Stmt::DefSong(n, tp, rows) => {
                 // hand the notes to the host's audio engine (the JS core calls AUDIO.defineSong)
                 self.cmds.push(Cmd::Song(n.clone(), *tp, rows.clone()));
@@ -2904,6 +2924,18 @@ impl Rt {
                         let x1=(if let Some(e)=&a.x1 {as_num(&self.eval(e))} else {0.0})-ox; let y1=(if let Some(e)=&a.y1 {as_num(&self.eval(e))} else {0.0})-oy;
                         let x2=(if let Some(e)=&a.x2 {as_num(&self.eval(e))} else {0.0})-ox; let y2=(if let Some(e)=&a.y2 {as_num(&self.eval(e))} else {0.0})-oy;
                         self.cmds.push(Cmd::Line(x1,y1,x2,y2,col));
+                    }
+                    "image" => {
+                        let name = a.image_name.clone().unwrap_or_default();
+                        if name.is_empty() {
+                            self.error("draw image needs a quoted name, like draw image \"hud\" at 0, 0");
+                        } else {
+                            let w = if let Some(e)=&a.w { as_num(&self.eval(e)) } else { 0.0 };
+                            let h = if let Some(e)=&a.h { as_num(&self.eval(e)) } else { 0.0 };
+                            let fr = if let Some(e)=&a.frame { as_num(&self.eval(e)) } else { 1.0 };
+                            let of = if let Some(e)=&a.of { as_num(&self.eval(e)) } else { 1.0 };
+                            self.cmds.push(Cmd::Image(name, x, y, w, h, fr, of));
+                        }
                     }
                     "sprite" => {
                         let mut name = a.sprite_name.clone().unwrap_or_default();
@@ -3421,7 +3453,7 @@ fn resolve_color(name: &str) -> String {
     "#fff1e8".to_string()
 }
 #[derive(Clone)]
-enum Cmd { Rect(f64,f64,f64,f64,String), Circle(f64,f64,f64,String), Line(f64,f64,f64,f64,String), Text(String,f64,f64,String),
+enum Cmd { Rect(f64,f64,f64,f64,String), Image(String,f64,f64,f64,f64,f64,f64), Circle(f64,f64,f64,String), Line(f64,f64,f64,f64,String), Text(String,f64,f64,String),
     Flash(String), Shake(f64),
     // host-side effects routed through the command buffer (the bridge consumes
     // these and calls the existing JS AUDIO engine — single audio source).
@@ -3457,6 +3489,7 @@ fn blit_sprite(name: &str, x: f64, y: f64, user: &[(String, String)], cmds: &mut
 fn emit_cmd(c: &Cmd, out: &mut String) {
     match c {
         Cmd::Rect(x,y,w,h,col)=>{ out.push_str("{\"color\":"); json_str(col,out); out.push_str(",\"h\":"); json_num(*h,out); out.push_str(",\"op\":\"rect\",\"w\":"); json_num(*w,out); out.push_str(",\"x\":"); json_num(*x,out); out.push_str(",\"y\":"); json_num(*y,out); out.push('}'); }
+        Cmd::Image(n,x,y,w,h,fr,of)=>{ out.push_str("{\"frame\":"); json_num(*fr,out); out.push_str(",\"h\":"); json_num(*h,out); out.push_str(",\"name\":"); json_str(n,out); out.push_str(",\"of\":"); json_num(*of,out); out.push_str(",\"op\":\"image\",\"w\":"); json_num(*w,out); out.push_str(",\"x\":"); json_num(*x,out); out.push_str(",\"y\":"); json_num(*y,out); out.push('}'); }
         Cmd::Circle(x,y,r,col)=>{ out.push_str("{\"color\":"); json_str(col,out); out.push_str(",\"op\":\"circle\",\"r\":"); json_num(*r,out); out.push_str(",\"x\":"); json_num(*x,out); out.push_str(",\"y\":"); json_num(*y,out); out.push('}'); }
         Cmd::Line(x1,y1,x2,y2,col)=>{ out.push_str("{\"color\":"); json_str(col,out); out.push_str(",\"op\":\"line\",\"x1\":"); json_num(*x1,out); out.push_str(",\"x2\":"); json_num(*x2,out); out.push_str(",\"y1\":"); json_num(*y1,out); out.push_str(",\"y2\":"); json_num(*y2,out); out.push('}'); }
         Cmd::Text(t,x,y,col)=>{ out.push_str("{\"color\":"); json_str(col,out); out.push_str(",\"op\":\"text\",\"text\":"); json_str(t,out); out.push_str(",\"x\":"); json_num(*x,out); out.push_str(",\"y\":"); json_num(*y,out); out.push('}'); }
