@@ -2934,7 +2934,17 @@ impl Rt {
                             let h = if let Some(e)=&a.h { as_num(&self.eval(e)) } else { 0.0 };
                             let fr = if let Some(e)=&a.frame { as_num(&self.eval(e)) } else { 1.0 };
                             let of = if let Some(e)=&a.of { as_num(&self.eval(e)) } else { 1.0 };
-                            self.cmds.push(Cmd::Image(name, x, y, w, h, fr, of));
+                            let part = a.x1.is_some() || a.y1.is_some();
+                            if part && (a.frame.is_some() || a.of.is_some()) {
+                                self.error("draw image takes frame or from, not both - a frame is a slice of a strip, from picks a rectangle");
+                            } else if part && (w == 0.0 || h == 0.0) {
+                                self.error("a part needs a size - draw image \"atlas\" at x, y size 8, 8 from 8, 0");
+                            } else {
+                                let sx = if part { a.x1.as_ref().map(|e| as_num(&self.eval(e))).unwrap_or(0.0) } else { 0.0 };
+                                let sy = if part { a.y1.as_ref().map(|e| as_num(&self.eval(e))).unwrap_or(0.0) } else { 0.0 };
+                                let color = a.color.as_ref().map(|c| color_of(&self.vars, c)).unwrap_or_default();
+                                self.cmds.push(Cmd::Image(name, x, y, w, h, fr, of, color, sx, sy, part));
+                            }
                         }
                     }
                     "sprite" => {
@@ -3453,7 +3463,7 @@ fn resolve_color(name: &str) -> String {
     "#fff1e8".to_string()
 }
 #[derive(Clone)]
-enum Cmd { Rect(f64,f64,f64,f64,String), Image(String,f64,f64,f64,f64,f64,f64), Circle(f64,f64,f64,String), Line(f64,f64,f64,f64,String), Text(String,f64,f64,String),
+enum Cmd { Rect(f64,f64,f64,f64,String), Image(String,f64,f64,f64,f64,f64,f64,String,f64,f64,bool), Circle(f64,f64,f64,String), Line(f64,f64,f64,f64,String), Text(String,f64,f64,String),
     Flash(String), Shake(f64),
     // host-side effects routed through the command buffer (the bridge consumes
     // these and calls the existing JS AUDIO engine — single audio source).
@@ -3489,7 +3499,7 @@ fn blit_sprite(name: &str, x: f64, y: f64, user: &[(String, String)], cmds: &mut
 fn emit_cmd(c: &Cmd, out: &mut String) {
     match c {
         Cmd::Rect(x,y,w,h,col)=>{ out.push_str("{\"color\":"); json_str(col,out); out.push_str(",\"h\":"); json_num(*h,out); out.push_str(",\"op\":\"rect\",\"w\":"); json_num(*w,out); out.push_str(",\"x\":"); json_num(*x,out); out.push_str(",\"y\":"); json_num(*y,out); out.push('}'); }
-        Cmd::Image(n,x,y,w,h,fr,of)=>{ out.push_str("{\"frame\":"); json_num(*fr,out); out.push_str(",\"h\":"); json_num(*h,out); out.push_str(",\"name\":"); json_str(n,out); out.push_str(",\"of\":"); json_num(*of,out); out.push_str(",\"op\":\"image\",\"w\":"); json_num(*w,out); out.push_str(",\"x\":"); json_num(*x,out); out.push_str(",\"y\":"); json_num(*y,out); out.push('}'); }
+        Cmd::Image(n,x,y,w,h,fr,of,col,sx,sy,part)=>{ out.push_str("{\"color\":"); json_str(col,out); out.push_str(",\"frame\":"); json_num(*fr,out); out.push_str(",\"h\":"); json_num(*h,out); out.push_str(",\"name\":"); json_str(n,out); out.push_str(",\"of\":"); json_num(*of,out); out.push_str(",\"op\":\"image\",\"part\":"); out.push_str(if *part {"true"} else {"false"}); out.push_str(",\"sx\":"); json_num(*sx,out); out.push_str(",\"sy\":"); json_num(*sy,out); out.push_str(",\"w\":"); json_num(*w,out); out.push_str(",\"x\":"); json_num(*x,out); out.push_str(",\"y\":"); json_num(*y,out); out.push('}'); }
         Cmd::Circle(x,y,r,col)=>{ out.push_str("{\"color\":"); json_str(col,out); out.push_str(",\"op\":\"circle\",\"r\":"); json_num(*r,out); out.push_str(",\"x\":"); json_num(*x,out); out.push_str(",\"y\":"); json_num(*y,out); out.push('}'); }
         Cmd::Line(x1,y1,x2,y2,col)=>{ out.push_str("{\"color\":"); json_str(col,out); out.push_str(",\"op\":\"line\",\"x1\":"); json_num(*x1,out); out.push_str(",\"x2\":"); json_num(*x2,out); out.push_str(",\"y1\":"); json_num(*y1,out); out.push_str(",\"y2\":"); json_num(*y2,out); out.push('}'); }
         Cmd::Text(t,x,y,col)=>{ out.push_str("{\"color\":"); json_str(col,out); out.push_str(",\"op\":\"text\",\"text\":"); json_str(t,out); out.push_str(",\"x\":"); json_num(*x,out); out.push_str(",\"y\":"); json_num(*y,out); out.push('}'); }

@@ -1,0 +1,4 @@
+image "strip" is "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAECAYAAACzzX7wAAAAFUlEQVR4nGP4z8DwHxkzPEDDtFcAAO+dPdHKGcxpAAAAAElFTkSuQmCC"
+draw image "strip" at 10, 10 size 80, 40 frame 1 of 2
+draw image "strip" at 100, 10 size 80, 40 frame 2 of 2 in blue
+draw image "strip" at 200, 10 size 8, 4 from 4, 0

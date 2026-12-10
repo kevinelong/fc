@@ -10703,6 +10703,110 @@
       "type": "draw"
     }
   ],
+  "image_tint_part.fc": [
+    {
+      "name": "strip",
+      "src": "iVBORw0KGgoAAAANSUhEUgAAAAgAAAAECAYAAACzzX7wAAAAFUlEQVR4nGP4z8DwHxkzPEDDtFcAAO+dPdHKGcxpAAAAAElFTkSuQmCC",
+      "type": "def_image"
+    },
+    {
+      "args": {
+        "frame": {
+          "type": "literal",
+          "value": 1
+        },
+        "h": {
+          "type": "literal",
+          "value": 40
+        },
+        "imageName": "strip",
+        "of": {
+          "type": "literal",
+          "value": 2
+        },
+        "w": {
+          "type": "literal",
+          "value": 80
+        },
+        "x": {
+          "type": "literal",
+          "value": 10
+        },
+        "y": {
+          "type": "literal",
+          "value": 10
+        }
+      },
+      "hud": false,
+      "shape": "image",
+      "type": "draw"
+    },
+    {
+      "args": {
+        "color": "blue",
+        "frame": {
+          "type": "literal",
+          "value": 2
+        },
+        "h": {
+          "type": "literal",
+          "value": 40
+        },
+        "imageName": "strip",
+        "of": {
+          "type": "literal",
+          "value": 2
+        },
+        "w": {
+          "type": "literal",
+          "value": 80
+        },
+        "x": {
+          "type": "literal",
+          "value": 100
+        },
+        "y": {
+          "type": "literal",
+          "value": 10
+        }
+      },
+      "hud": false,
+      "shape": "image",
+      "type": "draw"
+    },
+    {
+      "args": {
+        "h": {
+          "type": "literal",
+          "value": 4
+        },
+        "imageName": "strip",
+        "w": {
+          "type": "literal",
+          "value": 8
+        },
+        "x": {
+          "type": "literal",
+          "value": 200
+        },
+        "x1": {
+          "type": "literal",
+          "value": 4
+        },
+        "y": {
+          "type": "literal",
+          "value": 10
+        },
+        "y1": {
+          "type": "literal",
+          "value": 0
+        }
+      },
+      "hud": false,
+      "shape": "image",
+      "type": "draw"
+    }
+  ],
   "inline_english_cmp.fc": [
     {
       "target": "score",

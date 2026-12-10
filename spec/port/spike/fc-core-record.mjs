@@ -14,7 +14,7 @@ const ctx = {
   beginPath(){}, arc(x,y,r){ __arc=[x,y,r]; }, fill(){ if(__arc){__CMDS.push({op:'circle',x:__arc[0],y:__arc[1],r:__arc[2],color:__col}); __arc=null;} },
   moveTo(x,y){__mv=[x,y];}, lineTo(x,y){__ln=[x,y];}, stroke(){ if(__mv&&__ln){__CMDS.push({op:'line',x1:__mv[0],y1:__mv[1],x2:__ln[0],y2:__ln[1],color:__col});} },
   save(){}, restore(){}, clearRect(){}, drawImage(){}, scale(){}, translate(){}, setTransform(){},
-  __image(name, x, y, w, h, frame, of){ __CMDS.push({ op:'image', name, x, y, w, h, frame, of }); },
+  __image(name, x, y, w, h, frame, of, color, sx, sy, part){ __CMDS.push({ color, frame, h, name, of, op:'image', part, sx, sy, w, x, y }); },
 };
 const canvas = { width: 128, height: 128, getContext: () => ctx };
 const AUDIO = mkProxy({});
@@ -3949,21 +3949,40 @@ class Runtime {
           this.error('draw image needs a quoted name, like draw image "hud" at 0, 0');
           break;
         }
+        // 0 means "the art's own size": the host knows the picture's pixels, and keeping the number
+        // out of here is what lets the wasm core emit the same op without a decoder of its own
         const w = a.w ? this.evalExpr(a.w) : 0;
         const h = a.h ? this.evalExpr(a.h) : 0;
         const frame = a.frame ? this.evalExpr(a.frame) : 1;
         const of = a.of ? this.evalExpr(a.of) : 1;
-        if (typeof ctx.__image === 'function') {
-          ctx.__image(name, x, y, w, h, frame, of);
+        // "from sx, sy" draws a part of the art 1:1 - source size = the size you draw at - so an atlas
+        // cell or a HUD strip needs no second size. A frame and a part are two ways to pick one
+        // rectangle, so both at once is refused instead of guessed.
+        const part = !!(a.x1 || a.y1);
+        if (part && (a.frame || a.of)) {
+          this.error('draw image takes frame or from, not both - a frame is a slice of a strip, from picks a rectangle');
           break;
         }
-        const rect = (typeof fcImageRect === 'function') ? fcImageRect(name, w, h, frame, of) : null;
+        if (part && (!w || !h)) {
+          this.error('a part needs a size - draw image "atlas" at x, y size 8, 8 from 8, 0');
+          break;
+        }
+        const sx = part && a.x1 ? this.evalExpr(a.x1) : 0;
+        const sy = part && a.y1 ? this.evalExpr(a.y1) : 0;
+        const color = a.color ? this.colorOf(a.color) : '';
+        if (typeof ctx.__image === 'function') {
+          // the recording core: the op goes in the buffer, the host blits it
+          ctx.__image(name, x, y, w, h, frame, of, color, sx, sy, part);
+          break;
+        }
+        const rect = (typeof fcImageRect === 'function') ? fcImageRect(name, w, h, frame, of, sx, sy, part) : null;
         if (!rect) {
-          this.error('no image called ' + name + ' — declare it with image "' + name + '" is "data:image/png;base64,..."');
+          this.error('no image called ' + name + ' - declare it with image "' + name + '" is "[data URL omitted: image/png, 0 base64 chars]..."');
           ctx.fillRect(x, y, w || 8, h || 8);
           break;
         }
-        ctx.drawImage(rect.img, rect.sx, rect.sy, rect.sw, rect.sh, x, y, rect.dw, rect.dh);
+        if (typeof fcImageBlit === 'function') fcImageBlit(ctx, name, rect, color, x, y);
+        else ctx.drawImage(rect.img, rect.sx, rect.sy, rect.sw, rect.sh, x, y, rect.dw, rect.dh);
         break;
       }
       case 'sprite': {
