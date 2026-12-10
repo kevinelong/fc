@@ -27,3 +27,16 @@ Rust/wasm core caught up the same day - the statement parses into `{"height":H,"
 frame is painted. The command buffer carries no size, so `draw-diff` still compares like with like. `screen_size` is
 covered by `spec/corpus/screen_size.fc`, 104/104 node types are now exercised, and a Playwright run of the shipped
 page proves the wasm engine: 320x240 with a pixel at (319,239), then 128x128 for the next undeclared program.
+
+## aa-2 slice 1 (2026-12-09)
+
+`image "name" is "<data uri or base64>"` declares art in the program text, and `draw image "name" at x, y
+[size w, h] [on hud]` draws it - native size when no `size` is given. The host decodes each declaration
+once per Run into `FC_IMAGES`, because a canvas cannot wait for a load mid-frame; the core only ever
+names an image. Measured in Playwright: a 4x4 PNG drawn at `size 80, 80` on a 320x240 screen is red at
+(80,90) and at (119,129), black outside, no page errors.
+
+Still in AA2: frames (a strip drawn by index), tint, sub-rectangle blits, and the wasm core's parity -
+a program that declares an image runs on the JavaScript core today and the fallback is announced. The
+shape pin records `def_image` as the one uncovered node type until the Rust port learns it.
+

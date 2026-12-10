@@ -18,7 +18,7 @@
 // still match, so drift is caught rather than shipped.
 
 // VERBS mirrors index.html's LINT_VERBS exactly (drift-checked by eval.mjs).
-export const VERBS = ['draw','write','say','add','remove','increase','decrease','clear','toggle','play','move','flash','shake','stop','start','show','hide','emit','double','halve','damage','heal','push','pull','set','put','get','load','save','pset','reverse','spawn','jump','join','broadcast','if','repeat','each','every','return','restore','block','knock','follow','when','else','to','go','face','walk', 'flee', 'flees', 'tween', 'shoot', 'shoots', 'sprite', 'song'];
+export const VERBS = ['draw','write','say','add','remove','increase','decrease','clear','toggle','play','move','flash','shake','stop','start','show','hide','emit','double','halve','damage','heal','push','pull','set','put','get','load','save','pset','reverse','spawn','jump','join','broadcast','if','repeat','each','every','return','restore','block','knock','follow','when','else','to','go','face','walk', 'flee', 'flees', 'tween', 'shoot', 'shoots', 'sprite', 'song', 'image'];
 
 // Words that STAY in VERBS/LINT_VERBS even though neither engine implements them as
 // statements — each parses to a bare call that does nothing. They are kept on purpose:

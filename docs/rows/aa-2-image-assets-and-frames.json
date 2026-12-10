@@ -13,5 +13,5 @@
     "depends_on": [
         "aa-1-screen-size-declaration"
     ],
-    "note": "Alien Alley blits centered textures of arbitrary size, tinted (WHITE), with blink variants and a 5-frame explosion, plus an 8x8 digit atlas and a HUD strip (rust/src/game.rs draw_play/draw_hud). FC has 40+ built-in 8x8 sprites and no import."
+    "note": "Alien Alley blits centered textures of arbitrary size, tinted (WHITE), with blink variants and a 5-frame explosion, plus an 8x8 digit atlas and a HUD strip (rust/src/game.rs draw_play/draw_hud). FC has 40+ built-in 8x8 sprites and no import. Slice 1, 2026-12-09: `image \"name\" is \"<data uri>\"` + `draw image \"name\" at x, y [size w, h]` [on hud]`, native size when omitted; the host decodes each declaration once per Run (a canvas cannot wait mid-frame) and the core only names images. Playwright: a 4x4 PNG at size 80,80 on a 320x240 screen is red at (80,90) and (119,129), black outside. The lint no longer 'fixes' image to damage, the transpiler mirror names the declaration and the draw, and the shape pin records def_image as the one uncovered node type until the wasm core learns it."
 }

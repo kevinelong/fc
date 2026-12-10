@@ -37,7 +37,7 @@ in plain English." The thesis: if you can describe a program to a friend, you sh
 be able to type that description and have it run.
 
 ## What it has (working today)
-A logical screen you set (`screen size is 320 by 240`; 128 by 128 unless you say) · sprites + an in-app pixel editor · sound (built-in SFX, `define sound`, songs) ·
+A logical screen you set (`screen size is 320 by 240`; 128 by 128 unless you say) · imported art (`image "hud" is "data:image/png;base64,…"`, drawn at any size) · sprites + an in-app pixel editor · sound (built-in SFX, `define sound`, songs) ·
 tile/map system + map editor · declarative collision (`coins are pickups`, `when
 player hits any enemy`) · screens/menus with a back-stack · on-screen gamepad +
 keyboard/mouse/touch · camera/scrolling · enemy behaviors (chase/wander/patrol) ·

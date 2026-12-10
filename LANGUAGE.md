@@ -412,6 +412,23 @@ runs, are planned.
 - `on hud` still means the whole visible screen, at whatever size it is.
 - The world stays independent - a 320 by 240 screen can look around a larger world.
 
+## Imported images
+
+```
+image "hud" is "data:image/png;base64,iVBORw0KGgo…"     -- any PNG, any size, carried in the program
+draw image "hud" at 4, 4                                -- its own pixels
+draw image "hud" at 4, 4 size 160, 40                   -- scaled
+draw image "hud" at 0, 180 on hud                       -- screen coordinates, like any draw
+```
+
+The bytes are the program's own text, so an export carries its art with it and the offline single-file
+rule still holds. The page decodes each image once when you press Run - the fantasy console itself only
+ever names one - and `draw image` without a `size` uses the file's own pixels.
+
+Slice 1 of the imported-art row (2026-12-09, see `docs/AA-PORT-PLAN.md`): one PNG, any size, scaled or
+native, on the JavaScript reference core. Frames, tinting and sub-rectangles are the rest of AA2, and so
+is the wasm core's parity - a program that declares an image runs on the JS core and says so.
+
 ## World and camera
 
 ```

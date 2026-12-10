@@ -962,6 +962,13 @@ function parse(source) {
       return { type: 'def_sprite', name: sname, hex: hexTok ? String(hexTok.value).toLowerCase() : '', lineNum };
     }
 
+    // -- image "name" is "<data uri or base64>" (imported art; 2026-12-09) --
+    if (first === 'image' && raw[1] && raw[1].type === 'string') {
+      const iname = raw[1].value;
+      const srcTok = raw.find((t, idx) => idx >= 3 && t.type === 'string');
+      return { type: 'def_image', name: iname, src: srcTok ? String(srcTok.value) : '', lineNum };
+    }
+
     // -- song "name" at N bpm "row" "row" ... (user-defined song) --
     if (first === 'song' && raw[1] && raw[1].type === 'string') {
       const sname = raw[1].value;
@@ -2138,6 +2145,7 @@ function parse(source) {
     const hudFlag = stripped.hud;
     const shape = raw[1] ? tv(raw[1]) : '';
     const args = {};
+    if (shape === 'image' && raw[2] && raw[2].type === 'string') args.imageName = raw[2].value;
 
     // Handle "draw sprite <name-or-expr> at x, y"
     if (shape === 'sprite' && raw.length >= 3) {
@@ -2477,6 +2485,7 @@ class Runtime {
     this.keyJustPressed = {};
     this.mouseState = { x: 0, y: 0, down: false, clicked: false };
     this.eventHandlers = { key: {}, key_in: [], mouse: {}, timeout: null }; this.timeLimitFrames = undefined; this.timeoutFired = false;
+    this.images = {};   // imported art, by the name the program gave it
     this.tags = { solid: [], pickups: [], hostile: [], deadly: [], passable: [] };
     this.tileDefs = {};
     this.map = null;
@@ -2519,6 +2528,7 @@ class Runtime {
     this._rafId = null;
     this._watchdog = null;
     this.eventHandlers = { key: {}, key_in: [], mouse: {}, timeout: null }; this.timeLimitFrames = undefined; this.timeoutFired = false;
+    this.images = {};   // imported art, by the name the program gave it
     this.tags = { solid: [], pickups: [], hostile: [], deadly: [], passable: [] };
     this.tileDefs = {};
     this.map = null;
@@ -3356,6 +3366,10 @@ class Runtime {
           if (stmt.hex && stmt.hex.length === 64) USER_SPRITES[stmt.name] = stmt.hex;
           break;
 
+        case 'def_image':
+          this.images[stmt.name] = stmt.src;
+          break;
+
         case 'def_song':
           AUDIO.defineSong(stmt.name, stmt.tempo, stmt.rows);
           break;
@@ -3924,6 +3938,27 @@ class Runtime {
         ctx.moveTo(x1, y1);
         ctx.lineTo(x2, y2);
         ctx.stroke();
+        break;
+      }
+      case 'image': {
+        const name = a.imageName || '';
+        if (!name) {
+          this.error('draw image needs a quoted name, like draw image "hud" at 0, 0');
+          break;
+        }
+        const art = (typeof FC_IMAGES === 'object' && FC_IMAGES) ? FC_IMAGES[name] : null;
+        const w = a.w ? this.evalExpr(a.w) : (art ? art.width : 8);
+        const h = a.h ? this.evalExpr(a.h) : (art ? art.height : w);
+        if (typeof ctx.__image === 'function') {
+          ctx.__image(name, x, y, w, h);
+          break;
+        }
+        if (!art) {
+          this.error('no image called ' + name + ' — declare it with image "' + name + '" is "data:image/png;base64,..."');
+          ctx.fillRect(x, y, w, h);
+          break;
+        }
+        ctx.drawImage(art, 0, 0, art.width, art.height, x, y, w, h);
         break;
       }
       case 'sprite': {

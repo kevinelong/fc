@@ -440,6 +440,7 @@ function fcTpStmt(s, indent, ctx, out) {
     case 'move_with_arrows': push('move_with_arrows(' + fcTpStr(s.target, ctx) + (s.speed != null ? (', ' + fcTpExpr(s.speed, ctx)) : '') + ')' + semi); return;
     case 'behavior': push('set_behavior(' + fcTpStr(s.subject, ctx) + ', ' + fcTpStr(s.kind, ctx) + ')' + semi); return;
     case 'def_sprite': push('define_sprite(' + fcTpStr(s.name, ctx) + ', ' + fcTpStr(s.hex || '', ctx) + ')' + semi); return;
+    case 'def_image': push('// image ' + fcTpStr(s.name, ctx) + ' — ' + (s.src ? String(s.src).length + ' characters of image data' : 'no data') + semi); return;
     case 'def_sfx': push('define_sound(' + fcTpStr(s.name, ctx) + ')' + semi); return;
     case 'def_song': push('define_song(' + fcTpStr(s.name, ctx) + ')' + semi); return;
     case 'with': fcTpEmit(s.body || [], indent, ctx, out); return; // `its X` lines already resolve to subject.X
@@ -488,6 +489,7 @@ function fcTpDraw(s, ctx) {
   const col = a.color ? (', ' + fcTpColor(a.color, ctx)) : '';
   switch (s.shape) {
     case 'sprite': return 'draw_sprite(' + (a.image != null ? (fcTpStr(a.image, ctx) + ', ') : (a.name != null ? fcTpStr(a.name, ctx) + ', ' : '')) + E(a.x) + ', ' + E(a.y) + ')';
+    case 'image': return 'draw_image(' + fcTpStr(a.imageName || '', ctx) + ', ' + E(a.x) + ', ' + E(a.y) + (a.w != null ? (', ' + E(a.w) + (a.h != null ? (', ' + E(a.h)) : '')) : '') + ')';
     case 'rect': return 'draw_rect(' + E(a.x) + ', ' + E(a.y) + ', ' + E(a.w) + ', ' + E(a.h) + col + ')';
     case 'circle': return 'draw_circle(' + E(a.x) + ', ' + E(a.y) + ', ' + E(a.w) + col + ')';
     case 'line': return 'draw_line(' + E(a.x1) + ', ' + E(a.y1) + ', ' + E(a.x2) + ', ' + E(a.y2) + col + ')';
