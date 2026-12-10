@@ -2911,14 +2911,20 @@ impl Rt {
             Stmt::Return(_) => { self.returning=true; }
             Stmt::Stop => { self.stopped=true; }
             Stmt::ScreenSize(w, h) => {
-                // no_std: f64::round is std-only, and these are positive numbers, so truncating x+0.5
-                // is Math.round for every value this statement accepts
-                let (w, h) = (((*w + 0.5) as i64) as f64, ((*h + 0.5) as i64) as f64);
-                if w >= 40.0 && w <= 1024.0 && h >= 40.0 && h <= 1024.0 {
-                    self.screen_w = w; self.screen_h = h; self.camera = (0.0, 0.0);
+                // the canvas is resized by the host, and resizing under a painted frame is a
+                // half-drawn screen: a declaration belongs at the top, before the game starts
+                if self.has_game || self.tick > 0 {
+                    self.error("screen size must be declared before the game starts, at the top of the program");
                 } else {
-                    // the JS core's wording, word for word: err-diff compares the texts
-                    self.error("screen size needs a width and a height between 40 and 1024, like \"screen size is 320 by 240\"");
+                    // no_std: f64::round is std-only, and these are positive numbers, so truncating x+0.5
+                    // is Math.round for every value this statement accepts
+                    let (w, h) = (((*w + 0.5) as i64) as f64, ((*h + 0.5) as i64) as f64);
+                    if w >= 40.0 && w <= 1024.0 && h >= 40.0 && h <= 1024.0 {
+                        self.screen_w = w; self.screen_h = h; self.camera = (0.0, 0.0);
+                    } else {
+                        // the JS core's wording, word for word: err-diff compares the texts
+                        self.error("screen size needs a width and a height between 40 and 1024, like \"screen size is 320 by 240\"");
+                    }
                 }
             }
             Stmt::ClearScreen(color) => { let c = color_of(&self.vars, color); self.cmds.push(Cmd::Rect(0.0,0.0,self.screen_w,self.screen_h,c)); }

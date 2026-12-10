@@ -2489,6 +2489,7 @@ class Runtime {
     this.keyState = {};
     this._prevKeys = {};
     this._seededRandom = null;
+    this._frames = 0;
     this.keyJustPressed = {};
     this.mouseState = { x: 0, y: 0, down: false, clicked: false };
     this.eventHandlers = { key: {}, key_in: [], mouse: {}, timeout: null }; this.timeLimitFrames = undefined; this.timeoutFired = false;
@@ -3344,6 +3345,10 @@ class Runtime {
         }
 
         case 'screen_size': {
+          if (this._frames > 0) {
+            this.error('screen size must be declared before the game starts, at the top of the program');
+            break;
+          }
           const w = Math.round(Number(stmt.width)), h = Math.round(Number(stmt.height));
           if (!(w >= 40 && w <= 1024 && h >= 40 && h <= 1024)) {
             this.error('screen size needs a width and a height between 40 and 1024, like "screen size is 320 by 240"');
@@ -4346,6 +4351,8 @@ class Runtime {
     let lastFrame = performance.now();
     function runFrame() {
       lastFrame = performance.now();
+      // a frame is in progress from here: a `screen size` inside one is refused
+      self._frames++;
       frame();
       // the host shows whatever the engine just reported (no-op in the headless
       // oracle, where fcPumpDiagnostics does not exist)
