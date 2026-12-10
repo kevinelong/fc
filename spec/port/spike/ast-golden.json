@@ -126,6 +126,217 @@
       }
     }
   ],
+  "art-show.fc": [
+    {
+      "name": "tiles",
+      "src": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAICAYAAADwdn+XAAAALElEQVR4nGP4z+D7///HF/9x0Zpr/////0YdJ82ATzOYxqMZRDOMumAQuAAAUUGA8HnxV88AAAAASUVORK5CYII=",
+      "type": "def_image"
+    },
+    {
+      "color": "black",
+      "type": "clearscreen"
+    },
+    {
+      "args": {
+        "h": {
+          "type": "literal",
+          "value": 24
+        },
+        "imageName": "tiles",
+        "w": {
+          "type": "literal",
+          "value": 48
+        },
+        "x": {
+          "type": "literal",
+          "value": 8
+        },
+        "y": {
+          "type": "literal",
+          "value": 8
+        }
+      },
+      "hud": false,
+      "shape": "image",
+      "type": "draw"
+    },
+    {
+      "args": {
+        "frame": {
+          "type": "literal",
+          "value": 2
+        },
+        "h": {
+          "type": "literal",
+          "value": 24
+        },
+        "imageName": "tiles",
+        "of": {
+          "type": "literal",
+          "value": 2
+        },
+        "w": {
+          "type": "literal",
+          "value": 48
+        },
+        "x": {
+          "type": "literal",
+          "value": 64
+        },
+        "y": {
+          "type": "literal",
+          "value": 8
+        }
+      },
+      "hud": false,
+      "shape": "image",
+      "type": "draw"
+    },
+    {
+      "args": {
+        "color": "blue",
+        "frame": {
+          "type": "literal",
+          "value": 1
+        },
+        "h": {
+          "type": "literal",
+          "value": 24
+        },
+        "imageName": "tiles",
+        "of": {
+          "type": "literal",
+          "value": 2
+        },
+        "w": {
+          "type": "literal",
+          "value": 48
+        },
+        "x": {
+          "type": "literal",
+          "value": 8
+        },
+        "y": {
+          "type": "literal",
+          "value": 40
+        }
+      },
+      "hud": false,
+      "shape": "image",
+      "type": "draw"
+    },
+    {
+      "args": {
+        "h": {
+          "type": "literal",
+          "value": 12
+        },
+        "imageName": "tiles",
+        "w": {
+          "type": "literal",
+          "value": 24
+        },
+        "x": {
+          "type": "literal",
+          "value": 8
+        },
+        "x1": {
+          "type": "literal",
+          "value": 8
+        },
+        "y": {
+          "type": "literal",
+          "value": 72
+        },
+        "y1": {
+          "type": "literal",
+          "value": 0
+        }
+      },
+      "hud": false,
+      "shape": "image",
+      "type": "draw"
+    },
+    {
+      "args": {
+        "color": "red",
+        "h": {
+          "type": "literal",
+          "value": 12
+        },
+        "imageName": "tiles",
+        "w": {
+          "type": "literal",
+          "value": 24
+        },
+        "x": {
+          "type": "literal",
+          "value": 40
+        },
+        "x1": {
+          "type": "literal",
+          "value": 0
+        },
+        "y": {
+          "type": "literal",
+          "value": 72
+        },
+        "y1": {
+          "type": "literal",
+          "value": 0
+        }
+      },
+      "hud": false,
+      "shape": "image",
+      "type": "draw"
+    },
+    {
+      "color": "white",
+      "hud": false,
+      "text": {
+        "type": "literal",
+        "value": "frames tint atlas"
+      },
+      "type": "write",
+      "x": {
+        "type": "literal",
+        "value": 8
+      },
+      "y": {
+        "type": "literal",
+        "value": 96
+      }
+    },
+    {
+      "target": "shown",
+      "type": "assign",
+      "value": {
+        "type": "literal",
+        "value": 1
+      }
+    },
+    {
+      "body": [
+        {
+          "target": "shown",
+          "type": "assign",
+          "value": {
+            "type": "literal",
+            "value": 1
+          }
+        }
+      ],
+      "name": "update",
+      "params": [],
+      "type": "funcdef"
+    },
+    {
+      "funcs": [
+        "update"
+      ],
+      "type": "rungame"
+    }
+  ],
   "assign_dotted_autovivify.fc": [
     {
       "target": "player.hp",

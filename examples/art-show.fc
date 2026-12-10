@@ -1,0 +1,15 @@
+-- art-show: imported art, a frame strip, a tint and an atlas cell in one still
+image "tiles" is "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAICAYAAADwdn+XAAAALElEQVR4nGP4z+D7///HF/9x0Zpr/////0YdJ82ATzOYxqMZRDOMumAQuAAAUUGA8HnxV88AAAAASUVORK5CYII="
+clear screen to black
+draw image "tiles" at 8, 8 size 48, 24
+draw image "tiles" at 64, 8 size 48, 24 frame 2 of 2
+draw image "tiles" at 8, 40 size 48, 24 frame 1 of 2 in blue
+draw image "tiles" at 8, 72 size 24, 12 from 8, 0
+draw image "tiles" at 40, 72 size 24, 12 from 0, 0 in red
+write "frames tint atlas" at 8, 96 in white
+shown is 1
+
+-- a loop, so the still is also a running program (the frame-time dumps compare them)
+to update
+  shown is 1
+run game with update

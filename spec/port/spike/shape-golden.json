@@ -1,7 +1,9 @@
 {
-  "programs": 150,
-  "declared": 108,
-  "uncovered": [],
+  "programs": 151,
+  "declared": 109,
+  "uncovered": [
+    "typed"
+  ],
   "uncoveredFields": [
     "assign.left",
     "assign.op",
