@@ -216,7 +216,7 @@ enum Stmt {
     MoveArrows(String, Option<Expr>), MoveBy(String, Expr, Expr, Option<String>),
     PlaySound(String, String), StopSound, Button(String, Expr, Expr), Return(Option<Expr>), Stop,
     Jump(String, f64), Broadcast(Expr), NetJoin(String, String), DefSfx(String, SfxRecipe),
-    DefSprite(String, String), DefSong(String, f64, Vec<String>), DefImage(String, String), Seed(Expr),
+    DefSprite(String, String), DefSong(String, f64, Vec<String>), DefImage(String, String), DefAudio(String, String, String), Seed(Expr),
     Chain(Vec<Stmt>), Probability(f64, Box<Stmt>), RestorePos(String),
     Walk(String, String), Face(String, String), WalkToward(String, String), FaceToward(String, String),
     StopWalking(String), ClearVar(String),
@@ -794,7 +794,14 @@ fn parse_line(ts: &[Tok]) -> Stmt {
         }
     }
     if first=="define" && ts.len()>=2 && ts[1].is_word("sound") { return parse_def_sfx(ts); }
-    if first=="play" && ts.len()>=3 { return Stmt::PlaySound(ts[1].sval().to_string(), ts[2].sval().to_string()); }
+    if first=="play" && ts.len()>=3 {
+        // the JS parser normalises the kind: `play music` is music, anything else is a sound
+        let kind = if ts[1].is_word("music") { "music".to_string() } else { "sound".to_string() };
+        let name = ts[1..].iter().find(|t| t.t == 1).map(|t| t.sval().to_string())
+            .or_else(|| ts[1..].iter().find(|t| t.t == 3 && !t.is_word("sound") && !t.is_word("music")).map(|t| t.sval().to_string()))
+            .unwrap_or_default();
+        return Stmt::PlaySound(kind, name);
+    }
     if first=="show" && ts.len()>=2 && ts[1].is_word("button") { return parse_button(ts); }
     if first=="show" && ts.len()>=2 && ts[1].is_word("meter") { return parse_meter(ts); }
     if first=="damage" || first=="heal" {
@@ -837,6 +844,14 @@ fn parse_line(ts: &[Tok]) -> Stmt {
         let is_at = find_word(ts, "is").unwrap_or(2);
         let src = ts.iter().skip(is_at + 1).find(|t| t.t == 1).map(|t| t.sval().to_string()).unwrap_or_default();
         return Stmt::DefImage(ts[1].sval().to_string(), src);
+    }
+    // music "name" is "data:..." / sample "name" is "data:..." - files the host decodes; the core
+    // only needs to know the declaration is not an assignment
+    if (ts[0].is_word("music") || ts[0].is_word("sample")) {
+        if ts.get(1).map_or(false, |t| t.t == 1) && ts.get(2).map_or(false, |t| t.is_word("is")) {
+            let src = ts.get(3).map(|t| t.sval().to_string()).unwrap_or_default();
+            return Stmt::DefAudio(ts[0].sval().to_string(), ts[1].sval().to_string(), src);
+        }
     }
     if ts[0].is_word("song") && ts.get(1).map_or(false, |t| t.t == 1) {
         let tempo = ts.iter().find(|t| t.t == 2).map(|t| t.sval().parse::<f64>().unwrap_or(120.0)).unwrap_or(120.0);
@@ -1075,6 +1090,7 @@ fn emit_stmt(s: &Stmt, out: &mut String) {
             out.push_str("],\"type\":\"when_generic\"}"); }
         Stmt::DefSprite(n,h)=>{ out.push_str("{\"hex\":"); json_str(h,out); out.push_str(",\"name\":"); json_str(n,out); out.push_str(",\"type\":\"def_sprite\"}"); }
         Stmt::DefImage(n,src)=>{ out.push_str("{\"name\":"); json_str(n,out); out.push_str(",\"src\":"); json_str(src,out); out.push_str(",\"type\":\"def_image\"}"); }
+        Stmt::DefAudio(k,n,src)=>{ out.push_str("{\"kind\":"); json_str(k,out); out.push_str(",\"name\":"); json_str(n,out); out.push_str(",\"src\":"); json_str(src,out); out.push_str(",\"type\":\"def_audio\"}"); }
         Stmt::Seed(e)=>{ out.push_str("{\"type\":\"seed\",\"value\":"); emit_expr(e,out); out.push('}'); }
         Stmt::DefSong(n,tp,rows)=>{ out.push_str("{\"name\":"); json_str(n,out); out.push_str(",\"rows\":["); for (i,r) in rows.iter().enumerate() { if i>0 {out.push(',');} json_str(r,out); } out.push_str("],\"tempo\":"); json_num(*tp,out); out.push_str(",\"type\":\"def_song\"}"); }
         Stmt::Add(t,v)=>{ out.push_str("{\"target\":"); json_str(t,out); out.push_str(",\"type\":\"add\",\"value\":"); emit_expr(v,out); out.push('}'); }
@@ -2811,6 +2827,7 @@ impl Rt {
             Stmt::WhenGeneric(_, _) => { /* the JS parse bucket keeps an unrecognised `when` inert */ }
             Stmt::DefSprite(n, h) => { if h.len() == 64 { self.user_sprites.push((n.clone(), h.clone())); } }
             Stmt::DefImage(_, _) => { /* the host decoded it; the core only needs the name */ }
+            Stmt::DefAudio(_, _, _) => { /* the host decoded it; the core only needs the name */ }
             Stmt::Seed(e) => { self.seed = as_num(&self.eval(e)) as i64 as u32; }
             Stmt::DefSong(n, tp, rows) => {
                 // hand the notes to the host's audio engine (the JS core calls AUDIO.defineSong)

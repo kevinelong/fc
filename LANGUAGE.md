@@ -437,6 +437,22 @@ ever names one - and `draw image` without a `size` uses the file's own pixels.
 - Both engines draw it: the core emits an `image` op and the page blits it (one canvas per image and
   colour). AA2's remaining piece is a clip rectangle for the HUD strip; see `docs/AA-PORT-PLAN.md`.
 
+## Music and sound files
+
+```
+music "boss" is "data:audio/ogg;base64,..."      -- a track, carried in the program
+sample "hit" is "data:audio/wav;base64,..."      -- a one-shot
+play music "boss"                                 -- loops until stopped or switched
+play sound "hit"                                  -- fires once
+stop music
+```
+
+A file declaration carries its own bytes, so an export still plays with no sibling files. The page
+decodes each one once per Run; `play music` loops the buffer and switching tracks stops the old one
+(idempotent, so calling it every frame is free), `play sound` fires a one-shot. Names that are not
+files keep using the synthesised engine (`define sound`, `song`), and the built-in sound names still
+work unchanged.
+
 ## World and camera
 
 ```

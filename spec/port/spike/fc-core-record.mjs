@@ -967,6 +967,10 @@ function parse(source) {
     if (first === 'seed' && raw[1] && tv(raw[1]) === 'is') {
       return { type: 'seed', value: parseExpression(raw.slice(2)), lineNum };
     }
+    if ((first === 'music' || first === 'sample') && raw[1] && raw[1].type === 'string') {
+      const srcTok = raw.find((t, idx) => idx >= 2 && t.type === 'string');
+      return { type: 'def_audio', kind: first, name: raw[1].value, src: srcTok ? String(srcTok.value) : '', lineNum };
+    }
     // -- image "name" is "<data uri or base64>" (imported art; 2026-12-09) --
     if (first === 'image' && raw[1] && raw[1].type === 'string') {
       const iname = raw[1].value;
@@ -3400,6 +3404,9 @@ class Runtime {
 
         case 'def_song':
           AUDIO.defineSong(stmt.name, stmt.tempo, stmt.rows);
+          break;
+        case 'def_audio':
+          // the host decoded the bytes before the run; the core only records that the name is a file
           break;
         case 'seed': {
           // mulberry32, the same stream the wasm core's seed uses, so a seeded program draws the

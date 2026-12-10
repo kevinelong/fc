@@ -443,6 +443,7 @@ function fcTpStmt(s, indent, ctx, out) {
     case 'def_image': push('// image ' + fcTpStr(s.name, ctx) + ' — ' + (s.src ? String(s.src).length + ' characters of image data' : 'no data') + semi); return;
     case 'def_sfx': push('define_sound(' + fcTpStr(s.name, ctx) + ')' + semi); return;
     case 'def_song': push('define_song(' + fcTpStr(s.name, ctx) + ')' + semi); return;
+    case 'def_audio': push('// ' + s.kind + ' ' + fcTpStr(s.name, ctx) + ' - a file carried in the program') + semi; return;
     case 'seed': push('seed(' + fcTpExpr(s.value, ctx) + ')' + semi); return;
     case 'with': fcTpEmit(s.body || [], indent, ctx, out); return; // `its X` lines already resolve to subject.X
     case 'chain': fcTpEmit(s.parts || [], indent, ctx, out); return;

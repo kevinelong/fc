@@ -53,6 +53,13 @@
       "score": 0
     }
   },
+  "audio_files.fc": {
+    "errors": [],
+    "say": [],
+    "vars": {
+      "played": 1
+    }
+  },
   "behavior_list_subject.fc": {
     "errors": [],
     "say": [],
