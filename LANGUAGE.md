@@ -419,15 +419,23 @@ image "hud" is "data:image/png;base64,iVBORw0KGgo…"     -- any PNG, any size, 
 draw image "hud" at 4, 4                                -- its own pixels
 draw image "hud" at 4, 4 size 160, 40                   -- scaled
 draw image "hud" at 0, 180 on hud                       -- screen coordinates, like any draw
+draw image "strip" at 10, 10 size 40, 40 frame 2 of 5 in red   -- one slice of a horizontal strip, tinted
+draw image "atlas" at 100, 10 size 8, 8 from 16, 0             -- a rectangle of the art, drawn 1:1
 ```
 
 The bytes are the program's own text, so an export carries its art with it and the offline single-file
 rule still holds. The page decodes each image once when you press Run - the fantasy console itself only
 ever names one - and `draw image` without a `size` uses the file's own pixels.
 
-Slice 1 of the imported-art row (2026-12-09, see `docs/AA-PORT-PLAN.md`): one PNG, any size, scaled or
-native, on the JavaScript reference core. Frames, tinting and sub-rectangles are the rest of AA2, and so
-is the wasm core's parity - a program that declares an image runs on the JS core and says so.
+- `frame N of M` cuts the picture into M equal columns and draws the Nth - an animation strip or a row
+  of digits. Omit `size` to draw a frame at its own pixels.
+- `from sx, sy` draws the rectangle at that point of the art, **1:1**: the size you draw at is the size
+  it takes from the picture, so an atlas cell needs no second size. Scale a whole image with `size`.
+- `in COLOR` tints by multiplying: the shape and transparency stay, the colour is applied per channel,
+  so `in white` is no change and `in red` keeps only the red.
+- `frame` and `from` both pick one rectangle, so a draw refuses both at once rather than guessing.
+- Both engines draw it: the core emits an `image` op and the page blits it (one canvas per image and
+  colour). AA2's remaining piece is a clip rectangle for the HUD strip; see `docs/AA-PORT-PLAN.md`.
 
 ## World and camera
 
