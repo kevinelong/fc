@@ -5,3 +5,24 @@
     ui-check       FAIL  exit 1
     30 passed ┬╖ 1 failed ┬╖ 0 skipped of 31
 2026-12-04T02:30:02 fc: sweep pass in 130.3s exit 0
+2026-12-05T02:30:02 fc: sweep pass in 152.3s exit 0
+2026-12-06T02:30:06 fc: sweep pass in 155.9s exit 0
+2026-12-07T02:30:01 fc: sweep pass in 153.9s exit 0
+2026-12-08T02:30:01 fc: sweep pass in 172.7s exit 0
+2026-12-09T02:30:01 fc: sweep pass in 164.1s exit 0
+2026-12-10T02:30:02 fc: sweep FAIL in 197.1s exit 1
+        FAIL  share-e2e ran without an exception  ΓÇö fetch failed
+        FAIL  two concurrent gates do not share a listening port  ΓÇö tools/checks.mjs --only app-api: exit 1 ┬╖ tools/checks.mjs --only share: exit 1 ┬╖ app-api:     PASS  a fresh load pulls it back (STORE.get sees the server value) |     7/16 app-server contract checks pass | check            detail | app-api-e2e    FAIL  exit 1 | apid data: C:\Users\kevin\AppData\Local\Temp\fc-app-api-e2e-R5ACpi (app-api-e2e) | 0 passed ┬╖ 1 failed ┬╖ 0 skipped of 1 ┬╖ share:     FAIL  share-e2e ran without an exception  ΓÇö fetch failed |     0/1 share-page checks pass | check            detail | share-e2e      FAIL  exit 1 | apid data: C:\Users\kevin\AppData\Local\Temp\fc-share-e2e-YTebDZ (share-e2e) | 0 passed ┬╖ 1 failed ┬╖ 0 skipped of 1
+    share-e2e      FAIL  exit 1
+    app-api-e2e    FAIL  exit 1
+    gate-parallel  FAIL  exit 1
+2026-12-11T02:30:02 fc: sweep FAIL in 195.4s exit 1
+        FAIL  two concurrent gates do not share a listening port  ΓÇö tools/checks.mjs --only app-api: exit 1 ┬╖ tools/checks.mjs --only share: exit 1 ┬╖ app-api:     PASS  a fresh load pulls it back (STORE.get sees the server value) |     7/16 app-server contract checks pass | check            detail | app-api-e2e    FAIL  exit 1 | apid data: C:\Users\kevin\AppData\Local\Temp\fc-app-api-e2e-8X57Dp (app-api-e2e) | 0 passed ┬╖ 1 failed ┬╖ 0 skipped of 1 ┬╖ share:     FAIL  share-e2e ran without an exception  ΓÇö fetch failed |     0/1 share-page checks pass | check            detail | share-e2e      FAIL  exit 1 | apid data: C:\Users\kevin\AppData\Local\Temp\fc-share-e2e-A1DSks (share-e2e) | 0 passed ┬╖ 1 failed ┬╖ 0 skipped of 1
+    gate-parallel  FAIL  exit 1
+    37 passed ┬╖ 1 failed ┬╖ 0 skipped of 38
+2026-12-12T02:30:02 fc: sweep FAIL in 261.1s exit 1
+        FAIL  ui-check ran without an exception  ΓÇö TypeError: Cannot read properties of null (reading 'getContext')
+        FAIL  share-e2e ran without an exception  ΓÇö fetch failed
+        FAIL  api-e2e ran without an exception  ΓÇö "fetch failed"
+        FAIL  GET /api/class/enabled answers when the flag is on  ΓÇö {"status":502,"body":{}}
+        FAIL  POST /api/state without X-CO is refused (403) ΓÇö the app always sends it  ΓÇö {"status":502,"body":{}}
