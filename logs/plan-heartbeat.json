@@ -1,9 +1,9 @@
 {
-    "task":  "the-repository-carries-no-line-ending-churn",
-    "branch":  "plan/the-repository-carries-no-line-ending-churn",
-    "tree":  "C:\\Users\\kevin\\fc-work\\the-repository-carries-no-line-ending-churn",
-    "started":  "2026-12-13 20:14:02",
-    "elapsed":  1113,
-    "pid":  220316,
+    "task":  "the-pong-pin-names-what-moved",
+    "branch":  "plan/the-pong-pin-names-what-moved",
+    "tree":  "C:\\Users\\kevin\\fc-work\\the-pong-pin-names-what-moved",
+    "started":  "2026-12-14 04:28:57",
+    "elapsed":  572,
+    "pid":  289200,
     "alive":  true
 }
