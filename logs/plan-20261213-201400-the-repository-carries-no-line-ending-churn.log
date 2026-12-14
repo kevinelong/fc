@@ -2446,3 +2446,4 @@ bookkeeping: committed logs/brief-the-repository-carries-no-line-ending-churn-20
 bookkeeping: committed logs/gate-the-repository-carries-no-line-ending-churn-20261213-203239-688.txt, logs/plan-20261213-201400-the-repository-carries-no-line-ending-churn.log as 'plan: bookkeeping (before merging the-repository-carries-no-line-ending-churn)'
 installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
 row: the-repository-carries-no-line-ending-churn is done at 70d7dd239, the commit main carries - the status and its evidence in one write
+bookkeeping: committed logs/gate-the-repository-carries-no-line-ending-churn-merged-20261213-203513-566.txt, logs/plan-20261213-201400-the-repository-carries-no-line-ending-churn.log as 'plan: bookkeeping (done the-repository-carries-no-line-ending-churn at 70d7dd239, runner a99176e18)'
