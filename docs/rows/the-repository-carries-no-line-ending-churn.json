@@ -1,0 +1,15 @@
+{
+  "id": "the-repository-carries-no-line-ending-churn",
+  "title": "A file written by a tool does not become a whole-file change",
+  "acceptance": "`git ls-files --eol spec/sdk` prints `lf` in both the index and worktree columns for every file it lists (no `crlf` anywhere), a tracked `.gitattributes` declares `* text=auto eol=lf` and marks `*.fc -text` so a program's `sourceSha256` cannot move when its bytes are normalized, and `node tools/checks.mjs --strict` exits 0.",
+  "files": [
+    ".gitattributes",
+    "spec\\sdk\\export-test.mjs",
+    "spec\\sdk\\export-goldens.json"
+  ],
+  "size": "small",
+  "origin": "manager",
+  "depends_on": [],
+  "position": 27,
+  "note": "Measured 2026-12-13 19:05 by the manager cycle: `spec/sdk/export-test.mjs` on main is CRLF (`file` says 'with CRLF line terminators', 553 CR bytes) while the kept branch `plan/c2-4-register-the-export-guard` holds the same file with none, because a tool rewrote it with LF - and that is exactly the pair of undeclared paths that blocked c2-4 ('2 file(s) outside the declaration: spec\\sdk\\export-goldens.json, spec\\sdk\\export-test.mjs'). The scope gate was right; the repository gave every tool a reason to rewrite a file it never meant to change, and the `pong.fc` golden's `sourceSha256` had to be re-derived from the rewrite. Declaring the line endings once removes the churn instead of widening a declaration for it."
+}
