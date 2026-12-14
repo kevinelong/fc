@@ -82,7 +82,11 @@ function assertEnvelope(doc, operation) {
     `metrics keys ${JSON.stringify(Object.keys(doc.metrics))}`);
 }
 
-const sourceOf = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8');
+// A program's bytes are part of its identity: the pins hash `sourceSha256` over the text the
+// engine receives, so a CRLF worktree (core.autocrlf=true) must not move it. Normalize before
+// hashing, as render-test.mjs already does, and the pin names the committed bytes on every
+// checkout - `.gitattributes` keeps the worktree LF, this keeps the hash stable when it is not.
+const sourceOf = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8').replace(/\r\n/g, '\n');
 const exportRequest = (source) => ({ schemaVersion: '1', operation: 'export-html', source });
 
 const PONG = 'examples/pong.fc';
