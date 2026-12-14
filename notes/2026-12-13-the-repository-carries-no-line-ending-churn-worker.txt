@@ -1,0 +1,12 @@
+# A file written by a tool does not become a whole-file change - the-repository-carries-no-line-ending-churn
+
+Task: the-repository-carries-no-line-ending-churn
+Started: 2026-12-13 20:14
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile

@@ -1,0 +1,2 @@
+task the-repository-carries-no-line-ending-churn: A file written by a tool does not become a whole-file change
+engine=omp model=config-default thinking=high budget=25m row=the-repository-carries-no-line-ending-churn

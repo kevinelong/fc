@@ -58,3 +58,5 @@
 2026-12-04 04:09:45 claimed c3-2-register-the-guard for w1 (size small, files tools\checks.mjs)
 2026-12-04 04:09:45 pass-over the-gate-runs-beside-a-gate: size medium, and a small task was free
 2026-12-04 04:19:34 claimed the-gate-runs-beside-a-gate for w1 (size medium, files tools, apid)
+2026-12-13 20:14:00 claimed the-repository-carries-no-line-ending-churn for w1 (size small, files .gitattributes, spec\sdk\export-test.mjs, spec\sdk\export-goldens.json)
+2026-12-13 20:14:00 pass-over aa-6-export-with-assets-and-parity: blocked behind aa-2-image-assets-and-frames (blocked), aa-3-music-and-sound-files (blocked), aa-5-key-edges-timestep-and-seeded-rng (blocked)
