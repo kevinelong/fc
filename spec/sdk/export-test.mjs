@@ -117,7 +117,9 @@ function oneDoc(res) {
 // the page's three exporter regions, read the way sdk/export.mjs reads them
 // ---------------------------------------------------------------------------
 function pageRegions() {
-  const page = fs.readFileSync(PAGE, 'utf8');
+  // Normalize the page to LF the way sdk/export.mjs does, so the regions (and the page
+  // hash) are the committed bytes on a CRLF worktree as well as an LF one.
+  const page = fs.readFileSync(PAGE, 'utf8').replace(/\r\n/g, '\n');
   const open = page.indexOf('<script type="text/plain" id="fc-runtime-src">');
   assert(open >= 0, 'index.html has no #fc-runtime-src block');
   const body = page.slice(open + '<script type="text/plain" id="fc-runtime-src">'.length);
@@ -291,7 +293,7 @@ check('surface', 'the result records the source and runtime identities', () => {
   assert(r.runtime.version === env.runtimeVersion, 'the result and the envelope name different runtimes');
   assert(same(r.runtime.files, ENGINE_FILES), `runtime.files ${JSON.stringify(r.runtime.files)}`);
   assert(r.shipped.page === 'index.html', `shipped.page ${r.shipped.page}`);
-  assert(r.shipped.pageSha256 === sha256(fs.readFileSync(PAGE)), 'shipped.pageSha256 does not name the page');
+  assert(r.shipped.pageSha256 === sha256(REGIONS.page), 'shipped.pageSha256 does not name the page');
   assert(r.shipped.shimSha256 === sha256(REGIONS.shim), 'shipped.shimSha256 does not name the shim');
   assert(r.shipped.transpilerSha256 === sha256(REGIONS.transpiler), 'shipped.transpilerSha256 does not name the transpiler');
 });
