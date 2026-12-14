@@ -2122,3 +2122,12 @@ tree settled: the-export-normalizes-page-line-endings was read 2 time(s) over 56
 [7A[5L[38;2;127;148;135m[3mGÇ+ recap: Task complete: sdk/export.mjs now normalizes index.html to LF before[0m[K[B[3;38;2;127;148;135minlining, with LF export-test 26/26 and CRLF pins unchanged, committed as[0m[K[B[3;38;2;127;148;135mc689bfb. Next action: let the driver merge the branch and pick up the filed[0m[K[B[3;38;2;127;148;135mguard-normalization row.[23m[39m[0m[K[?7h[4B[4G[?25h
 exit=1 minutes=8
 measured: the-export-normalizes-page-line-endings ran 453 s - the ledger records 7.55 minute(s), minutes_source=measured
+bookkeeping: committed logs/brief-the-export-normalizes-page-line-endings-20261214-065857.md, logs/plan-20261214-065855-the-export-normalizes-page-line-endings.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured the-export-normalizes-page-line-endings)'
+test in the task tree: 'node tools/checks.mjs --strict' failed - exit 1 after 149.4 s, 57 line(s); its last lines:
+apid data: C:\Users\kevin\AppData\Local\Temp\fc-class-e2e-glldot (class-e2e)
+apid data: C:\Users\kevin\AppData\Local\Temp\fc-share-e2e-rNx7Lv (share-e2e)
+apid data: C:\Users\kevin\AppData\Local\Temp\fc-api-e2e-8AgLfz (api-e2e)
+apid data: C:\Users\kevin\AppData\Local\Temp\fc-app-api-e2e-OoTSFy (app-api-e2e)
+
+37 passed -+ 1 failed -+ 0 skipped of 38
+full output: C:\Users\kevin\fc\logs\gate-the-export-normalizes-page-line-endings-20261214-070632-305.txt
