@@ -2442,3 +2442,4 @@ tree settled: the-repository-carries-no-line-ending-churn was read 2 time(s) ove
 [6A[4L[38;2;127;148;135m[3mGÇ+ recap: Goal: land the fc line-ending row so tool rewrites are not whole-file[0m[K[B[3;38;2;127;148;135mdiffs. Done on the plan branch: .gitattributes, export pins, LF worktree, strict[0m[B[3;38;2;127;148;135mgate 38/0/0 exit 0, tree clean. Next: driver merges and verifies.[23m[39m[0m[K[?7h[4B[4G[?25h
 exit=1 minutes=19
 measured: the-repository-carries-no-line-ending-churn ran 1115.3 s - the ledger records 18.59 minute(s), minutes_source=measured
+bookkeeping: committed logs/brief-the-repository-carries-no-line-ending-churn-20261213-201402.md, logs/plan-20261213-201400-the-repository-carries-no-line-ending-churn.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured the-repository-carries-no-line-ending-churn)'
