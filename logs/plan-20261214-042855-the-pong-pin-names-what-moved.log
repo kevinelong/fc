@@ -1877,3 +1877,6 @@ tree settled: the-pong-pin-names-what-moved was read 2 time(s) over 574 ms and g
 exit=1 minutes=10
 measured: the-pong-pin-names-what-moved ran 573.2 s - the ledger records 9.55 minute(s), minutes_source=measured
 bookkeeping: committed logs/brief-the-pong-pin-names-what-moved-20261214-042857.md, logs/plan-20261214-042855-the-pong-pin-names-what-moved.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured the-pong-pin-names-what-moved)'
+bookkeeping: committed logs/gate-the-pong-pin-names-what-moved-20261214-043832-234.txt, logs/plan-20261214-042855-the-pong-pin-names-what-moved.log as 'plan: bookkeeping (before merging the-pong-pin-names-what-moved)'
+installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
+row: the-pong-pin-names-what-moved is done at f5335276f, the commit main carries - the status and its evidence in one write
