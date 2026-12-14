@@ -1,0 +1,12 @@
+# The export normalizes the page's line endings before inlining - the-export-normalizes-page-line-endings
+
+Task: the-export-normalizes-page-line-endings
+Started: 2026-12-14 06:58
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
