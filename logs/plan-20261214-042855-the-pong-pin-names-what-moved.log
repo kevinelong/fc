@@ -1876,3 +1876,4 @@ tree settled: the-pong-pin-names-what-moved was read 2 time(s) over 574 ms and g
 [6A[4L[38;2;127;148;135m[3mGÇ+ recap: The pong export pin task is committed on its branch with evidence and a[0m[B[3;38;2;127;148;135mfollow-up row filed; tests pass 26/26 on the LF worktree. Next action: let the[0m[K[B[3;38;2;127;148;135mdriver merge the branch.[23m[39m[0m[K[?7h[4B[4G[?25h
 exit=1 minutes=10
 measured: the-pong-pin-names-what-moved ran 573.2 s - the ledger records 9.55 minute(s), minutes_source=measured
+bookkeeping: committed logs/brief-the-pong-pin-names-what-moved-20261214-042857.md, logs/plan-20261214-042855-the-pong-pin-names-what-moved.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured the-pong-pin-names-what-moved)'
