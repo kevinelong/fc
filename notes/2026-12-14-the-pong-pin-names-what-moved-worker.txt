@@ -5,8 +5,39 @@ Started: 2026-12-14 04:28
 
 ## What this turn changed
 
+- docs/evidence/the-pong-pin-names-what-moved.md: full evidence - pin already
+  correct for LF committed bytes (1392552a / 10292), 95d36a6 moved pong html
+  2acfc43a/10204 -> 1392552a/10292 with shim/transpiler unchanged, and the
+  main checkout's 10391 failure is reproduced by CRLF index.html.
+- docs/rows/the-pong-pin-names-what-moved.json: appended the measured
+  correction to the note. Acceptance left as written.
+- docs/rows/the-export-normalizes-page-line-endings.json: new pending row for
+  normalizing index.html bytes in sdk/export.mjs (the CRLF root cause).
+- spec/sdk/export-goldens.json: unchanged - --update writes identical bytes.
+
 ## What was measured
+
+- node spec/sdk/export-test.mjs (worktree, LF): export: 26/26 checks pass,
+  exit 0, 4.3s.
+- node spec/sdk/export-test.mjs --update: wrote 2 pins, git diff empty.
+- node spec/sdk/export-test.mjs (main C:/Users/kevin/fc, index.html w/crlf):
+  25/26, html hash moved (10391 bytes, pinned 10292), exit 1.
+- CRLF page simulation: html a19c0c65/10391, shim 17fbb6da, transpiler
+  35e52d13; LF page: html 1392552a/10292, shim a33ca515, transpiler e1d76fb1.
+- 95d36a6 changes only examples/*.fc; no transpiler/index/sdk/spec paths.
+- tools/checks.mjs --only sdk-export on c2-4 worktree (LF): sdk-export ok 4.1s,
+  1 passed.
 
 ## Not done, and why
 
+- No edit to spec/sdk/export-goldens.json: it already pins the correct LF
+  output and --update is idempotent.
+- Main checkout CRLF cannot be fixed here (outside declared files); c2-4's
+  post-merge gate in the main tree will stay red until the checkout is
+  re-checked out or the new row lands.
+
 ## What is now fragile
+
+- Any checkout made before .gitattributes that was not re-checked out keeps
+  CRLF index.html and produces 10391-byte pong HTML; sdk/export.mjs reads the
+  worktree page bytes and does not normalize them.
