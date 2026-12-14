@@ -5,8 +5,45 @@ Started: 2026-12-13 20:14
 
 ## What this turn changed
 
+- `.gitattributes` (new, tracked): `* text=auto eol=lf` so the worktree matches the LF
+  store on every checkout (`core.autocrlf=true` otherwise writes CRLF), and `*.fc -text`
+  so a program's bytes are stored and checked out as they are.
+- `spec/sdk/export-test.mjs`: `sourceOf` normalizes CRLF before hashing, as
+  `render-test.mjs:68` already did; a CRLF worktree can no longer move a pin.
+- `spec/sdk/export-goldens.json`: regenerated from the committed bytes with `--update`.
+  pong's `sourceSha256` df8e78c0 -> 72eb533b (the LF blob); the page pins
+  (html/shim/transpiler) were stale in content since ten commits after `ea2a2f8` touched
+  `index.html`, and now name the shipped page.
+- The worktree was rewritten through the new attributes (delete tracked files, then
+  `git checkout -- .`); no committed bytes changed.
+
 ## What was measured
+
+- Before (main, `17bb514`): `git ls-files --eol spec/sdk` = 35 x `i/lf w/crlf`, `attr/`
+  empty; 553 CR bytes in `export-test.mjs` (= its 553 lines); `export: 25/26`.
+- After: `git ls-files --eol spec/sdk` = 7 `i/lf w/lf attr/-text` + 28
+  `i/lf w/lf attr/text=auto`, zero crlf; whole tree 641 `i/lf w/lf`.
+- Fresh clone with `core.autocrlf=true`: 35/35 `i/lf w/lf`; appending one LF line to
+  `export-test.mjs` is a 1-insertion diff.
+- CRLF pong (71 CR bytes, 71/71 byte diff under `-text`): `export-test` still 26/26, so
+  the pin does not move when a program's bytes are normalized.
+- `node tools/checks.mjs --strict`: 38 passed, 0 failed, 0 skipped, exit 0 (two runs).
+- `git checkout-index -a -f` did not apply `eol=lf` (files stayed CRLF); delete +
+  `git checkout -- .` did.
 
 ## Not done, and why
 
+- `git reset --hard` on the main checkout to pick the declaration up: that tree is the
+  person's, not this row's, and it was not touched.
+- `spec/sdk/runtime-adapter-test.mjs` is 251/263 in both trees (12 parity cases). It is
+  not in `tools/checks.mjs`; pre-existing, and not this row.
+- No new check was added: `sdk-export` already runs the guard the change repairs, and the
+  eol declaration is measured by git itself.
+
 ## What is now fragile
+
+- A checkout made before this commit keeps CRLF worktree bytes until it is checked out
+  again (`git pull` updates only changed paths); the declaration governs new checkouts.
+- The page pins are regenerated, not merely re-encoded. A reviewer should see the
+  `0484b481… -> e1d76fb1…` change as 10 commits of `index.html` work the old pin could no
+  longer see, and a future `index.html` edit now moves the pin again - which is the point.
