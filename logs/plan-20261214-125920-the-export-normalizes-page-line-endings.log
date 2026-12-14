@@ -291,3 +291,4 @@ measured: the-export-normalizes-page-line-endings - kept, because it already rec
 bookkeeping: committed logs/brief-the-export-normalizes-page-line-endings-20261214-125924.md, logs/gate-the-export-normalizes-page-line-endings-20261214-130527-617.txt, logs/plan-20261214-125920-the-export-normalizes-page-line-endings.log, logs/plan-heartbeat.json as 'plan: bookkeeping (before merging the-export-normalizes-page-line-endings)'
 installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
 row: the-export-normalizes-page-line-endings is done at 84dad88f6, the commit main carries - the status and its evidence in one write
+bookkeeping: committed logs/gate-the-export-normalizes-page-line-endings-merged-20261214-130800-780.txt, logs/plan-20261214-125920-the-export-normalizes-page-line-endings.log as 'plan: bookkeeping (done the-export-normalizes-page-line-endings at 84dad88f6, runner 11dc9f205)'
