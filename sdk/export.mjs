@@ -29,6 +29,9 @@
 //     supplies the path with `--out` and the library with `{ outputFile }`.
 //   * Nothing here reads the clock, the network, or any file but `index.html`: the same
 //     source produces the same HTML bytes, which is what `result.html.sha256` pins.
+//   * The page's line endings are normalized to LF before its three regions are read, so a
+//     CRLF worktree (core.autocrlf=true, or a stale checkout from before `.gitattributes`)
+//     inlines the same bytes and emits the same document as an LF checkout.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -101,7 +104,7 @@ function builderOf(page) {
 let loaded = null;
 function shipped() {
   if (loaded) return loaded;
-  const page = fs.readFileSync(PAGE, 'utf8');
+  const page = fs.readFileSync(PAGE, 'utf8').replace(/\r\n/g, '\n');
   const shim = shimOf(page);
   const transpiler = span(page, TRANSPILER_OPEN, TRANSPILER_CLOSE, 'the transpiler region');
   const builder = builderOf(page);

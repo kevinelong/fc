@@ -5,8 +5,18 @@ Started: 2026-12-14 06:58
 
 ## What this turn changed
 
+- sdk/export.mjs: shipped() normalizes index.html CRLF -> LF before slicing shim, transpiler and builder; pageSha256 hashes the normalized page.
+- spec/sdk/export-test.mjs: pageRegions() normalizes the page the same way; shipped.pageSha256 checked against normalized REGIONS.page.
+
 ## What was measured
+
+- LF worktree: node spec/sdk/export-test.mjs -> export: 26/26 checks pass, pin check green.
+- CRLF worktree (index.html temporarily converted, 8958 CR lines, restored; git diff clean): node spec/sdk/export-test.mjs -> export: 26/26 checks pass, pin check green; pong pins unchanged (1392552a... / 10292 / a33ca515... / e1d76fb1...) and unsupported pins unchanged (c8a89921... / 9291).
 
 ## Not done, and why
 
+Nothing outstanding.
+
 ## What is now fragile
+
+If index.html ever gains a lone-CR line ending the regex /\r\n/g would leave it; git writes CRLF pairs only, so this matches .gitattributes/autocrlf behaviour.
