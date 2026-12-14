@@ -2443,3 +2443,6 @@ tree settled: the-repository-carries-no-line-ending-churn was read 2 time(s) ove
 exit=1 minutes=19
 measured: the-repository-carries-no-line-ending-churn ran 1115.3 s - the ledger records 18.59 minute(s), minutes_source=measured
 bookkeeping: committed logs/brief-the-repository-carries-no-line-ending-churn-20261213-201402.md, logs/plan-20261213-201400-the-repository-carries-no-line-ending-churn.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured the-repository-carries-no-line-ending-churn)'
+bookkeeping: committed logs/gate-the-repository-carries-no-line-ending-churn-20261213-203239-688.txt, logs/plan-20261213-201400-the-repository-carries-no-line-ending-churn.log as 'plan: bookkeeping (before merging the-repository-carries-no-line-ending-churn)'
+installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
+row: the-repository-carries-no-line-ending-churn is done at 70d7dd239, the commit main carries - the status and its evidence in one write
