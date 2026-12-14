@@ -1,0 +1,7 @@
+# Line endings are declared once, here, so a tool that writes LF cannot turn a one-line
+# edit into a whole-file change. Git stores LF either way; `eol=lf` makes the worktree
+# match the store on every platform, which `core.autocrlf=true` otherwise overrides.
+* text=auto eol=lf
+# A program's bytes are part of its identity: export pins hash `sourceSha256` over the
+# file, so .fc sources are stored and checked out byte-for-byte, never normalized.
+*.fc -text
