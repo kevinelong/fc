@@ -1,0 +1,14 @@
+{
+  "id": "the-pong-pin-names-what-moved",
+  "title": "The pong export pin names the change that moved it",
+  "acceptance": "`node spec/sdk/export-test.mjs` exits 0 and prints `export: 26/26 checks pass` (it prints `FAIL pin/both pinned examples still export to their pinned bytes: examples/pong.fc: html hash moved (10391 bytes, pinned 10292)` at c653806); `node tools/checks.mjs --only sdk-export` reports that entry ok; `spec/sdk/export-goldens.json` pins the new `htmlSha256` for `examples/pong.fc` and the row's evidence file states which commit moved it (`95d36a6`, 'Demos: half speed + make Pong gamepad-playable') with the emitted-HTML difference attributed to that demo change rather than to the transpiler.",
+  "files": [
+    "spec\\sdk\\export-goldens.json",
+    "docs\\evidence\\the-pong-pin-names-what-moved.md"
+  ],
+  "size": "small",
+  "origin": "manager",
+  "depends_on": [],
+  "position": 28,
+  "note": "Measured 2026-12-14 00:33 by the manager cycle: `node spec/sdk/export-test.mjs` on main c653806 prints `FAIL pin/both pinned examples still export to their pinned bytes: examples/pong.fc: html hash moved (10391 bytes, pinned 10292)` and `export: 25/26 checks pass` (4.3 s). The pin was set when the demo was 10292 bytes; commit 95d36a6 changed examples/pong.fc (half speed, gamepad-playable) and nothing noticed, because sdk-export was not registered in tools/checks.mjs until c2-4 - which is the row that found it: the c2-4 branch adds only the registry entry (merge-base 0b22637, one commit 60f8637, no sdk/ or spec/sdk/ paths), so its post-merge red is main's defect, not the branch's. It carries no depends_on because the ordering is the reverse: c2-4's own gate runs tools/checks.mjs --strict, so c2-4 cannot pass until this pin is refreshed, and depending on c2-4 would deadlock both. After this lands, c2-4 is returned to pending by hand - a blocked row is not claimable. Re-pinning without naming what moved it would be the failure this row exists to prevent."
+}
