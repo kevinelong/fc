@@ -1,0 +1,12 @@
+preflight: the-export-normalizes-page-line-endings
+decided: 2026-12-14 12:00:14
+command: node spec/sdk/export-test.mjs
+worktree: C:\Users\kevin\AppData\Local\Temp\plan-preflight-the-export-normalizes-page-line-endings-1c6b086e (base 17316d20faca400a44a0345371ed116d9f438d21 from main)
+exit: 1
+first failing line: FAIL headless/examples/pong.fc: the canvas changes: the first frame is blank
+output:
+FAIL headless/examples/pong.fc: the canvas changes: the first frame is blank
+  examples/pong.fc: frames null->53, 8/8 distinct canvas signatures, 1 request(s) (0 remote), 0 error(s)
+  spec/sdk/exports/unsupported.fc: frames 5->58, 8/8 distinct canvas signatures, 1 request(s) (0 remote), 0 error(s)
+export: 25/26 checks pass - 3 surface, 6 shipped, 1 pin, 2 determinism, 4 write, 3 refusal, 1 build, 4 headless, 2 network; 2 documents opened in headless Chrome offline, 2 browser warning(s)
+
