@@ -14,9 +14,22 @@
 //   node tools/release-check.mjs
 import fs from 'fs';
 import path from 'path';
+import { spawnSync } from 'child_process';
 import { fileURLToPath } from 'url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+// Unauthenticated api.github.com is rate-limited to 60 requests/hour per IP, so a busy
+// machine gets a 403 that has nothing to do with fc (measured 2026-12-14: release-check
+// failed on a transient 403 while the release was readable through `gh`). Prefer a token
+// from the environment, then the logged-in gh CLI; fall back to unauthenticated.
+function githubToken() {
+  for (const k of ['GITHUB_TOKEN', 'GH_TOKEN']) if (process.env[k]) return process.env[k];
+  try {
+    const r = spawnSync('gh', ['auth', 'token'], { encoding: 'utf8' });
+    if (r.status === 0 && r.stdout && r.stdout.trim()) return r.stdout.trim();
+  } catch (e) { /* gh absent: stay unauthenticated */ }
+  return null;
+}
 const results = [];
 const check = (name, ok, detail) => { results.push(ok); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${!ok && detail ? '  — ' + detail : ''}`); };
 
@@ -66,9 +79,11 @@ check('fc-version.js advertises a versionCode', !!verMatch, verSrc.trim().slice(
 if (verMatch) {
   let tag = null, why = '';
   try {
-    const r = await fetch('https://api.github.com/repos/kevinelong/fc-releases/releases/latest', {
-      headers: { accept: 'application/vnd.github+json', 'user-agent': 'fc-release-check' },
-    });
+    const base = process.env.FC_RELEASE_API_BASE || 'https://api.github.com';
+    const token = githubToken();
+    const headers = { accept: 'application/vnd.github+json', 'user-agent': 'fc-release-check' };
+    if (token) headers.authorization = `Bearer ${token}`;
+    const r = await fetch(`${base}/repos/kevinelong/fc-releases/releases/latest`, { headers });
     if (r.ok) tag = (await r.json()).tag_name || null;
     else why = `GitHub answered ${r.status}`;
   } catch (e) { why = e.message; }
