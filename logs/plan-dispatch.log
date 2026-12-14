@@ -62,3 +62,5 @@
 2026-12-13 20:14:00 pass-over aa-6-export-with-assets-and-parity: blocked behind aa-2-image-assets-and-frames (blocked), aa-3-music-and-sound-files (blocked), aa-5-key-edges-timestep-and-seeded-rng (blocked)
 2026-12-13 22:29:02 claimed c2-4-register-the-export-guard for w1 (size small, files tools\checks.mjs)
 2026-12-13 22:29:02 pass-over aa-6-export-with-assets-and-parity: blocked behind aa-2-image-assets-and-frames (blocked), aa-3-music-and-sound-files (blocked), aa-5-key-edges-timestep-and-seeded-rng (blocked)
+2026-12-14 04:28:55 claimed the-pong-pin-names-what-moved for w1 (size small, files spec\sdk\export-goldens.json, docs\evidence\the-pong-pin-names-what-moved.md)
+2026-12-14 04:28:55 pass-over aa-6-export-with-assets-and-parity: size medium, and a small task was free

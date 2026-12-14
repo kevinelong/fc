@@ -1,0 +1,2 @@
+task the-pong-pin-names-what-moved: The pong export pin names the change that moved it
+engine=omp model=config-default thinking=high budget=25m row=the-pong-pin-names-what-moved

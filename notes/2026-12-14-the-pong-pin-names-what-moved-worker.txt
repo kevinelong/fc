@@ -1,0 +1,12 @@
+# The pong export pin names the change that moved it - the-pong-pin-names-what-moved
+
+Task: the-pong-pin-names-what-moved
+Started: 2026-12-14 04:28
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
