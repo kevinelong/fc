@@ -1,2 +1,10 @@
 task c2-4-register-the-export-guard: Register the export guard in the aggregate
 engine=omp model=config-default thinking=high budget=25m row=c2-4-register-the-export-guard
+test in the master tree after the merge: 'node tools/checks.mjs --strict' failed - exit 1 after 160 s, 53 line(s); its last lines:
+apid data: C:\Users\kevin\AppData\Local\Temp\fc-class-e2e-SEY0lf (class-e2e)
+apid data: C:\Users\kevin\AppData\Local\Temp\fc-share-e2e-dYZgFA (share-e2e)
+apid data: C:\Users\kevin\AppData\Local\Temp\fc-api-e2e-J0iWd7 (api-e2e)
+apid data: C:\Users\kevin\AppData\Local\Temp\fc-app-api-e2e-61HxSg (app-api-e2e)
+
+38 passed -+ 1 failed -+ 0 skipped of 39
+full output: C:\Users\kevin\fc\logs\gate-c2-4-register-the-export-guard-merged-20261213-223855-135.txt
