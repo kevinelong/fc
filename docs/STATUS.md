@@ -5,6 +5,24 @@ and the commit. Plans are marked in place (`✅ SHIPPED` / `⬜ remaining`) as t
 complete; this file tracks the cross-plan view. Blocking decisions live in
 [OPEN-QUESTIONS.md](./OPEN-QUESTIONS.md).
 
+## 2026-12-14 — five AA rows recorded done, from the commits the trunk already carried
+
+The store said `blocked` on aa-1..aa-5 with the note "committed on master 2026-12-10 but never recorded in the store".
+That note was exact: the work was on `main`, the record was missing. Measured before recording: `git status` clean on
+`main` at `a5e147f`, and `node tools/checks.mjs --strict` printed **38 passed, 0 failed, 0 skipped of 38** (148 s).
+
+| row | commit | what it shipped |
+|---|---|---|
+| aa-1-screen-size-declaration | `4c310d3` | screen size: a program declares 320x240 and gets that logical screen |
+| aa-2-image-assets-and-frames | `9de740b` (+ `56e4ccc`, `8a93a4d`) | PNG import and drawing at any size |
+| aa-3-music-and-sound-files | `de1499f` | bundled Ogg, loop, switch |
+| aa-4-save-load-and-name-entry | `10b7e78` | typed text and a small named save |
+| aa-5-key-edges-timestep-and-seeded-rng | `5cbaa76` | seed, delta and key edges |
+
+Each is `done` with its commit as `verified_commit` and the measurement above in its note. Still open: `aa-6` (pending,
+its acceptance is a sentence rather than a command) and `c2-4-register-the-export-guard` (blocked - the merge broke
+`node tools/checks.mjs --strict`, so it needs work, not a record).
+
 ## 2026-12-03 — the SDK CLI guard joins the aggregate (32 checks)
 
 **(a) `spec/sdk/cli-test.mjs` was a guard no aggregate ran.** It proved stdin/file input, one JSON
