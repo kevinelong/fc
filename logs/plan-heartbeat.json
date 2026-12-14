@@ -1,9 +1,9 @@
 {
-    "task":  "the-export-normalizes-page-line-endings",
-    "branch":  "plan/the-export-normalizes-page-line-endings",
-    "tree":  "C:\\Users\\kevin\\fc-work\\the-export-normalizes-page-line-endings",
-    "started":  "2026-12-14 12:59:24",
-    "elapsed":  361,
-    "pid":  71240,
+    "task":  "c2-4-register-the-export-guard",
+    "branch":  "plan/c2-4-register-the-export-guard",
+    "tree":  "C:\\Users\\kevin\\fc-work\\c2-4-register-the-export-guard",
+    "started":  "2026-12-14 14:59:19",
+    "elapsed":  483,
+    "pid":  73488,
     "alive":  true
 }
