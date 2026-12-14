@@ -1,20 +1,20 @@
 {
-    "finished":  "2026-12-13 22:44:13",
+    "finished":  "2026-12-14 04:46:12",
     "repo":  "C:\\Users\\kevin\\fc",
     "work_root":  "C:\\Users\\kevin\\fc-work",
-    "tasks":  0,
+    "tasks":  1,
     "tests_ok":  true,
     "tests_kind":  "passed",
     "tests_exit":  0,
-    "tests_seconds":  157.3,
-    "tests_output":  "C:\\Users\\kevin\\fc\\logs\\gate-master-20261213-224135-832.txt",
+    "tests_seconds":  153.4,
+    "tests_output":  "C:\\Users\\kevin\\fc\\logs\\gate-master-20261214-044339-222.txt",
     "tests_desk_wait":  0,
-    "tests_orphans_waited":  0.1,
+    "tests_orphans_waited":  0,
     "tests_orphans_from":  null,
-    "tail":  "apid data: C:\\Users\\kevin\\AppData\\Local\\Temp\\fc-class-e2e-8zRbin (class-e2e)\napid data: C:\\Users\\kevin\\AppData\\Local\\Temp\\fc-share-e2e-jVuBie (share-e2e)\napid data: C:\\Users\\kevin\\AppData\\Local\\Temp\\fc-api-e2e-iVEPZO (api-e2e)\napid data: C:\\Users\\kevin\\AppData\\Local\\Temp\\fc-app-api-e2e-1itfhU (app-api-e2e)\n\n38 passed ┬╖ 0 failed ┬╖ 0 skipped of 38",
-    "ledger":  27,
+    "tail":  "apid data: C:\\Users\\kevin\\AppData\\Local\\Temp\\fc-class-e2e-gnz2uM (class-e2e)\napid data: C:\\Users\\kevin\\AppData\\Local\\Temp\\fc-share-e2e-x52ZFF (share-e2e)\napid data: C:\\Users\\kevin\\AppData\\Local\\Temp\\fc-api-e2e-inFcwT (api-e2e)\napid data: C:\\Users\\kevin\\AppData\\Local\\Temp\\fc-app-api-e2e-zqMtqe (app-api-e2e)\n\n38 passed ┬╖ 0 failed ┬╖ 0 skipped of 38",
+    "ledger":  29,
     "kept_trees":  [
-                       "C:\\Users\\kevin\\fc-work\\c2-4-register-the-export-guard"
+
                    ],
     "refused":  [
 
