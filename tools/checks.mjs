@@ -87,6 +87,13 @@ const CHECKS = [
   // execution - so a regression here is the one a user meets first. Registered, not restated -
   // one entry, the guard's own summary, and a floor so a silent or 0/0 run fails here too.
   { name: 'sdk-mcp', cwd: ROOT, run: 'node spec/sdk/mcp-test.mjs', min: 52, expect: same(`mcp: (\\d+)/\\1 checks pass`) },
+  // And the export guard: spec/sdk/export-test.mjs (26 checks, C2.4) landed from a row declared as
+  // sdk/ + spec/sdk/ only, so nothing but a person typing its path ran it. Half its acceptance is
+  // a browser fact (two headless Chrome opens with the network offline and DNS dead), so the
+  // entry declares Chrome - the guard itself exits 2 without one rather than passing on half a
+  // measurement. Registered, not restated - one entry, the guard's own summary, and a floor so a
+  // silent or 0/0 run fails here too.
+  { name: 'sdk-export', cwd: ROOT, run: 'node spec/sdk/export-test.mjs', min: 26, needs: ['chrome'], expect: same(`export: (\\d+)/\\1 checks pass`) },
   // The WASM ABI doc drifted from the core once (a binary buffer it never emitted), and both
   // sides are machine-readable — the emitted `op` set and the exports the host calls — so the
   // mismatch is checked rather than trusted.
