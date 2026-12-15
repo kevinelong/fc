@@ -229,3 +229,6 @@ tree settled: the-export-guard-row-names-a-base-failing-gate was read 2 time(s) 
 exit=1 minutes=6
 measured: the-export-guard-row-names-a-base-failing-gate ran 331.5 s - the ledger records 5.53 minute(s), minutes_source=measured
 bookkeeping: committed logs/brief-the-export-guard-row-names-a-base-failing-gate-20261215-004435.md, logs/plan-20261215-004433-the-export-guard-row-names-a-base-failing-gate.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured the-export-guard-row-names-a-base-failing-gate)'
+bookkeeping: committed logs/gate-the-export-guard-row-names-a-base-failing-gate-20261215-005008-958.txt, logs/plan-20261215-004433-the-export-guard-row-names-a-base-failing-gate.log as 'plan: bookkeeping (before merging the-export-guard-row-names-a-base-failing-gate)'
+installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
+row: the-export-guard-row-names-a-base-failing-gate is done at cd6aa4670, the commit main carries - the status and its evidence in one write
