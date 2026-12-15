@@ -4,8 +4,13 @@ Task: the-export-guard-row-names-a-base-failing-gate
 Started: 2026-12-15 00:44
 
 ## What this turn changed
+- docs/rows/c2-4-register-the-export-guard.json: acceptance now starts with `node tools/gate-sdk-export.mjs`; kept the tools/checks.mjs and sdk-export prose; no other field changed.
+- docs/evidence/the-export-guard-row-names-a-base-failing-gate.md: recorded pre/post gate output.
 
 ## What was measured
+- node tools/gate-sdk-export-row.mjs at base: exit 1 (does not start with node tools/gate-sdk-export.mjs).
+- node tools/gate-sdk-export-row.mjs after edit: OK, exit 0.
+- git diff on the c2-4 row: acceptance line only; JSON parses.
 
 ## Not done, and why
 
