@@ -1,0 +1,9 @@
+preflight: the-export-guard-row-names-a-base-failing-gate
+decided: 2026-12-15 00:32:30
+command: node tools/gate-sdk-export-row.mjs
+worktree: C:\Users\kevin\AppData\Local\plan-loop\preflight\plan-preflight-the-export-guard-row-names-a-base-failing-gate-fbb64a04 (base 63e90b1b48f92dd5d695d9205050ec712befc478 from main)
+exit: 1
+first failing line: gate-sdk-export-row: c2-4 acceptance does not start with node tools/gate-sdk-export.mjs
+output:
+gate-sdk-export-row: c2-4 acceptance does not start with node tools/gate-sdk-export.mjs
+
