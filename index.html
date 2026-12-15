@@ -8473,21 +8473,100 @@ function fcTpArrRemove(target, value, ctx) {
   // Build a standalone, runnable HTML from the JS transpile + the fc-runtime shim.
   function buildExportHtml(){
     var ed = document.getElementById('editor'); var src = ed ? ed.value : '';
-    var js; try { js = fcTranspile(parse(src), 'js'); } catch (e) { return null; }
+    var program, js;
+    try { program = parse(src); js = fcTranspile(program, 'js'); } catch (e) { return null; }
     // Top-level state → globals so the shim's run_game can read `mode` for screen
     // dispatch. Only column-0 (top-level) let/const; nested declarations untouched.
     js = js.replace(/^(let|const) /gm, 'var ');
     var shimEl = document.getElementById('fc-runtime-src'); if (!shimEl) return null;
     var shim = shimEl.textContent;
     var esc = function(s){ return String(s).replace(/<\/script>/gi, '<\\/script>'); };
-    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
+    // Carry the program's own declarations into the exported page: imported art
+    // (`image "x" is "data:..."`), audio files (`music` / `sample`), the declared
+    // logical screen, and a seed. These are the pieces the transpiler mirrors as
+    // comments; the standalone runtime needs the real bytes and layout.
+    var assets = { width: 0, height: 0, seed: false, images: [], audio: [] };
+    (function walk(list) {
+      if (!Array.isArray(list)) return;
+      for (var i = 0; i < list.length; i++) {
+        var n = list[i]; if (!n || typeof n !== 'object') continue;
+        if (n.type === 'screen_size') { assets.width = n.width || 0; assets.height = n.height || 0; }
+        else if (n.type === 'def_image') assets.images.push({ name: n.name, src: n.src || '' });
+        else if (n.type === 'def_audio') assets.audio.push({ kind: n.kind, name: n.name, src: n.src || '' });
+        else if (n.type === 'seed') assets.seed = true;
+        for (var k in n) {
+          if (k === 'type' || k === 'lineNum') continue;
+          var v = n[k];
+          if (Array.isArray(v)) walk(v);
+          else if (v && typeof v === 'object' && v.type) walk([v]);
+        }
+      }
+    })(program);
+    var hasAssets = assets.images.length > 0 || assets.audio.length > 0;
+    var hasBoot = hasAssets || assets.width > 0 || assets.height > 0 || assets.seed;
+    var head = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n'
       + '<meta name="viewport" content="width=device-width,initial-scale=1">\n<title>fc game</title>\n'
       + '<style>html,body{margin:0;height:100%;background:#0b0b0b;display:flex;align-items:center;justify-content:center;'
       + 'flex-direction:column;font-family:monospace;color:#8a7340}#fcx{image-rendering:pixelated;width:384px;height:384px;'
       + 'background:#000;border:2px solid #333;border-radius:6px}.hint{margin-top:10px;font-size:12px;text-align:center}</style>\n'
       + '</head>\n<body>\n<canvas id="fcx" width="128" height="128" tabindex="0"></canvas>\n'
-      + '<div class="hint">Made with fc &middot; click the screen, then use the arrow keys &middot; a plain-JavaScript port you can edit</div>\n'
-      + '<script>\n' + esc(shim) + '\n<\/script>\n<script>\n' + esc(js) + '\n<\/script>\n</body>\n</html>\n';
+      + '<div class="hint">Made with fc &middot; click the screen, then use the arrow keys &middot; a plain-JavaScript port you can edit</div>\n';
+    if (!hasBoot) {
+      return head + '<script>\n' + esc(shim) + '\n<\/script>\n<script>\n' + esc(js) + '\n<\/script>\n</body>\n</html>\n';
+    }
+    var safeJson = function(v){ return JSON.stringify(v).replace(/</g, '\\u003c').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029'); };
+    var boot = [
+      '(function(){',
+      '  var A = ' + safeJson({ width: assets.width, height: assets.height, seed: assets.seed, images: assets.images, audio: assets.audio }) + ';',
+      '  var cv = document.getElementById("fcx");',
+      '  var ctx = cv.getContext("2d");',
+      '  var COLORS = {"black":"#000000","dark blue":"#1d2b53","dark purple":"#7e2553","dark green":"#008751","brown":"#ab5236","dark gray":"#5f574f","dark grey":"#5f574f","light gray":"#c2c3c7","light grey":"#c2c3c7","white":"#fff1e8","red":"#ff004d","orange":"#ffa300","yellow":"#ffec27","green":"#00e436","blue":"#29adff","indigo":"#83769c","pink":"#ff77a8","peach":"#ffccaa","gray":"#8e8e8e","grey":"#8e8e8e","gold":"#ffd700","cyan":"#00ffff","magenta":"#ff00ff","purple":"#9b59b6","lime":"#aaff00","sky":"#87ceeb","coral":"#ff6f61"};',
+      '  function color(c){ if(!c) return "#fff1e8"; c=String(c).toLowerCase().trim(); return COLORS[c] || (c[0]==="#"?c:"#fff1e8"); }',
+      '  var W = cv.width, H = cv.height;',
+      '  if (A.width && A.height) {',
+      '    W = A.width; H = A.height; cv.width = W; cv.height = H;',
+      '    var sc = Math.max(1, Math.min(4, Math.floor(Math.min(640 / W, 400 / H))));',
+      '    cv.style.width = (W * sc) + "px"; cv.style.height = (H * sc) + "px";',
+      '  }',
+      '  ctx.imageSmoothingEnabled = false;',
+      '  ctx.fillStyle = "#000"; ctx.fillRect(0, 0, W, H);',
+      '  window.clear_screen = function(c){ ctx.fillStyle = color(c); ctx.fillRect(0, 0, W, H); };',
+      '  if (A.seed) window.seed = function(n){ var a = Math.trunc(Number(n)) >>> 0; Math.random = function(){ a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };',
+      '  var IMG = {}, TINT = {};',
+      '  function decImg(src){ return new Promise(function(done){ var im = new Image(); im.onload = function(){ done(im); }; im.onerror = function(){ done(null); }; im.src = /^data:/i.test(src) ? src : ("data:image/png;base64," + src); }); }',
+      '  function tinted(name, col){ var key = name + "|" + col; if (TINT[key]) return TINT[key]; var img = IMG[name]; if (!img) return null; var c = document.createElement("canvas"); c.width = img.width; c.height = img.height; var g = c.getContext("2d"); g.drawImage(img, 0, 0); g.globalCompositeOperation = "multiply"; g.fillStyle = color(col); g.fillRect(0, 0, c.width, c.height); g.globalCompositeOperation = "destination-in"; g.drawImage(img, 0, 0); TINT[key] = c; return c; }',
+      '  window.draw_image = function(name, x, y, w, h, frame, of, col, sx, sy, part){',
+      '    var img = IMG[name];',
+      '    if (!img) { ctx.fillStyle = "#000"; ctx.fillRect(x | 0, y | 0, w || 8, h || 8); return; }',
+      '    var sw, sh, ssx = 0, ssy = 0, dw, dh;',
+      '    if (part) { sw = w || 8; sh = h || sw; ssx = sx || 0; ssy = sy || 0; dw = sw; dh = sh; }',
+      '    else { var count = Math.max(1, Math.floor(of || 1)); sw = img.width / count; sh = img.height; var idx = Math.min(count, Math.max(1, Math.round(frame || 1))) - 1; ssx = idx * sw; ssy = 0; dw = w || sw; dh = h || sh; }',
+      '    var source = col ? (tinted(name, col) || img) : img;',
+      '    ctx.imageSmoothingEnabled = false;',
+      '    ctx.drawImage(source, ssx, ssy, sw, sh, x, y, dw, dh);',
+      '  };',
+      '  var AC = null, MASTER = null, MUSIC = null, CURRENT = null, BUF = {};',
+      '  window.fcAudioLog = window.fcAudioLog || [];',
+      '  function audioCtx(){ try { if (AC) return AC; var C = window.AudioContext || window.webkitAudioContext; if (!C) return null; AC = new C(); MASTER = AC.createGain(); MASTER.gain.value = 0.35; MASTER.connect(AC.destination); return AC; } catch (_) { return null; } }',
+      '  function audioBytes(src){ var b = atob(String(src).split(",").pop()); var u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u.buffer; }',
+      '  function decAudio(src){ return new Promise(function(done){ var ac = audioCtx(); if (!ac) return done(null); try { var p = ac.decodeAudioData(audioBytes(src), function(buf){ done(buf); }, function(){ done(null); }); if (p && p.then) p.then(function(buf){ done(buf); }, function(){ done(null); }); } catch (_) { done(null); } }); }',
+      '  function beep(f, d){ try { var ac = audioCtx(); if (!ac) return; var o = ac.createOscillator(), g = ac.createGain(); o.type = "square"; o.frequency.value = f || 440; o.connect(g); g.connect(MASTER); g.gain.value = 0.04; o.start(); o.stop(ac.currentTime + (d || 0.06)); } catch (_) {} }',
+      '  window.play_sound = function(name){ var n = String(name || "").toLowerCase(); if (BUF[n]) { var ac = audioCtx(); if (!ac) return; try { var s = ac.createBufferSource(); s.buffer = BUF[n]; s.connect(MASTER); s.start(0); window.fcAudioLog.push("sound:" + n); } catch (_) {} return; } beep(660, 0.05); };',
+      '  window.stop_music = function(){ if (MUSIC) { try { MUSIC.stop(); } catch (_) {} MUSIC = null; } CURRENT = null; };',
+      '  window.play_music = function(name){ var n = String(name || "theme").toLowerCase(); var ac = audioCtx(); if (!ac) return; if (CURRENT === n) return; window.stop_music(); if (BUF[n]) { try { var s = ac.createBufferSource(); s.buffer = BUF[n]; s.loop = true; s.connect(MASTER); s.start(0); MUSIC = s; CURRENT = n; window.fcAudioLog.push("music:" + n); } catch (_) {} } else { CURRENT = n; } };',
+      '  var LOAD = [];',
+      '  A.images.forEach(function(d){ LOAD.push(decImg(d.src).then(function(im){ if (im) IMG[d.name] = im; })); });',
+      '  A.audio.forEach(function(d){ LOAD.push(decAudio(d.src).then(function(buf){ if (buf) BUF[String(d.name).toLowerCase()] = buf; })); });'
+    ];
+    if (hasAssets) {
+      boot.push('  function runProgram(){ (0, eval)(__fcProgram); }');
+      boot.push('  Promise.all(LOAD).then(runProgram);');
+    }
+    boot.push('})();');
+    var script = hasAssets
+      ? 'var __fcProgram = ' + safeJson(js) + ';\n' + boot.join('\n')
+      : boot.join('\n') + '\n' + js;
+    return head + '<script>\n' + esc(shim) + '\n<\/script>\n<script>\n' + esc(script) + '\n<\/script>\n</body>\n</html>\n';
   }
   function withUrl(fn){ var html = buildExportHtml(); if (!html) { alert("Couldn't build a runnable version of this program yet."); return; }
     var url = URL.createObjectURL(new Blob([html], { type:'text/html' })); fn(url); setTimeout(function(){ URL.revokeObjectURL(url); }, 30000); }
