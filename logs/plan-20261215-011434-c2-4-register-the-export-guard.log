@@ -1,0 +1,2 @@
+task c2-4-register-the-export-guard: Register the export guard in the aggregate
+engine=omp model=config-default thinking=high budget=25m row=c2-4-register-the-export-guard
