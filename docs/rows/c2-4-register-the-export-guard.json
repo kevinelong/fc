@@ -1,7 +1,7 @@
 {
   "id": "c2-4-register-the-export-guard",
   "title": "Register the export guard in the aggregate",
-  "acceptance": "`node spec/sdk/export-test.mjs` passes alone (26/26, exit 0, with Chrome present); one entry is added to `tools/checks.mjs` with `needs: ['chrome']` whose summary regex matches `export: N/N checks pass` with a minimum of 26; `node tools/checks.mjs --only sdk-export` reports it ok on a machine with Chrome and SKIP naming chrome on one without; a deliberately wrong pinned `htmlSha256` in `spec/sdk/export-goldens.json` makes that entry red.",
+  "acceptance": "`node tools/gate-sdk-export.mjs` exits 0 (it exits 1 at base: no sdk-export entry in `tools/checks.mjs`); one entry is added to `tools/checks.mjs` with `needs: ['chrome']` whose summary regex matches `export: N/N checks pass` with a minimum of 26; `node tools/checks.mjs --only sdk-export` reports it ok on a machine with Chrome and SKIP naming chrome on one without; a deliberately wrong pinned `htmlSha256` in `spec/sdk/export-goldens.json` makes that entry red.",
   "files": [
     "tools\\checks.mjs"
   ],
