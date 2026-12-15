@@ -1,9 +1,9 @@
 {
-    "task":  "the-export-guard-row-names-a-base-failing-gate",
-    "branch":  "plan/the-export-guard-row-names-a-base-failing-gate",
-    "tree":  "C:\\Users\\kevin\\fc-work\\the-export-guard-row-names-a-base-failing-gate",
-    "started":  "2026-12-15 00:44:35",
-    "elapsed":  331,
-    "pid":  68540,
+    "task":  "c2-4-register-the-export-guard",
+    "branch":  "plan/c2-4-register-the-export-guard",
+    "tree":  "C:\\Users\\kevin\\fc-work\\c2-4-register-the-export-guard",
+    "started":  "2026-12-15 01:14:36",
+    "elapsed":  361,
+    "pid":  35176,
     "alive":  true
 }
