@@ -1,0 +1,14 @@
+{
+  "id": "the-export-guard-row-names-a-base-failing-gate",
+  "title": "The c2-4 export-guard row names a gate that fails at base, not the green export-test",
+  "acceptance": "`node tools/gate-sdk-export-row.mjs` exits 0 (it exits 1 at base: the c2-4 row still names node spec/sdk/export-test.mjs, which exits 0 at base); docs/rows/c2-4-register-the-export-guard.json acceptance starts with `node tools/gate-sdk-export.mjs` and keeps its tools/checks.mjs and sdk-export prose; no other field changes.",
+  "note": "Queued by manager cycle 2026-12-15 00:35. The c2-4 block (node tools/checks.mjs --strict failed) was a checker defect in spec/sdk/export-test.mjs (raw CRLF mirror compared against the LF-normalized page region), fixed on fc main in d80c58d: export-test is 26/26 exit 0 at base. That leaves c2-4's own acceptance command passing at base, the refused shape (Q54) - the driver cannot tell fixed from unfixed. tools/gate-sdk-export.mjs is authored on trunk as the row's base-failing gate: it exits 1 at base (no sdk-export entry in tools/checks.mjs) and exits 0 on a branch carrying the entry with export-test 26/26. This repair edits only the c2-4 row's acceptance. The row's branch plan/c2-4-register-the-export-guard (c6e1807) predates d80c58d; leave it untouched.",
+  "files": [
+    "docs\\rows\\c2-4-register-the-export-guard.json"
+  ],
+  "kind": "fix",
+  "size": "small",
+  "budget": 20,
+  "origin": "manager",
+  "depends_on": []
+}
