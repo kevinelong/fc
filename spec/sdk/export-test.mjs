@@ -302,7 +302,12 @@ check('surface', 'the result records the source and runtime identities', () => {
 // 2. the wrapper is the page's exporter
 // ---------------------------------------------------------------------------
 check('shipped', 'the page transpiler is the cited mirror byte for byte', () => {
-  const mirror = fs.readFileSync(MIRROR, 'utf8');
+  // REGIONS.transpiler comes from the page normalized to LF (pageRegions), so normalize the
+  // mirror the same way: git stores LF and a Windows checkout writes CRLF, and
+  // transpile-embed-check.mjs (the rule's owner) ignores line endings for the same reason.
+  // Measured 2026-12-15: raw CRLF mirror vs LF page failed this check on a CRLF worktree while
+  // transpile-embed-check passed; normalized, 26/26 pass.
+  const mirror = fs.readFileSync(MIRROR, 'utf8').replace(/\r\n/g, '\n');
   const t0 = mirror.indexOf('// <FC-TRANSPILE-BEGIN>');
   const t1 = mirror.indexOf('// <FC-TRANSPILE-END>', t0);
   assert(t0 >= 0 && t1 > t0, 'the mirror has no FC-TRANSPILE region');
