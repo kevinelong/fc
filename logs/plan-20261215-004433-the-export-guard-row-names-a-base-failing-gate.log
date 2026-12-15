@@ -232,3 +232,4 @@ bookkeeping: committed logs/brief-the-export-guard-row-names-a-base-failing-gate
 bookkeeping: committed logs/gate-the-export-guard-row-names-a-base-failing-gate-20261215-005008-958.txt, logs/plan-20261215-004433-the-export-guard-row-names-a-base-failing-gate.log as 'plan: bookkeeping (before merging the-export-guard-row-names-a-base-failing-gate)'
 installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
 row: the-export-guard-row-names-a-base-failing-gate is done at cd6aa4670, the commit main carries - the status and its evidence in one write
+bookkeeping: committed logs/gate-the-export-guard-row-names-a-base-failing-gate-merged-20261215-005246-780.txt, logs/plan-20261215-004433-the-export-guard-row-names-a-base-failing-gate.log as 'plan: bookkeeping (done the-export-guard-row-names-a-base-failing-gate at cd6aa4670, runner 65dd5f10e)'
