@@ -228,3 +228,4 @@ tree settled: the-export-guard-row-names-a-base-failing-gate was read 2 time(s) 
 [6A[4L[38;2;127;148;135m[3mGÇ+ recap: Fixed the c2-4 row's acceptance to start with the base-failing node[0m[K[B[3;38;2;127;148;135mtools/gate-sdk-export.mjs, verified the gate exits 0, and committed 2ec806a with[0m[B[3;38;2;127;148;135mevidence. Next: the driver merges the branch.[23m[39m[0m[K[?7h[4B[4G[?25h
 exit=1 minutes=6
 measured: the-export-guard-row-names-a-base-failing-gate ran 331.5 s - the ledger records 5.53 minute(s), minutes_source=measured
+bookkeeping: committed logs/brief-the-export-guard-row-names-a-base-failing-gate-20261215-004435.md, logs/plan-20261215-004433-the-export-guard-row-names-a-base-failing-gate.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured the-export-guard-row-names-a-base-failing-gate)'
