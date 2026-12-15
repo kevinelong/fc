@@ -1,0 +1,2 @@
+task the-export-guard-row-names-a-base-failing-gate: The c2-4 export-guard row names a gate that fails at base, not the green export-test
+engine=omp model=config-default thinking=high budget=20m row=the-export-guard-row-names-a-base-failing-gate

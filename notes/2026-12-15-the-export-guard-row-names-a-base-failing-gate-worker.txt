@@ -1,0 +1,12 @@
+# The c2-4 export-guard row names a gate that fails at base, not the green export-test - the-export-guard-row-names-a-base-failing-gate
+
+Task: the-export-guard-row-names-a-base-failing-gate
+Started: 2026-12-15 00:44
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
