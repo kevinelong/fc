@@ -5,8 +5,33 @@ Started: 2026-12-15 01:14
 
 ## What this turn changed
 
+- tools/checks.mjs: one new `sdk-export` entry after `sdk-mcp` - runs
+  `node spec/sdk/export-test.mjs`, `min: 26`, `needs: ['chrome']`, summary regex
+  `export: (\d+)/\1 checks pass`. No second guard written.
+- docs/evidence/c2-4-register-the-export-guard.md: the measurements below.
+
 ## What was measured
+
+- Base: `node tools/gate-sdk-export.mjs` -> exit 1, "tools/checks.mjs has no
+  sdk-export entry ... min 26 and needs chrome".
+- After edit: `node tools/gate-sdk-export.mjs` -> exit 0, `gate-sdk-export: OK`,
+  `export: 26/26 checks pass`.
+- `node tools/checks.mjs --only sdk-export` -> `sdk-export ok 4.0s`,
+  1 passed / 0 failed, exit 0.
+- SKIP proof: preload made `findChrome()` see no browser; entry reported
+  `sdk-export skip  needs chrome` (1 skipped, exit 0).
+- Red proof: first pinned `htmlSha256` in spec/sdk/export-goldens.json zeroed; entry
+  reported `sdk-export FAIL exit 1`, `export: 25/26 checks pass`, `FAIL pin/both
+  pinned examples ... html hash moved`. Restored byte-for-byte; re-ran green.
 
 ## Not done, and why
 
+- docs/RESUME.md and docs/LINEAGE-PLAN.md named in the brief do not exist in this
+  repository. Nothing to read; row file used instead.
+- No version bump: this repo states no version and the brief forbids inventing one.
+- Row status left alone; the driver records done after merge.
+
 ## What is now fragile
+
+- The 26 case floor is pinned in tools/checks.mjs. If export-test.mjs legitimately
+  drops below 26 the entry goes red; growing passes.
