@@ -316,3 +316,4 @@ measured: c2-4-register-the-export-guard - kept, because it already records 3.54
 bookkeeping: committed logs/brief-c2-4-register-the-export-guard-20261215-011436.md, logs/gate-c2-4-register-the-export-guard-20261215-012040-328.txt, logs/plan-20261215-011434-c2-4-register-the-export-guard.log, logs/plan-heartbeat.json as 'plan: bookkeeping (before merging c2-4-register-the-export-guard)'
 installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
 row: c2-4-register-the-export-guard is done at 4884139cc, the commit main carries - the status and its evidence in one write
+bookkeeping: committed logs/gate-c2-4-register-the-export-guard-merged-20261215-012323-288.txt, logs/plan-20261215-011434-c2-4-register-the-export-guard.log as 'plan: bookkeeping (done c2-4-register-the-export-guard at 4884139cc, runner 65dd5f10e)'
