@@ -244,3 +244,4 @@ measured: aa-7-register-aa6-parity - kept, because it already records 6.53 minut
 bookkeeping: committed logs/brief-aa-7-register-aa6-parity-20261216-125920.md, logs/gate-aa-7-register-aa6-parity-20261216-130523-119.txt, logs/plan-20261216-125917-aa-7-register-aa6-parity.log, logs/plan-heartbeat.json as 'plan: bookkeeping (before merging aa-7-register-aa6-parity)'
 installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
 row: aa-7-register-aa6-parity is done at d6917bb5b, the commit main carries - the status and its evidence in one write
+bookkeeping: committed logs/gate-aa-7-register-aa6-parity-merged-20261216-130759-656.txt, logs/plan-20261216-125917-aa-7-register-aa6-parity.log as 'plan: bookkeeping (done aa-7-register-aa6-parity at d6917bb5b, runner e0fed912d)'

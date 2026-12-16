@@ -1,20 +1,20 @@
 {
-    "finished":  "2026-12-16 12:41:02",
+    "finished":  "2026-12-16 13:13:16",
     "repo":  "C:\\Users\\kevin\\fc",
     "work_root":  "C:\\Users\\kevin\\fc-work",
-    "tasks":  0,
+    "tasks":  1,
     "tests_ok":  true,
     "tests_kind":  "passed",
     "tests_exit":  0,
-    "tests_seconds":  152.4,
-    "tests_output":  "C:\\Users\\kevin\\fc\\logs\\gate-master-20261216-123830-129.txt",
+    "tests_seconds":  155.1,
+    "tests_output":  "C:\\Users\\kevin\\fc\\logs\\gate-master-20261216-131040-920.txt",
     "tests_desk_wait":  0,
     "tests_orphans_waited":  0,
     "tests_orphans_from":  null,
-    "tail":  "apid data: C:\\Users\\kevin\\AppData\\Local\\Temp\\fc-class-e2e-FXMoa1 (class-e2e)\napid data: C:\\Users\\kevin\\AppData\\Local\\Temp\\fc-share-e2e-o4BlpZ (share-e2e)\napid data: C:\\Users\\kevin\\AppData\\Local\\Temp\\fc-api-e2e-5AeL0q (api-e2e)\napid data: C:\\Users\\kevin\\AppData\\Local\\Temp\\fc-app-api-e2e-RG0dW2 (app-api-e2e)\n\n39 passed ┬╖ 0 failed ┬╖ 0 skipped of 39",
+    "tail":  "apid data: C:\\Users\\kevin\\AppData\\Local\\Temp\\fc-class-e2e-D7KAHr (class-e2e)\napid data: C:\\Users\\kevin\\AppData\\Local\\Temp\\fc-share-e2e-mbfYg1 (share-e2e)\napid data: C:\\Users\\kevin\\AppData\\Local\\Temp\\fc-api-e2e-MGgGlI (api-e2e)\napid data: C:\\Users\\kevin\\AppData\\Local\\Temp\\fc-app-api-e2e-owu204 (app-api-e2e)\n\n40 passed ┬╖ 0 failed ┬╖ 0 skipped of 40",
     "ledger":  31,
     "kept_trees":  [
-                       "C:\\Users\\kevin\\fc-work\\aa-7-register-aa6-parity"
+
                    ],
     "refused":  [
 
