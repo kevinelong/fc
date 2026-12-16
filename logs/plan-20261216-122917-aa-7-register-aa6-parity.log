@@ -1,0 +1,2 @@
+task aa-7-register-aa6-parity: AA7. Register the AA6 parity guard in the aggregate checks
+engine=omp model=config-default thinking=high budget=15m row=aa-7-register-aa6-parity

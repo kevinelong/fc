@@ -1,0 +1,12 @@
+# AA7. Register the AA6 parity guard in the aggregate checks - aa-7-register-aa6-parity
+
+Task: aa-7-register-aa6-parity
+Started: 2026-12-16 12:29
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
