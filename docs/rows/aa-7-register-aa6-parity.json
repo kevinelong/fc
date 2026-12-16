@@ -1,0 +1,12 @@
+{
+  "id": "aa-7-register-aa6-parity",
+  "title": "AA7. Register the AA6 parity guard in the aggregate checks",
+  "acceptance": "node tools/gate-aa6-register.mjs must exit 0: one entry is added to tools/checks.mjs with name 'aa6-parity', run 'node tools/aa6-parity.mjs', min 14, and needs ['chrome']; `node tools/checks.mjs --only aa6-parity` reports it ok on a machine with Chrome and SKIP naming chrome on one without; tools/aa6-parity.mjs reports 14/14 checks pass",
+  "note": "Discovered 2026-12-16 while closing aa-6-export-with-assets-and-parity: tools/aa6-parity.mjs exists and passes 14/14, but tools/checks.mjs has no aa6-parity entry, so the default aggregate and --strict never run it - the same dead-guard gap the c1-4/c2-1/c2-2/c2-3/c2-4 register rows closed for the SDK guards. This row only adds the checks.mjs entry and proves it through the aggregate; it writes no new guard.",
+  "files": ["tools/checks.mjs", "tools/gate-aa6-register.mjs"],
+  "kind": "fix",
+  "size": "small",
+  "budget": 15,
+  "origin": "manager",
+  "position": 31
+}
