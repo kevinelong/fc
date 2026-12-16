@@ -34,7 +34,21 @@ import { exportHtml } from '../sdk/index.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FIXTURE = path.join(ROOT, 'tools', 'aa-parity', 'alien-alley-slice.fc');
 const SHOT_OUT = path.join(ROOT, 'tools', 'aa-parity', 'alien-alley-slice.png');
-const AA_HOME = process.env.AA_HOME || path.resolve(ROOT, '..', 'aa');
+// The reference captures live beside the main checkout (<hw>/aa). A plan worktree
+// sits under <repo>-work/<row>, so ROOT/.. is not <hw> there; walk up from ROOT's
+// parent until a sibling `aa` directory is found.
+function findAaHome(root) {
+  let dir = path.resolve(root, '..');
+  for (let i = 0; i < 4; i++) {
+    const candidate = path.join(dir, 'aa');
+    if (fs.existsSync(candidate)) return candidate;
+    const up = path.resolve(dir, '..');
+    if (up === dir) break;
+    dir = up;
+  }
+  return path.resolve(root, '..', 'aa');
+}
+const AA_HOME = process.env.AA_HOME || findAaHome(ROOT);
 const { findChrome } = createRequire(import.meta.url)('./chrome-path.cjs');
 const CHROME = process.env.CHROME || findChrome();
 
