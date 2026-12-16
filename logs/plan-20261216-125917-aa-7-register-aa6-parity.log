@@ -241,3 +241,6 @@ tree settled: aa-7-register-aa6-parity was read 2 time(s) over 570 ms and gave t
 [6A[4L[38;2;127;148;135m[3mGÇ+ recap: Registered the aa6-parity guard in tools/checks.mjs and committed on[0m[K[B[3;38;2;127;148;135mbranch plan/aa-7-register-aa6-parity; gate and aggregate checks pass, status[0m[K[B[3;38;2;127;148;135mrecorded. Next: driver merges the branch.[23m[39m[0m[K[?7h[4B[4G[?25h
 exit=1 minutes=6
 measured: aa-7-register-aa6-parity - kept, because it already records 6.53 minute(s) measured; this round's 361.4 s is not recorded (the first measurement stands)
+bookkeeping: committed logs/brief-aa-7-register-aa6-parity-20261216-125920.md, logs/gate-aa-7-register-aa6-parity-20261216-130523-119.txt, logs/plan-20261216-125917-aa-7-register-aa6-parity.log, logs/plan-heartbeat.json as 'plan: bookkeeping (before merging aa-7-register-aa6-parity)'
+installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
+row: aa-7-register-aa6-parity is done at d6917bb5b, the commit main carries - the status and its evidence in one write
