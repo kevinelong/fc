@@ -94,6 +94,13 @@ const CHECKS = [
   // measurement. Registered, not restated - one entry, the guard's own summary, and a floor so a
   // silent or 0/0 run fails here too.
   { name: 'sdk-export', cwd: ROOT, run: 'node spec/sdk/export-test.mjs', min: 26, needs: ['chrome'], expect: same(`export: (\\d+)/\\1 checks pass`) },
+  // The AA6 acceptance guard (export with assets and first-frame parity) landed from a row
+  // declared as the export/manual paths only, so nothing but a person typing its path ran it.
+  // Registered, not restated - one entry, the guard's own summary (including the 8 measured
+  // 1994/port capture comparisons), and a floor so a silent or 0/0 run fails here too. It is a
+  // browser measurement (exported page and editor page opened headless offline), so the entry
+  // declares Chrome - the guard exits 2 without one rather than passing on half a measurement.
+  { name: 'aa6-parity', cwd: ROOT, run: 'node tools/aa6-parity.mjs', min: 14, needs: ['chrome'], expect: same(`aa6-parity: (\\d+)/\\1 checks pass`) },
   // The WASM ABI doc drifted from the core once (a binary buffer it never emitted), and both
   // sides are machine-readable — the emitted `op` set and the exports the host calls — so the
   // mismatch is checked rather than trusted.

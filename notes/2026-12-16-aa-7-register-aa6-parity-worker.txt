@@ -5,8 +5,26 @@ Started: 2026-12-16 12:29
 
 ## What this turn changed
 
+- `tools/checks.mjs`: added one entry after `sdk-export`:
+  `{ name: 'aa6-parity', cwd: ROOT, run: 'node tools/aa6-parity.mjs', min: 14, needs: ['chrome'], expect: same(\`aa6-parity: (\\d+)/\\1 checks pass\`) }`,
+  with a comment recording why (the guard landed from a row that never registered it).
+- `docs/evidence/aa-7-register-aa6-parity.md`: the evidence for the four acceptance points.
+- No new guard, no version, no other declared file changed.
+
 ## What was measured
+
+- Base: `node tools/gate-aa6-register.mjs` -> exit 1, "no aa6-parity entry ... min 14 and needs chrome".
+- After edit: `node tools/gate-aa6-register.mjs` -> `aa6-parity: 14/14 checks pass`, `gate-aa6-register: OK`, exit 0.
+- `node tools/checks.mjs --only aa6-parity` -> `aa6-parity ok 3.2s`, 1 passed, exit 0; `--list` shows `aa6-parity chrome`.
+- Without Chrome (throwaway preload making `findChrome()` return null): `aa6-parity skip needs chrome`, exit 0.
+- `node tools/aa6-parity.mjs` reported 14/14 checks pass (1 export, 1 assets, 1 browser, 2 parity, 1 audio, 8 capture).
 
 ## Not done, and why
 
+- No bare `node tools/checks.mjs` run (one appended entry; entry proven via --only).
+- No merge/push/version bump.
+
 ## What is now fragile
+
+- Floor 14 is a floor, not equality; the expect regex is anchored on `aa6-parity: `.
+- Entry declares only `chrome`; `playwright-core` is also required for a PASS (absent -> exit 2 -> FAIL, not SKIP).
