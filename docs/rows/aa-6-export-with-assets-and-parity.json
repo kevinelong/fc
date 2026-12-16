@@ -1,7 +1,7 @@
 {
     "id": "aa-6-export-with-assets-and-parity",
     "title": "AA6. Export one HTML with the assets, and prove it against the 1994 frames",
-    "acceptance": "The standalone export embeds the program's imported assets, opens with no server, and the exported page renders the same first frame as the in-editor run (compared by drawing hash). Acceptance for the track: an fc Alien Alley slice screenshot is compared with rust/shots and fidelity/original captures at 320x200 and the differences are listed, not waved at.",
+    "acceptance": "node tools/aa6-parity.mjs must exit 0: the standalone export embeds the program's imported assets, opens with no server, and the exported page renders the same first frame as the in-editor run (compared by drawing hash); an fc Alien Alley slice screenshot is compared with rust/shots and fidelity/original captures at 320x200 and the differences are listed, not waved at.",
     "files": [
         "index.html",
         "share/",
