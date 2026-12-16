@@ -373,3 +373,12 @@ tree settled: aa-7-register-aa6-parity was read 2 time(s) over 582 ms and gave t
 [6A[4L[38;2;127;148;135m[3mGÇ+ recap: AA7 is done: the aa6-parity guard is registered in tools/checks.mjs,[0m[K[B[3;38;2;127;148;135mall gate and aggregate checks pass, and the work is committed at 85bbe86 on[0m[K[B[3;38;2;127;148;135mplan/aa-7-register-aa6-parity with a clean tree. Next: driver merges the branch.[23m[39m[0m[?7h[4B[4G[?25h
 exit=1 minutes=7
 measured: aa-7-register-aa6-parity ran 391.7 s - the ledger records 6.53 minute(s), minutes_source=measured
+bookkeeping: committed logs/brief-aa-7-register-aa6-parity-20261216-122919.md, logs/plan-20261216-122917-aa-7-register-aa6-parity.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured aa-7-register-aa6-parity)'
+test in the task tree: 'node tools/checks.mjs --strict' failed - exit 1 after 156.5 s, 52 line(s); its last lines:
+apid data: C:\Users\kevin\AppData\Local\Temp\fc-class-e2e-DCkODY (class-e2e)
+apid data: C:\Users\kevin\AppData\Local\Temp\fc-share-e2e-xsBGug (share-e2e)
+apid data: C:\Users\kevin\AppData\Local\Temp\fc-api-e2e-Zqto5i (api-e2e)
+apid data: C:\Users\kevin\AppData\Local\Temp\fc-app-api-e2e-CfWTyG (app-api-e2e)
+
+39 passed -+ 1 failed -+ 0 skipped of 40
+full output: C:\Users\kevin\fc\logs\gate-aa-7-register-aa6-parity-20261216-123553-200.txt
