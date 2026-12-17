@@ -114,6 +114,18 @@ body.true-subpixel #subpixels { display: none; }
 body.reduce-motion canvas { filter: none; }
 body.reduce-motion #subpixels, body.reduce-motion #scanlines { display: none; }
 body.reduce-motion * { animation: none !important; transition: none !important; }
+/* Optional CRT phosphor bleed (off by default so the shipped pixels and every
+   visual golden stay unchanged): the picture is blurred at display resolution
+   into the scanline gaps through an offscreen canvas, then composited back
+   under the scanline mask, which is drawn after the blur. */
+#phosphor-bleed {
+  position: absolute; inset: 0;
+  pointer-events: none;
+  display: none;
+  image-rendering: pixelated;
+}
+body.phosphor-bleed #phosphor-bleed { display: block; }
+body.reduce-motion #phosphor-bleed { display: none !important; }
 /* Optional CRT barrel distortion (off by default so the shipped pixels and every
    visual golden stay unchanged): curve the tube glass outward with rounded corners,
    a slight perspective taper and an inset glass-edge shadow. */
@@ -480,6 +492,7 @@ body.touch.playing #back-btn {
     <div id="screen-frame">
       <canvas id="screen" width="128" height="128" tabindex="0" role="img" aria-label="game screen — click or focus it, then use the arrow keys or the on-screen pad to play"></canvas>
       <canvas id="display" width="384" height="384" aria-hidden="true" style="display:none"></canvas>
+      <canvas id="phosphor-bleed" aria-hidden="true" style="display:none"></canvas>
       <div id="subpixels"></div>
       <div id="scanlines"></div>
       <div id="crt-noise" aria-hidden="true"></div>
@@ -710,7 +723,7 @@ body.touch.playing #back-btn {
     <div style="color:#8a7340;font-size:12px;margin:2px 0 16px">These are saved to this device (and your account, if signed in).</div>
     <div id="settings-list" style="display:flex;flex-direction:column;gap:10px"></div>
     <div id="net-stats" style="margin-top:18px;border-top:1px solid #3a2f18;padding-top:10px"><div style="color:#c8a96e;font-size:13px;letter-spacing:.06em">SAFETY-NET LOG (this device only)</div><div id="net-stats-body" style="color:#8a7340;font-size:11.5px;margin:4px 0 8px">—</div><button type="button" id="net-stats-copy" style="font:12px 'Share Tech Mono',monospace;background:#10240f;color:#9f9;border:1px solid #2c6e2c;border-radius:4px;padding:5px 10px;cursor:pointer">📋 copy net stats</button></div>
-    <div style="color:#8a7340;font-size:11.5px;margin-top:18px;border-top:1px solid #3a2f18;padding-top:10px">Colorblind-safe mode re-tunes the palette so red/green/brown stay distinct. Reduced motion turns off the CRT glow &amp; scanlines. Barrel distortion curves the CRT glass and is off by default. Animated noise adds subtle grain and flicker and is off by default.</div>
+    <div style="color:#8a7340;font-size:11.5px;margin-top:18px;border-top:1px solid #3a2f18;padding-top:10px">Colorblind-safe mode re-tunes the palette so red/green/brown stay distinct. Reduced motion turns off the CRT glow &amp; scanlines. Barrel distortion curves the CRT glass and is off by default. Animated noise adds subtle grain and flicker and is off by default. Phosphor bleed blurs colour into the scanline gaps and is off by default.</div>
   </div>
 </div>
 <div id="signin-overlay">
@@ -892,6 +905,8 @@ function resizeCanvas() {
   canvas.style.height = displayH + 'px';
   const disp = document.getElementById('display');
   if (disp) { disp.style.width = displayW + 'px'; disp.style.height = displayH + 'px'; }
+  const bl = document.getElementById('phosphor-bleed');
+  if (bl) { bl.style.width = displayW + 'px'; bl.style.height = displayH + 'px'; }
   const frame = document.getElementById('screen-frame');
   if (frame) { frame.style.width = displayW + 'px'; frame.style.height = displayH + 'px'; }
   const sl = document.getElementById('scanlines');
@@ -1051,7 +1066,7 @@ window.FC_A11Y = window.FC_A11Y || { cvd: false };
 // Accessibility settings, resolved from persisted prefs (same localStorage keys
 // STORE uses) + the OS reduced-motion preference. Applied EARLY here so the very
 // first paint already honors them (no flash); the ⚙ panel re-applies on change.
-var DISPLAY_DEFAULTS = { barrelDistortion: false, crtNoise: false };
+var DISPLAY_DEFAULTS = { barrelDistortion: false, crtNoise: false, phosphorBleed: false };
 function a11yGet(k) { try { var v = localStorage.getItem('fc:save:' + k); return v == null ? undefined : JSON.parse(v); } catch (_) { return undefined; } }
 function a11yState() {
   var osMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1060,6 +1075,8 @@ function a11yState() {
   var barrelDistortion = (barrelRaw === undefined) ? DISPLAY_DEFAULTS.barrelDistortion : barrelRaw === true;
   var noiseRaw = a11yGet('a11y:crt-noise');
   var crtNoise = (noiseRaw === undefined) ? DISPLAY_DEFAULTS.crtNoise : noiseRaw === true;
+  var phosphorRaw = a11yGet('a11y:phosphor-bleed');
+  var phosphorBleed = (phosphorRaw === undefined) ? DISPLAY_DEFAULTS.phosphorBleed : phosphorRaw === true;
   return {
     cvd: a11yGet('a11y:cvd') === true,
     motion: (m === undefined) ? !!osMotion : !!m,
@@ -1068,6 +1085,7 @@ function a11yState() {
     subpixel: a11yGet('a11y:subpixel') === true,
     barrelDistortion: barrelDistortion,
     crtNoise: crtNoise,
+    phosphorBleed: phosphorBleed,
   };
 }
 function a11yApply() {
@@ -1079,8 +1097,10 @@ function a11yApply() {
     document.body.classList.toggle('hi-contrast', s.contrast);
     document.body.classList.toggle('barrel-distortion', s.barrelDistortion);
     document.body.classList.toggle('crt-noise', s.crtNoise);
+    document.body.classList.toggle('phosphor-bleed', s.phosphorBleed && !s.motion);
   }
   if (window.FC_SUBPIXEL) { try { window.FC_SUBPIXEL.apply(); } catch (_) {} }
+  if (window.FC_PHOSPHOR) { try { window.FC_PHOSPHOR.apply(); } catch (_) {} }
   return s;
 }
 a11yApply();
@@ -7734,6 +7754,101 @@ function fcSubpixelApply() {
 }
 window.FC_SUBPIXEL = { apply: fcSubpixelApply, frame: fcSubpixelFrame, cfg: FC_SUB };
 
+// ---- Optional CRT phosphor bleed (opt-in, off by default) ------------------
+// When enabled, the page copies the CRT picture onto an offscreen canvas at
+// display resolution, runs a separable box-blur kernel over the pixels so lit
+// pixels bleed into the scanline gaps, and composites the result back onto
+// #phosphor-bleed. That canvas sits BEFORE #scanlines in the CRT container, so
+// the scanline mask is applied after the blur. Off by default so the shipped
+// pixels and every visual golden stay unchanged; reduced motion turns the pass
+// off (see fcPhosphorApply / the body.reduce-motion CSS rule).
+const FC_PHOS = { radius: 2 };
+let fcPhosCanvas = null, fcPhosCtx = null, fcPhosTmp = null, fcPhosOutCtx = null;
+let fcPhosRaf = null, fcPhosW = 0, fcPhosH = 0;
+function fcPhosphorSetup() {
+  const out = document.getElementById('phosphor-bleed'), scr = document.getElementById('screen');
+  if (!out || !scr) return false;
+  const w = Math.max(1, Math.round(parseFloat(out.style.width) || out.clientWidth || scr.width || 128));
+  const h = Math.max(1, Math.round(parseFloat(out.style.height) || out.clientHeight || scr.height || 128));
+  if (!fcPhosCanvas) {
+    fcPhosCanvas = document.createElement('canvas');
+    fcPhosCtx = fcPhosCanvas.getContext('2d', { willReadFrequently: true });
+  }
+  if (fcPhosW !== w || fcPhosH !== h) {
+    fcPhosW = w; fcPhosH = h;
+    fcPhosCanvas.width = w; fcPhosCanvas.height = h;
+    out.width = w; out.height = h;
+    fcPhosTmp = null;
+    fcPhosOutCtx = null;
+  }
+  if (!fcPhosOutCtx) fcPhosOutCtx = out.getContext('2d');
+  return !!fcPhosCtx && !!fcPhosOutCtx;
+}
+function fcPhosphorFrame() {
+  const out = document.getElementById('phosphor-bleed'), scr = document.getElementById('screen');
+  if (!out || !scr || !fcPhosphorSetup()) return;
+  const w = fcPhosW, h = fcPhosH, r = FC_PHOS.radius;
+  fcPhosCtx.imageSmoothingEnabled = false;
+  fcPhosCtx.clearRect(0, 0, w, h);
+  fcPhosCtx.drawImage(scr, 0, 0, scr.width || 128, scr.height || 128, 0, 0, w, h);
+  const img = fcPhosCtx.getImageData(0, 0, w, h);
+  const d = img.data;
+  if (!fcPhosTmp || fcPhosTmp.length !== d.length) fcPhosTmp = new Uint8ClampedArray(d.length);
+  const t = fcPhosTmp;
+  // Horizontal pass: offscreen pixels -> temporary buffer.
+  for (let y = 0; y < h; y++) {
+    const row = y * w * 4;
+    for (let x = 0; x < w; x++) {
+      const x0 = Math.max(0, x - r), x1 = Math.min(w - 1, x + r), n = x1 - x0 + 1;
+      let rr = 0, gg = 0, bb = 0, aa = 0;
+      for (let k = x0; k <= x1; k++) {
+        const i = row + k * 4;
+        rr += d[i]; gg += d[i + 1]; bb += d[i + 2]; aa += d[i + 3];
+      }
+      const o = row + x * 4;
+      t[o] = rr / n; t[o + 1] = gg / n; t[o + 2] = bb / n; t[o + 3] = aa / n;
+    }
+  }
+  // Vertical pass: temporary buffer -> blurred ImageData.
+  for (let y = 0; y < h; y++) {
+    const y0 = Math.max(0, y - r), y1 = Math.min(h - 1, y + r), n = y1 - y0 + 1;
+    for (let x = 0; x < w; x++) {
+      let rr = 0, gg = 0, bb = 0, aa = 0;
+      for (let k = y0; k <= y1; k++) {
+        const i = (k * w + x) * 4;
+        rr += t[i]; gg += t[i + 1]; bb += t[i + 2]; aa += t[i + 3];
+      }
+      const o = (y * w + x) * 4;
+      d[o] = rr / n; d[o + 1] = gg / n; d[o + 2] = bb / n; d[o + 3] = aa / n;
+    }
+  }
+  // Composite the blurred pixels; #scanlines (a later sibling) multiplies its
+  // mask over this canvas, so the scanline mask is drawn AFTER the blur.
+  fcPhosOutCtx.putImageData(img, 0, 0);
+}
+function fcPhosphorLoop() {
+  if (!document.body.classList.contains('phosphor-bleed') || document.body.classList.contains('reduce-motion')) { fcPhosRaf = null; return; }
+  fcPhosphorFrame();
+  fcPhosRaf = requestAnimationFrame(fcPhosphorLoop);
+}
+function fcPhosphorApply() {
+  const out = document.getElementById('phosphor-bleed');
+  if (!out) return;
+  const want = !!a11yState().phosphorBleed && !document.body.classList.contains('reduce-motion');
+  document.body.classList.toggle('phosphor-bleed', want);
+  if (want) {
+    if (!fcPhosphorSetup()) return;
+    out.style.display = 'block';
+    fcPhosphorFrame();
+    if (!fcPhosRaf) fcPhosRaf = requestAnimationFrame(fcPhosphorLoop);
+  } else {
+    out.style.display = 'none';
+    if (fcPhosRaf) { cancelAnimationFrame(fcPhosRaf); fcPhosRaf = null; }
+  }
+}
+window.FC_PHOSPHOR = { apply: fcPhosphorApply, frame: fcPhosphorFrame, cfg: FC_PHOS };
+if (document.body.classList.contains('phosphor-bleed')) fcPhosphorApply();
+
 window.WASMCORE = (function () {
   const KEYCODE = { up: 0, down: 1, left: 2, right: 3, space: 4, a: 5, b: 6 };
   const WASM_URL = 'spec/port/spike/target/wasm32-unknown-unknown/release/fc_spike.wasm';
@@ -8851,6 +8966,7 @@ function fcTpArrRemove(target, value, ctx) {
     { key:'a11y:subpixel',      field:'subpixel', label:'True subpixel (RGB stripes)', desc:'Draw real red/green/blue sub-pixels from the picture instead of a fixed colour fringe.' },
     { key:'a11y:barrel-distortion', field:'barrelDistortion', label:'Barrel distortion', desc:'Curve the CRT glass outward like an old tube. Off keeps the pixels straight and exact.' },
     { key:'a11y:crt-noise', field:'crtNoise', label:'Animated noise', desc:'Overlay subtle moving grain and an occasional flicker like an aging CRT. Off keeps the picture clean and exact.' },
+    { key:'a11y:phosphor-bleed', field:'phosphorBleed', label:'Phosphor bleed', desc:'Blur the picture into the scanline gaps like glowing tube phosphor, with the scanline mask applied after the blur. Off keeps the pixels clean and exact.' },
   ];
   function rerenderGame(){ try { var ed = document.getElementById('editor'); if (typeof run === 'function') run(ed ? ed.value : ''); } catch (_) {} }
   function netStatsPaint(){

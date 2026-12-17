@@ -48,7 +48,7 @@ frame animation · particles · an optional match timer · **real-time multiplay
 has 2 items, but you asked for item 5") that jump to the line · a **"see it in
 real code"** view that mirrors your program in Python, JavaScript, Lua, GDScript or C#
   — and **exports a runnable, standalone `.html`** of the JS version · **accessibility** settings (colorblind-safe palette, reduced
-  motion, high-contrast + larger text, true subpixel, and optional CRT barrel distortion and animated noise — off by default).
+  motion, high-contrast + larger text, true subpixel, and optional CRT barrel distortion, animated noise and phosphor bleed — off by default).
 
 ## Run it
 It's a **single self-contained `index.html`** — no build step. Open it directly, or
