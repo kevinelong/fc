@@ -694,6 +694,15 @@ It is the host's keyboard, so a program that reads it runs on the JavaScript ref
 arrive as themselves, one per press - a held key does not repeat, which is what makes a name field
 usable.
 
+## Saving and loading
+
+`save <value> as "key"` stores a number, string, list or object on this device; `load "key"` reads
+it back, giving `0` for a key that was never saved. The page also **checkpoints** the save map
+automatically every 5 seconds while a game runs and when the tab is hidden or closed, under the
+reserved `fc:checkpoint:` storage namespace. On the next run those keys are restored before the
+first frame, except any key with a newer explicit `save`. Choosing **+ New Game** clears the
+checkpoint so a fresh game starts empty.
+
 ## Frame time
 
 `delta` is the step between frames - **1/60 of a second**, because fc runs a fixed 60 logical frames a

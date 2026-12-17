@@ -1042,6 +1042,8 @@ function easeOf(kind, t) {
   return t;
 }
 
+function checkpointKey(name) { return 'fc:checkpoint:' + String(name); }
+
 function resolveColor(name) {
   if (!name) return cvdMap('#fff1e8');
   const n = String(name).toLowerCase().trim();
@@ -1961,13 +1963,39 @@ const AUDIO = (function () {
 // boot, local wins during play) — eventual consistency, kept deliberately simple.
 const STORE = {
   _k: (k) => 'fc:save:' + k,
-  _mem: {}, _queue: {}, _timer: null,
+  _mem: {}, _queue: {}, _timer: null, _restoring: false,
   set(k, v) {
     this._mem[k] = v;
     try { localStorage.setItem(this._k(k), JSON.stringify(v)); } catch (_) { /* storage unavailable */ }
+    if (!this._restoring && k !== 'class' && String(k).indexOf('a11y:') !== 0) this._noteExplicit(k);
     this._queue[k] = v;
     clearTimeout(this._timer);
     this._timer = setTimeout(() => this.flush(), 800);
+  },
+  _noteExplicit(k) {
+    try {
+      const raw = localStorage.getItem(checkpointKey('explicit'));
+      const times = raw ? (JSON.parse(raw) || {}) : {};
+      times[k] = Date.now();
+      localStorage.setItem(checkpointKey('explicit'), JSON.stringify(times));
+    } catch (_) { /* storage unavailable */ }
+  },
+  snapshot() {
+    const out = {};
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (!k || k.indexOf('fc:save:') !== 0) continue;
+        const name = k.slice(8);
+        if (name === 'class' || name.indexOf('a11y:') === 0) continue;
+        try { out[name] = JSON.parse(localStorage.getItem(k)); } catch (_) {}
+      }
+    } catch (_) { /* storage unavailable */ }
+    for (const k of Object.keys(this._mem)) {
+      if (k === 'class' || k.indexOf('a11y:') === 0) continue;
+      out[k] = this._mem[k];
+    }
+    return out;
   },
   get(k) {
     if (k in this._mem) return this._mem[k];
@@ -1993,6 +2021,82 @@ const STORE = {
 };
 window.STORE = STORE;   // used by the settings/a11y wiring in a later <script> block
 STORE.pull();
+
+// ---- Checkpoint auto-save -------------------------------------------------
+// While a game runs, snapshot the save map every 5 s and when the tab is hidden
+// or unloaded. The snapshot lives under the reserved `fc:checkpoint:` namespace;
+// the next run restores it into the save map before the first frame, skipping
+// any key whose explicit `save` is newer than the snapshot.
+const CHECKPOINT_INTERVAL_MS = 5000;
+let fcCheckpointTimer = null;
+let fcCheckpointActive = false;
+let fcCheckpointRestored = false;
+
+function fcCheckpointSave() {
+  if (!fcCheckpointActive) return false;
+  try {
+    const rec = { at: Date.now(), values: STORE.snapshot() };
+    localStorage.setItem(checkpointKey('state'), JSON.stringify(rec));
+    return true;
+  } catch (_) { return false; }
+}
+
+function fcCheckpointRestore() {
+  if (fcCheckpointRestored) return 0;
+  fcCheckpointRestored = true;
+  let rec = null, explicit = {};
+  try {
+    const raw = localStorage.getItem(checkpointKey('state'));
+    if (raw) rec = JSON.parse(raw);
+    const eraw = localStorage.getItem(checkpointKey('explicit'));
+    if (eraw) explicit = JSON.parse(eraw) || {};
+  } catch (_) { return 0; }
+  if (!rec || !rec.values || typeof rec.values !== 'object') return 0;
+  const at = Number(rec.at) || 0;
+  let restored = 0;
+  STORE._restoring = true;
+  try {
+    for (const k of Object.keys(rec.values)) {
+      if (k === 'class' || k.indexOf('a11y:') === 0) continue;
+      if ((Number(explicit[k]) || 0) >= at) continue;   // a newer explicit save wins
+      STORE._mem[k] = rec.values[k];
+      try { localStorage.setItem(STORE._k(k), JSON.stringify(rec.values[k])); } catch (_) {}
+      restored++;
+    }
+  } finally { STORE._restoring = false; }
+  return restored;
+}
+
+function fcCheckpointStart() {
+  fcCheckpointActive = true;
+  if (fcCheckpointTimer) return;
+  fcCheckpointTimer = setInterval(fcCheckpointSave, CHECKPOINT_INTERVAL_MS);
+}
+
+function fcCheckpointStop() {
+  fcCheckpointActive = false;
+  if (fcCheckpointTimer) { clearInterval(fcCheckpointTimer); fcCheckpointTimer = null; }
+}
+
+function fcCheckpointClear() {
+  try {
+    localStorage.removeItem(checkpointKey('state'));
+    localStorage.removeItem(checkpointKey('explicit'));
+  } catch (_) { /* storage unavailable */ }
+  return true;
+}
+
+window.FC_CHECKPOINT = {
+  key: checkpointKey,
+  save: fcCheckpointSave,
+  restore: fcCheckpointRestore,
+  clear: fcCheckpointClear,
+  start: fcCheckpointStart,
+  stop: fcCheckpointStop,
+};
+
+document.addEventListener('visibilitychange', () => { if (document.hidden) fcCheckpointSave(); });
+window.addEventListener('pagehide', () => { fcCheckpointSave(); });
 
 const NET = (function () {
   let sock = null, myId = null;
@@ -6402,6 +6506,10 @@ async function run(source, explicit) {
   applyLogicalSize(128, 128);
   // the art this program carries, decoded before any frame: a draw cannot wait for an image
   await fcPrepareImages(source);
+  // restore an automatic checkpoint into the save map before the first frame, then
+  // keep snapshotting while this game runs (every 5 s and when the page is hidden)
+  fcCheckpointRestore();
+  if (source.trim()) fcCheckpointStart(); else fcCheckpointStop();
   // wasm is the default engine; WASMCORE.run() falls back to runJSCore() itself
   // if the wasm fails to load. ?core=js (or no WebAssembly) keeps the JS core.
   const hints = lintHints(source);
@@ -7003,6 +7111,7 @@ run game with update and draw`;
   function clearGameDesc() { gameDescEl.style.display = 'none'; }
 
   function showHome() {
+    fcCheckpointStop();
     if (window.runtime) { try { runtime.reset(); } catch (_) {} }   // stop the running game
     document.body.classList.remove('playing');
     document.body.classList.add('home');
@@ -7040,6 +7149,7 @@ run game with update and draw`;
   let _firstNewGameBlip = false;   // a soft, once-per-session confirmation on the "start creating" moment
   function newGame() {
     _currentDemo = null; updatePermalink();
+    fcCheckpointClear();   // fresh start: drop the previous run's automatic checkpoint
     clearGameDesc(); loadAndRun(NEW_GAME_STARTER, false); if (!isTouch) editor.focus();
     if (!_firstNewGameBlip) { _firstNewGameBlip = true; try { AUDIO.play('pickup'); } catch (_) {} }
   }
