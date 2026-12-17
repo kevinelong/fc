@@ -1,0 +1,2 @@
+task c4-7-checkpoint-autosave: Checkpoint auto-save: a game running state is saved every 5 seconds and restored on the next run
+engine=omp model=config-default thinking=high budget=40m row=c4-7-checkpoint-autosave

@@ -1,0 +1,12 @@
+# Checkpoint auto-save: a game running state is saved every 5 seconds and restored on the next run - c4-7-checkpoint-autosave
+
+Task: c4-7-checkpoint-autosave
+Started: 2026-12-17 10:54
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
