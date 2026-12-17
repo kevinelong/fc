@@ -1,2 +1,27 @@
 task c4-7-checkpoint-autosave: Checkpoint auto-save: a game running state is saved every 5 seconds and restored on the next run
 engine=omp model=config-default thinking=high budget=40m row=c4-7-checkpoint-autosave
+store: linked 'node_modules' from C:\Users\kevin\fc\node_modules as a junction at C:\Users\kevin\fc-work\c4-7-checkpoint-autosave\node_modules - this round did not install it
+store: linked 'apid/node_modules' from C:\Users\kevin\fc\apid\node_modules as a junction at C:\Users\kevin\fc-work\c4-7-checkpoint-autosave\apid\node_modules - this round did not install it
+store: linked 'huntd/node_modules' from C:\Users\kevin\fc\huntd\node_modules as a junction at C:\Users\kevin\fc-work\c4-7-checkpoint-autosave\huntd\node_modules - this round did not install it
+store: linked 'spec/port/spike/target' from C:\Users\kevin\fc\spec\port\spike\target as a junction at C:\Users\kevin\fc-work\c4-7-checkpoint-autosave\spec\port\spike\target - this round did not install it
+budget: 40 minute(s) for c4-7-checkpoint-autosave (size medium; the loop's -Minutes is 60)
+wall: c4-7-checkpoint-autosave ran 183.8 s (session start to exit)
+tree settled: c4-7-checkpoint-autosave was read 2 time(s) over 596 ms and gave two identical readings 500 ms apart; 0 path(s) in it
+Implemented c4-7 checkpoint auto-save and committed it as `473ea82` on `plan/c4-7-checkpoint-autosave` with a clean tree.
+
+Checks run after the last edit:
+- `node tools/row-autosave-check.mjs` G현 OK (exit 0)
+- `node tools/core-copy-check.mjs` G현 OK, 15 shared declarations, 0 drift
+- `node tools/checks.mjs --only autosave` G현 1 passed
+- `node tools/checks.mjs --only core-copy` G현 1 passed
+- `node spec/lang/run-node.mjs` G현 85/85 match, 0 diff
+- Headless Chrome (JS + wasm): 5.4s timer, pagehide, visibilitychange, restore before first frame, newer explicit save wins, New Game clears checkpoint, no page errors
+
+Out of declared scope left untouched: ROADMAP.md still says checkpoint auto-save is not implemented; recorded in the evidence/note for the manager.
+
+One-line summary: Automatic 5-second + visibilitychange/pagehide checkpoint under `fc:checkpoint:` restored before first frame, with newer-explicit-save protection and New Game clear, verified and committed.
+
+Working...
+
+exit=0 minutes=3
+measured: c4-7-checkpoint-autosave ran 183.8 s - the ledger records 3.06 minute(s), minutes_source=measured
