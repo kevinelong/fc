@@ -1293,3 +1293,4 @@ tree settled: c4-5-scene-backgrounds was read 2 time(s) over 573 ms and gave two
 [7A[5L[38;2;127;148;135m[3mGÇ+ recap: Task c4-5-scene-backgrounds is complete and committed on its branch:[0m[K[B[3;38;2;127;148;135mset scene selects the three built-in procedural backgrounds, with checks and[0m[K[B[3;38;2;127;148;135mspike differentials green. Next action: driver merges the branch; nothing left[0m[K[B[3;38;2;127;148;135mfor me.[23m[39m[0m[K[?7h[4B[4G[?25h
 exit=1 minutes=9
 measured: c4-5-scene-backgrounds ran 512.3 s - the ledger records 8.54 minute(s), minutes_source=measured
+bookkeeping: committed logs/brief-c4-5-scene-backgrounds-20261217-032930.md, logs/plan-20261217-032926-c4-5-scene-backgrounds.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured c4-5-scene-backgrounds)'
