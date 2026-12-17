@@ -1,0 +1,12 @@
+{
+  "id": "c4-3-crt-noise-aging",
+  "title": "Animated noise / aging as an optional display setting, off by default so pixel goldens stay fixed",
+  "acceptance": "node tools/row-noise-check.mjs must exit 0: index.html offers an 'Animated noise' display setting through crtNoise, defaults it off, applies a low-opacity noise overlay to the CRT container when on, and the existing visual-golden checks remain unchanged when it is off",
+  "note": "ROADMAP.md 'Discussed but not implemented' lists animated noise / aging (subtle white noise overlay, occasional flicker, grain). Add it as an opt-in display toggle beside the existing CRT controls, default off so the shipped look and every pinned pixel golden stay unchanged; persist the choice with the other display settings and register the guard in tools/checks.mjs.",
+  "files": ["index.html", "tools/row-noise-check.mjs", "tools/checks.mjs", "README.md"],
+  "kind": "feature",
+  "size": "small",
+  "budget": 20,
+  "origin": "manager",
+  "position": 34
+}
