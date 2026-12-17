@@ -405,3 +405,4 @@ bookkeeping: committed logs/brief-c4-3-crt-noise-aging-20261217-011421.md, logs/
 bookkeeping: committed logs/gate-c4-3-crt-noise-aging-20261217-012125-485.txt, logs/plan-20261217-011419-c4-3-crt-noise-aging.log as 'plan: bookkeeping (before merging c4-3-crt-noise-aging)'
 installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
 row: c4-3-crt-noise-aging is done at c0bbb4981, the commit main carries - the status and its evidence in one write
+bookkeeping: committed logs/gate-c4-3-crt-noise-aging-merged-20261217-012404-287.txt, logs/plan-20261217-011419-c4-3-crt-noise-aging.log as 'plan: bookkeeping (done c4-3-crt-noise-aging at c0bbb4981, runner e0fed912d)'
