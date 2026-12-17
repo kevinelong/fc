@@ -1,0 +1,2 @@
+task c4-3-crt-noise-aging: Animated noise / aging as an optional display setting, off by default so pixel goldens stay fixed
+engine=omp model=config-default thinking=high budget=20m row=c4-3-crt-noise-aging
