@@ -676,3 +676,4 @@ bookkeeping: committed logs/brief-c4-6-phosphor-bleed-20261217-094420.md, logs/p
 bookkeeping: committed logs/gate-c4-6-phosphor-bleed-20261217-095154-218.txt, logs/plan-20261217-094418-c4-6-phosphor-bleed.log as 'plan: bookkeeping (before merging c4-6-phosphor-bleed)'
 installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
 row: c4-6-phosphor-bleed is done at 903c639e4, the commit main carries - the status and its evidence in one write
+bookkeeping: committed logs/gate-c4-6-phosphor-bleed-merged-20261217-095431-731.txt, logs/plan-20261217-094418-c4-6-phosphor-bleed.log as 'plan: bookkeeping (done c4-6-phosphor-bleed at 903c639e4, runner e0fed912d)'
