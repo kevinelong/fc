@@ -402,3 +402,6 @@ tree settled: c4-3-crt-noise-aging was read 2 time(s) over 582 ms and gave two i
 exit=1 minutes=7
 measured: c4-3-crt-noise-aging ran 421.8 s - the ledger records 7.03 minute(s), minutes_source=measured
 bookkeeping: committed logs/brief-c4-3-crt-noise-aging-20261217-011421.md, logs/plan-20261217-011419-c4-3-crt-noise-aging.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured c4-3-crt-noise-aging)'
+bookkeeping: committed logs/gate-c4-3-crt-noise-aging-20261217-012125-485.txt, logs/plan-20261217-011419-c4-3-crt-noise-aging.log as 'plan: bookkeeping (before merging c4-3-crt-noise-aging)'
+installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
+row: c4-3-crt-noise-aging is done at c0bbb4981, the commit main carries - the status and its evidence in one write
