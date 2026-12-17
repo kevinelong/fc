@@ -19,3 +19,4 @@ bookkeeping: committed logs/brief-c4-2-crt-barrel-distortion-20261216-232615.md,
 bookkeeping: committed logs/gate-c4-2-crt-barrel-distortion-20261216-232803-363.txt, logs/plan-20261216-232614-c4-2-crt-barrel-distortion.log as 'plan: bookkeeping (before merging c4-2-crt-barrel-distortion)'
 installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
 row: c4-2-crt-barrel-distortion is done at ea52da5b5, the commit main carries - the status and its evidence in one write
+bookkeeping: committed logs/gate-c4-2-crt-barrel-distortion-merged-20261216-233159-068.txt, logs/plan-20261216-232614-c4-2-crt-barrel-distortion.log as 'plan: bookkeeping (done c4-2-crt-barrel-distortion at ea52da5b5, runner e0fed912d)'
