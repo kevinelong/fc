@@ -1,0 +1,12 @@
+{
+  "id": "c4-5-scene-backgrounds",
+  "title": "`set scene to \"...\"` picks one of three built-in procedural backgrounds (forest at night, space, dungeon)",
+  "acceptance": "node tools/row-scene-check.mjs must exit 0: `set scene to \"forest at night\"`, `\"space\"` and `\"dungeon\"` run without errors and record the name on the runtime (rt.scene), an unknown scene raises a runtime error naming it and leaves the current scene unchanged, reset clears the scene, and index.html defines the three built-in scenes and draws the selected one behind the game",
+  "note": "ROADMAP.md 'Discussed but not implemented' - pre-built scene backgrounds (`set scene to \"forest at night\"` / `\"space\"` / `\"dungeon\"`, currently you draw your own). Parse `set scene to <string>` into a runtime statement that sets rt.scene (default empty, cleared by reset()); unknown names error with the name they gave and keep the previous scene. index.html draws the three procedural backgrounds (deterministic, no external images) behind the game canvas; keep the three core copies identical (index.html, spec/lang/fc-core.mjs, spec/port/spike/fc-core-record.mjs), register tools/row-scene-check.mjs in tools/checks.mjs, document the three scenes in LANGUAGE.md and README.md.",
+  "kind": "feature",
+  "files": ["spec/lang/fc-core.mjs", "spec/port/spike/fc-core-record.mjs", "index.html", "tools/row-scene-check.mjs", "tools/checks.mjs", "LANGUAGE.md", "README.md"],
+  "size": "small",
+  "budget": 20,
+  "origin": "manager",
+  "position": 36
+}
