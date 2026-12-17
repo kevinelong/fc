@@ -1,0 +1,12 @@
+# C#/Unity compiler target: the real-code panel mirrors a program in C#, and transpile-diff pins it - c4-1-csharp-target
+
+Task: c4-1-csharp-target
+Started: 2026-12-16 23:44
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
