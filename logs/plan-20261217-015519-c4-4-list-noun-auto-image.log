@@ -460,3 +460,6 @@ tree settled: c4-4-list-noun-auto-image was read 2 time(s) over 565 ms and gave 
 exit=1 minutes=7
 measured: c4-4-list-noun-auto-image ran 391.6 s - the ledger records 6.53 minute(s), minutes_source=measured
 bookkeeping: committed logs/brief-c4-4-list-noun-auto-image-20261217-015520.md, logs/plan-20261217-015519-c4-4-list-noun-auto-image.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured c4-4-list-noun-auto-image)'
+bookkeeping: committed logs/gate-c4-4-list-noun-auto-image-20261217-020153-990.txt, logs/plan-20261217-015519-c4-4-list-noun-auto-image.log as 'plan: bookkeeping (before merging c4-4-list-noun-auto-image)'
+installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
+row: c4-4-list-noun-auto-image is done at 9d43fd4ec, the commit main carries - the status and its evidence in one write
