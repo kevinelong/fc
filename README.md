@@ -46,7 +46,7 @@ frame animation · particles · an optional match timer · **real-time multiplay
 (optional sign-in) · a syntax-highlighting editor, a live variable inspector, and a
 **step-through debugger** · plain-English runtime messages ("Line 4: hands only
 has 2 items, but you asked for item 5") that jump to the line · a **"see it in
-real code"** view that mirrors your program in Python, JavaScript, Lua or GDScript
+real code"** view that mirrors your program in Python, JavaScript, Lua, GDScript or C#
   — and **exports a runnable, standalone `.html`** of the JS version · **accessibility** settings (colorblind-safe palette, reduced
   motion, high-contrast + larger text, true subpixel, and optional CRT barrel distortion — off by default).
 
@@ -127,13 +127,13 @@ Runtime diagnostics have their own guard: `err-diff` pins the messages over
 reference report the same words on the same lines** (then sweeps the corpus to
 prove a correct program stays silent). Re-pin with `node dump-err.mjs`.
 
-The **fc→Python/JS/Lua/GDScript transpiler** (`transpile.mjs`, powering the "see it in
+The **fc→Python/JS/Lua/GDScript/C# transpiler** (`transpile.mjs`, powering the "see it in
 real code" view) has the same discipline: `transpile-diff` pins its output over the
-corpus + examples in all four languages, and `transpile-embed-check` asserts the copy
+corpus + examples in all five languages, and `transpile-embed-check` asserts the copy
 inlined in `index.html` stays byte-identical to the module. Re-pin an intentional
 change with `node dump-transpile.mjs`. Only the JavaScript target is *runnable* (the
 app ships a small runtime shim for it, plus `▶ run this` / `⬇ download .html`); Python,
-Lua and GDScript are read-only mirrors, like the panel's own caption says.
+Lua, GDScript and C# are read-only mirrors, like the panel's own caption says.
 
 **visual-golden** adds a *pixel*-level guard. `examples-diff` proves the engines
 *agree* on draw ops; `visual-golden` pins the actual rendered 128×128 pixels

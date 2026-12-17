@@ -5,8 +5,34 @@ Started: 2026-12-17 00:19
 
 ## What this turn changed
 
+- spec/port/spike/transpile.mjs: added the `csharp` dialect (brace style, `//`
+  comments, `using System;`, `class Program { static void Main() { ... } }`,
+  local `void` methods for fc funcdefs, `Console.WriteLine`, `.Contains`,
+  `.Add`/`.Remove`, `.Count`, `new[] { ... }`, `$"..."` interpolation).
+- index.html: inlined FC-TRANSPILE region kept byte-identical, added a C# button
+  to the real-code panel and COMMENT.csharp.
+- dump-transpile.mjs / transpile-diff.mjs: golden records and diffs csharp as a
+  fifth language (108 programs); transpile-golden.json re-pinned.
+- spec/sdk/export-goldens.json: re-pinned the transpilerSha256 and export pins
+  with `node spec/sdk/export-test.mjs --update`.
+- tools/checks.mjs: registered the `csharp-target` entry.
+- README.md: real-code view and transpiler coverage now name C# as a read-only
+  mirror.
+- docs/evidence/c4-1-csharp-target.md: evidence record.
+
 ## What was measured
+
+- node tools/row-csharp-target-check.mjs -> OK (exit 0).
+- node tools/checks.mjs --only transpile / embed / csharp-target / core-copy ->
+  each ok; transpile-diff 108 programs all five languages identical.
+- node spec/sdk/export-test.mjs -> 26/26 checks pass.
 
 ## Not done, and why
 
+- None. No version was written; this repository states none.
+
 ## What is now fragile
+
+- C# funcdefs are emitted as local functions inside Main, not class-level
+  methods, so top-level state stays in scope; still a teaching mirror, not a
+  compiling export (no types on top-level state, shim helpers undefined).

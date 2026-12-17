@@ -36,7 +36,8 @@ export function buildGolden() {
     try { program = parse(src); }
     catch (e) { golden[name] = { error: String(e && e.message || e) }; continue; }
     golden[name] = { python: transpile(program, 'python'), js: transpile(program, 'js'),
-                      lua: transpile(program, 'lua'), gdscript: transpile(program, 'gdscript') };
+                      lua: transpile(program, 'lua'), gdscript: transpile(program, 'gdscript'),
+                      csharp: transpile(program, 'csharp') };
   }
   return golden;
 }
