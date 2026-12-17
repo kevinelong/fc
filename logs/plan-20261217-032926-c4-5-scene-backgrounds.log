@@ -1294,3 +1294,6 @@ tree settled: c4-5-scene-backgrounds was read 2 time(s) over 573 ms and gave two
 exit=1 minutes=9
 measured: c4-5-scene-backgrounds ran 512.3 s - the ledger records 8.54 minute(s), minutes_source=measured
 bookkeeping: committed logs/brief-c4-5-scene-backgrounds-20261217-032930.md, logs/plan-20261217-032926-c4-5-scene-backgrounds.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured c4-5-scene-backgrounds)'
+bookkeeping: committed logs/gate-c4-5-scene-backgrounds-20261217-033804-936.txt, logs/plan-20261217-032926-c4-5-scene-backgrounds.log as 'plan: bookkeeping (before merging c4-5-scene-backgrounds)'
+installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
+row: c4-5-scene-backgrounds is done at 7e76b021a, the commit main carries - the status and its evidence in one write
