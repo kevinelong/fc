@@ -1,0 +1,12 @@
+{
+  "id": "c4-1-csharp-target",
+  "title": "C#/Unity compiler target: the real-code panel mirrors a program in C#, and transpile-diff pins it",
+  "acceptance": "node tools/row-csharp-target-check.mjs must exit 0: transpile(parse(coin-quest), 'csharp') emits C# with a using System header and class/method shape rather than falling back to Python, the panel offers C#, and the existing transpile-diff/embed checks still pass after the golden is re-pinned",
+  "note": "ROADMAP.md names Unity/C# as the last unbuilt compile target: Python, JavaScript, Lua and GDScript already ship as read-only mirrors. Add a C# dialect to spec/port/spike/transpile.mjs (brace style, // comments, using System, class Program with methods), wire a C# option into the real-code panel in index.html (keeping the inlined transpile region byte-identical), extend dump-transpile/transpile-diff/golden and register the new check in tools/checks.mjs. No runnable C# export is requested; this is a teaching mirror like Python/Lua/GDScript.",
+  "files": ["spec/port/spike/transpile.mjs", "spec/port/spike/dump-transpile.mjs", "spec/port/spike/transpile-diff.mjs", "spec/port/spike/transpile-golden.json", "spec/port/spike/transpile-embed-check.mjs", "index.html", "tools/row-csharp-target-check.mjs", "tools/checks.mjs", "README.md"],
+  "kind": "feature",
+  "size": "medium",
+  "budget": 40,
+  "origin": "manager",
+  "position": 32
+}

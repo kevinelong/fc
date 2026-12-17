@@ -1,0 +1,12 @@
+{
+  "id": "c4-2-crt-barrel-distortion",
+  "title": "CRT barrel distortion as an optional display setting, off by default so pixel goldens stay fixed",
+  "acceptance": "node tools/row-crt-barrel-check.mjs must exit 0: index.html offers a 'Barrel distortion' display setting through barrelDistortion, defaults it off, applies a curvature treatment to the CRT container when on, and the existing visual-golden checks remain unchanged when it is off",
+  "note": "ROADMAP.md 'Discussed but not implemented' lists barrel distortion (CRT curvature) via CSS transform/perspective or an SVG filter. Add it as an opt-in display toggle beside the existing CRT controls, default off so the shipped look and every pinned pixel golden stay unchanged; persist the choice with the other display settings. The check verifies the control and curvature wiring in index.html and the unchanged default; a separate visual capture is optional, not required by this row.",
+  "files": ["index.html", "tools/row-crt-barrel-check.mjs", "tools/checks.mjs", "README.md"],
+  "kind": "feature",
+  "size": "small",
+  "budget": 20,
+  "origin": "manager",
+  "position": 33
+}
