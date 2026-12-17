@@ -104,6 +104,9 @@ const CHECKS = [
   // using System / class Program / method shape rather than falling back to Python,
   // the panel offers C#, and the golden pins the csharp output of the whole corpus.
   { name: 'csharp-target', cwd: ROOT, run: 'node tools/row-csharp-target-check.mjs', min: 0, expect: same(`row-csharp-target-check: OK`) },
+  // `list of 12 trees` auto-names sprites from the singular noun after the count
+  // when the list's own name does not; registered so the inference cannot rot.
+  { name: 'list-noun', cwd: ROOT, run: 'node tools/row-list-noun-check.mjs', min: 0, expect: same(`row-list-noun-check: OK`) },
   // The AA6 acceptance guard (export with assets and first-frame parity) landed from a row
   // declared as the export/manual paths only, so nothing but a person typing its path ran it.
   // Registered, not restated - one entry, the guard's own summary (including the 8 measured

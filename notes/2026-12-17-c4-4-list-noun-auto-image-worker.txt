@@ -5,8 +5,30 @@ Started: 2026-12-17 01:55
 
 ## What this turn changed
 
+- spec/lang/fc-core.mjs, spec/port/spike/fc-core-record.mjs, index.html:
+  parser records the word after the count as `noun` on list_of_sprites; the
+  assign runtime prefers singular(noun) when it is in SPRITES, else falls back
+  to singular(list name); explicit image still wins.
+- tools/checks.mjs: registered `list-noun` running tools/row-list-noun-check.mjs.
+- LANGUAGE.md: documented noun auto-naming, explicit override, irregular
+  placeholder, and list-name fallback.
+- docs/evidence/c4-4-list-noun-auto-image.md: evidence.
+
 ## What was measured
+
+- node tools/row-list-noun-check.mjs -> exit 0 (OK).
+- node tools/core-copy-check.mjs -> OK (all three copies identical).
+- node tools/checks.mjs --only list-noun -> 1 passed.
+- spec/port/spike: exec-diff 85/85, dump-vars-diff 23/23, shape-diff OK,
+  err-diff OK, examples-diff 23/23, transpile-diff OK.
 
 ## Not done, and why
 
+- Rust/WASM parser (src/lib.rs) and its binary are outside the row's declared
+  files, so unchanged.
+
 ## What is now fragile
+
+- The parser assumes the noun is a single word token at tokens[3]; a
+  multi-word noun or a non-word token there leaves noun ''. Matches the
+  existing "single number/ref count" limitation.
