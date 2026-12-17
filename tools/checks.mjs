@@ -94,6 +94,9 @@ const CHECKS = [
   // measurement. Registered, not restated - one entry, the guard's own summary, and a floor so a
   // silent or 0/0 run fails here too.
   { name: 'sdk-export', cwd: ROOT, run: 'node spec/sdk/export-test.mjs', min: 26, needs: ['chrome'], expect: same(`export: (\\d+)/\\1 checks pass`) },
+  // The optional CRT barrel distortion setting (default off, so the pinned pixel goldens
+  // are untouched) has its own guard; registered so the aggregate keeps it from rotting.
+  { name: 'crt-barrel', cwd: ROOT, run: 'node tools/row-crt-barrel-check.mjs', min: 0, expect: same(`row-crt-barrel-check: OK`) },
   // The AA6 acceptance guard (export with assets and first-frame parity) landed from a row
   // declared as the export/manual paths only, so nothing but a person typing its path ran it.
   // Registered, not restated - one entry, the guard's own summary (including the 8 measured
