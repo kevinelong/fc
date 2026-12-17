@@ -672,3 +672,4 @@ tree settled: c4-6-phosphor-bleed was read 2 time(s) over 569 ms and gave two id
 [6A[4L[38;2;127;148;135m[3mGÇ+ recap: Implemented the optional CRT phosphor bleed task on branch[0m[K[B[3;38;2;127;148;135mplan/c4-6-phosphor-bleed, committed, checks and goldens passing, worktree clean.[0m[B[3;38;2;127;148;135mNext: driver merges the branch.[23m[39m[0m[K[?7h[4B[4G[?25h
 exit=1 minutes=8
 measured: c4-6-phosphor-bleed ran 451.8 s - the ledger records 7.53 minute(s), minutes_source=measured
+bookkeeping: committed logs/brief-c4-6-phosphor-bleed-20261217-094420.md, logs/plan-20261217-094418-c4-6-phosphor-bleed.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured c4-6-phosphor-bleed)'
