@@ -100,6 +100,9 @@ const CHECKS = [
   // The optional CRT animated noise / aging setting (default off, so the pinned pixel
   // goldens are untouched) has its own guard; registered so the aggregate keeps it from rotting.
   { name: 'crt-noise', cwd: ROOT, run: 'node tools/row-noise-check.mjs', min: 0, expect: same(`row-noise-check: OK`) },
+  // The optional CRT phosphor bleed pass (default off, so the pinned pixel goldens
+  // are untouched) has its own guard; registered so the aggregate keeps it from rotting.
+  { name: 'crt-phosphor', cwd: ROOT, run: 'node tools/row-phosphor-check.mjs', min: 0, expect: same(`row-phosphor-check: OK`) },
   // The C#/Unity teaching mirror (C4.1) has its own guard: the C# dialect emits a
   // using System / class Program / method shape rather than falling back to Python,
   // the panel offers C#, and the golden pins the csharp output of the whole corpus.

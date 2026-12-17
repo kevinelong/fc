@@ -4,9 +4,31 @@ Task: c4-6-phosphor-bleed
 Started: 2026-12-17 09:44
 
 ## What this turn changed
+- index.html: added #phosphor-bleed canvas before #scanlines in #screen-frame,
+  DISPLAY_DEFAULTS.phosphorBleed=false, a11yState reads a11y:phosphor-bleed,
+  a11yApply toggles body.phosphor-bleed (off under reduce-motion), an offscreen
+  canvas pixel blur pass (getImageData/putImageData, separable box kernel at
+  display resolution, rAF loop) composited under the later #scanlines mask, a
+  'Phosphor bleed' settings switch, and a footer mention; forced off under
+  body.reduce-motion.
+- tools/row-phosphor-check.mjs: added the scanline-after-bleed DOM order check.
+- tools/checks.mjs: registered crt-phosphor -> node tools/row-phosphor-check.mjs.
+- README.md: accessibility line mentions optional phosphor bleed, off by default.
+- docs/evidence/c4-6-phosphor-bleed.md: evidence.
 
 ## What was measured
+- node tools/row-phosphor-check.mjs -> OK, exit 0.
+- node tools/checks.mjs --only crt-phosphor / core-copy / embed -> 1/1 each.
+- node tools/visual-golden.cjs -> 23/23; --cvd -> 23/23.
+- All 7 inline scripts parse.
+- Headless Chrome: default hidden/no loop; toggle on -> 640x640 canvas filled,
+  stored true, persists reload; edge pixel [102,0,0,255] shows bleed past a
+  rect edge; reduce-motion (persisted and live toggle) hides canvas and stops
+  loop.
 
 ## Not done, and why
+- Nothing outstanding.
 
 ## What is now fragile
+- Nothing new: canvas display:none unless body.phosphor-bleed (and not
+  reduce-motion); the default render path is untouched.

@@ -23,6 +23,11 @@ if (!/OffscreenCanvas|createElement\(['"]canvas['"]\)/.test(html)) {
 if (!/getImageData/.test(html) || !/putImageData/.test(html)) {
   fail('index.html has no pixel blur pass (getImageData/putImageData)');
 }
+const bleedIdx = html.indexOf('id="phosphor-bleed"');
+const scanIdx = html.indexOf('id="scanlines"');
+if (bleedIdx < 0 || scanIdx < 0 || scanIdx < bleedIdx) {
+  fail('the scanline mask is not layered after the phosphor bleed canvas');
+}
 if (!/reduce-motion[^\n]*phosphor|phosphor[^\n]*reduce-motion/i.test(html)) {
   fail('reduced motion does not turn the phosphor bleed pass off');
 }
