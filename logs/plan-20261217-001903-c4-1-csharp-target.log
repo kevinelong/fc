@@ -1,2 +1,16 @@
 task c4-1-csharp-target: C#/Unity compiler target: the real-code panel mirrors a program in C#, and transpile-diff pins it
 engine=omp model=config-default thinking=high budget=40m row=c4-1-csharp-target
+archived: c4-1-csharp-target - the kept tree held 1 commit(s) changing README.md, docs/evidence/c4-1-csharp-target.md, docs/rows/c4-1-csharp-target.json, index.html, logs/brief-c4-1-csharp-target-20261216-234418.md; its commits are on plan-stale/c4-1-csharp-target-20261217-001904, the tree is gone, and the row starts fresh
+store: linked 'node_modules' from C:\Users\kevin\fc\node_modules as a junction at C:\Users\kevin\fc-work\c4-1-csharp-target\node_modules - this round did not install it
+store: linked 'apid/node_modules' from C:\Users\kevin\fc\apid\node_modules as a junction at C:\Users\kevin\fc-work\c4-1-csharp-target\apid\node_modules - this round did not install it
+store: linked 'huntd/node_modules' from C:\Users\kevin\fc\huntd\node_modules as a junction at C:\Users\kevin\fc-work\c4-1-csharp-target\huntd\node_modules - this round did not install it
+store: linked 'spec/port/spike/target' from C:\Users\kevin\fc\spec\port\spike\target as a junction at C:\Users\kevin\fc-work\c4-1-csharp-target\spec\port\spike\target - this round did not install it
+budget: 40 minute(s) for c4-1-csharp-target (size medium; the loop's -Minutes is 45)
+wall: c4-1-csharp-target ran 88.5 s (session start to exit)
+tree settled: c4-1-csharp-target was read 2 time(s) over 580 ms and gave two identical readings 500 ms apart; 0 path(s) in it
+Summary: added the C# teaching-mirror dialect (using System, class Program/Main, void methods), a C# option in the real-code panel with the inlined region kept byte-identical, golden/export re-pins, and a registered `csharp-target` check GÇö verified with `row-csharp-target-check.mjs` OK, `checks.mjs --only transpile/embed/csharp-target/core-copy` all ok, and `export-test.mjs` 26/26; work committed on branch `plan/c4-1-csharp-target` with a clean tree.
+
+Working...
+
+exit=0 minutes=1
+measured: c4-1-csharp-target - kept, because it already records 7.53 minute(s) measured; this round's 88.5 s is not recorded (the first measurement stands)
