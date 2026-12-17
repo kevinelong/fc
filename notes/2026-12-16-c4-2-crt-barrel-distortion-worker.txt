@@ -5,8 +5,34 @@ Started: 2026-12-16 23:26
 
 ## What this turn changed
 
+- index.html: added `body.barrel-distortion #screen-frame` curvature CSS
+  (rounded corners, perspective/rotateX taper, inset shadow); added
+  `DISPLAY_DEFAULTS = { barrelDistortion: false }`, `barrelDistortion` in
+  `a11yState()` read from `a11y:barrel-distortion`, body class toggle in
+  `a11yApply()`, a `Barrel distortion` switch in the settings TOGGLES list, and
+  a footer note in the settings overlay.
+- tools/checks.mjs: registered the `crt-barrel` aggregate entry for
+  tools/row-crt-barrel-check.mjs.
+- README.md: accessibility settings line mentions optional CRT barrel
+  distortion, off by default.
+- docs/evidence/c4-2-crt-barrel-distortion.md: evidence record.
+
 ## What was measured
+
+- node tools/row-crt-barrel-check.mjs -> OK (exit 0).
+- node tools/checks.mjs --only crt-barrel -> ok (1 passed).
+- node tools/checks.mjs --only core-copy / --only embed -> both ok.
+- node tools/visual-golden.cjs -> 23/23 match; --cvd -> 23/23 match.
+- Headless Chrome: default off (no body class, radius 2px, transform none);
+  persisted on -> body class, radius 18px/14px, matrix3d transform; settings
+  switch shows aria-checked true, toggling off stores false and removes class.
 
 ## Not done, and why
 
+- None. No version was written; this repository states none.
+
 ## What is now fragile
+
+- The curvature is CSS perspective + rounded corners + inset shadow rather than
+  a true radial pixel warp (no SVG displacement filter); the row note accepts
+  CSS transform/perspective or an SVG filter.
