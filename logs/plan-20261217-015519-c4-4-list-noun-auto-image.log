@@ -1,0 +1,2 @@
+task c4-4-list-noun-auto-image: `list of 12 trees` names its sprites from the noun when the list's own name does not
+engine=omp model=config-default thinking=high budget=20m row=c4-4-list-noun-auto-image
