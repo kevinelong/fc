@@ -5,8 +5,40 @@ Started: 2026-12-17 10:54
 
 ## What this turn changed
 
+- spec/lang/fc-core.mjs: added and exported pure `checkpointKey(name)` -> `fc:checkpoint:` + name.
+- index.html: same checkpointKey helper; STORE.snapshot() and STORE._noteExplicit();
+  fcCheckpointSave/Restore/Start/Stop/Clear under reserved fc:checkpoint: namespace;
+  5000 ms interval while a run is active; visibilitychange (hidden) and pagehide
+  save; restore runs in run() before the first frame of either engine; newer
+  explicit save timestamps win; New Game clears the checkpoint; window.FC_CHECKPOINT API.
+- tools/row-autosave-check.mjs: expanded into behavioral/static assertions (imports
+  checkpointKey, checks timer, hide hooks, restore ordering, explicit guard, clear
+  path, registration).
+- tools/checks.mjs: registered autosave check.
+- LANGUAGE.md, README.md: documented save/load + automatic checkpoint and New Game clear.
+- docs/evidence/c4-7-checkpoint-autosave.md: evidence with check and browser output.
+
 ## What was measured
+
+- node tools/row-autosave-check.mjs: OK, exit 0.
+- node tools/core-copy-check.mjs: OK (fc-core.mjs 15 shared declarations, 0 drift).
+- node tools/checks.mjs --only autosave: 1 passed; --only core-copy: 1 passed.
+- node spec/lang/run-node.mjs: 85/85 match, 0 diff.
+- All 6 inline scripts parse with new Function.
+- Headless Chrome (playwright-core): 5.4 s timer wrote fc:checkpoint:state;
+  pagehide and visibilitychange wrote immediately; seeded checkpoint restored
+  before first frame (JS and wasm engines); newer explicit save kept (score 9)
+  while checkpoint-owned key restored (level 3); New Game removed both
+  fc:checkpoint:state and fc:checkpoint:explicit; no page errors.
 
 ## Not done, and why
 
+- ROADMAP.md still says "Checkpoint auto-save is NOT implemented"; ROADMAP.md is
+  not in this row's declared files, so it was left untouched for the manager.
+
 ## What is now fragile
+
+- Explicit-save timestamps live in fc:checkpoint:explicit; saves made before this
+  feature exist without metadata and are treated as older than any checkpoint.
+- STORE._mem survives in-page New Game; clearing removes the checkpoint record,
+  consistent with the existing global save-map behavior.

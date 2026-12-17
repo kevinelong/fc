@@ -75,6 +75,8 @@ function easeOf(kind, t) {
   return t;
 }
 
+function checkpointKey(name) { return 'fc:checkpoint:' + String(name); }
+
 function resolveColor(name) {
   if (!name) return '#fff1e8';
   const n = String(name).toLowerCase().trim();
@@ -4681,4 +4683,4 @@ let runtime = new Runtime();
 let debounceTimer = null;
 
 
-export { parse, Runtime, tokenizeLine, singularize, resolveColor };
+export { parse, Runtime, tokenizeLine, singularize, resolveColor, checkpointKey };
