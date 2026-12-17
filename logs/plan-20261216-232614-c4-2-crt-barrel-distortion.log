@@ -1,0 +1,2 @@
+task c4-2-crt-barrel-distortion: CRT barrel distortion as an optional display setting, off by default so pixel goldens stay fixed
+engine=omp model=config-default thinking=high budget=20m row=c4-2-crt-barrel-distortion

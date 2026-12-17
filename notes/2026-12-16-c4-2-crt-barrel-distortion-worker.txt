@@ -1,0 +1,12 @@
+# CRT barrel distortion as an optional display setting, off by default so pixel goldens stay fixed - c4-2-crt-barrel-distortion
+
+Task: c4-2-crt-barrel-distortion
+Started: 2026-12-16 23:26
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
