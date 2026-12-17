@@ -15,3 +15,4 @@ Working...
 
 exit=0 minutes=2
 measured: c4-2-crt-barrel-distortion ran 106 s - the ledger records 1.77 minute(s), minutes_source=measured
+bookkeeping: committed logs/brief-c4-2-crt-barrel-distortion-20261216-232615.md, logs/plan-20261216-232614-c4-2-crt-barrel-distortion.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured c4-2-crt-barrel-distortion)'
