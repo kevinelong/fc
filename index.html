@@ -3231,13 +3231,16 @@ function parse(source) {
       for (let i = 2; i < tokens.length; i++) {
         if (tokens[i].type === 'lbrace') { propsStart = i; break; }
       }
-      // Count is tokens[2] (single number/ref - multi-token count support later)
+      // Count is tokens[2] (single number/ref - multi-token count support later).
+      // The optional word after it is the item noun (`list of 12 trees` -> tree);
+      // it names the sprite image when the list's own name does not.
       const count = parseExpression([tokens[2]]);
+      const noun = (propsStart > 3 && tokens[3].type === 'word') ? tv(tokens[3]) : '';
       let props = null;
       if (propsStart < tokens.length) {
         props = parseObjectLiteral(tokens.slice(propsStart));
       }
-      return { type: 'list_of_sprites', count, props };
+      return { type: 'list_of_sprites', count, props, noun };
     }
 
     // "centered sprite [{...}]"
@@ -4127,8 +4130,14 @@ class Runtime {
           // `coins is list of 4 sprites` — the list's name says what the sprites are
           // (design decisions, Q3): fill in an image when the singular is a built-in
           // sprite and the sprite did not name one. An explicit image always wins.
-          const infer = (stmt.value && stmt.value.type === 'list_of_sprites' && stmt.target.indexOf('.') === -1)
-            ? singularize(stmt.target) : '';
+          // `forest is list of 12 trees` — the noun after the count names the item
+          // kind first; the list's own name is the fallback (`... sprites` -> coins).
+          let infer = '';
+          if (stmt.value && stmt.value.type === 'list_of_sprites' && stmt.target.indexOf('.') === -1) {
+            const fromNoun = stmt.value.noun ? singularize(stmt.value.noun) : '';
+            const fromName = singularize(stmt.target);
+            infer = (fromNoun && SPRITES[fromNoun]) ? fromNoun : fromName;
+          }
           if (infer && SPRITES[infer] && Array.isArray(val)) {
             for (const item of val) {
               if (item && typeof item === 'object' && !Array.isArray(item) && item.image == null) item.image = infer;

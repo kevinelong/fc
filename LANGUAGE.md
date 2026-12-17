@@ -392,9 +392,15 @@ player is centered sprite {hp: 3, image: "hero"}
 trees is list of 12 sprites {image: "tree"}
 coins is list of 8 sprites {image: "coin"}
 enemies is list of 3 sprites {image: "slime"}
+
+-- the noun after the count names the sprite: no {image: ...} needed
+forest is list of 12 trees
+party is list of 3 goblins
 ```
 
-`list of N sprites` places each item at a random `(x, y)` in world bounds with at least 12px spacing from every other sprite already in scope. Falls back to pure-random after 80 attempts.
+`list of N <noun>` places each item at a random `(x, y)` in world bounds with at least 12px spacing from every other sprite already in scope. Falls back to pure-random after 80 attempts.
+
+Each sprite's `image` defaults to the singular of the noun after the count when that singular is a built-in sprite (`list of 12 trees` → `"tree"`, `list of 3 goblins` → `"goblin"`). An irregular plural whose singular is not a built-in sprite (`list of 2 children`) keeps the placeholder. With `list of N sprites` the list's own name is used instead (`coins is list of 4 sprites` → `"coin"`). An explicit `{image: ...}` always wins.
 
 ## Screen size
 
