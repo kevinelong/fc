@@ -549,6 +549,7 @@ body.touch.playing #back-btn {
       <button type="button" class="code-lang" data-lang="js" data-on-bg="#2a2010" data-on-fg="#ffd479" data-on-border="#7a5f2a" style="font:12px 'Share Tech Mono',monospace;background:#161616;color:#c8a96e;border:1px solid #5a4a28;border-radius:4px;padding:7px 13px;cursor:pointer;letter-spacing:.06em" title="JavaScript &mdash; runs in every browser (this tab can run it)">&#128441; JavaScript</button>
       <button type="button" class="code-lang" data-lang="lua" data-on-bg="#0f1a2b" data-on-fg="#8ab4ff" data-on-border="#2c4a7e" style="font:12px 'Share Tech Mono',monospace;background:#161616;color:#c8a96e;border:1px solid #5a4a28;border-radius:4px;padding:7px 13px;cursor:pointer;letter-spacing:.06em" title="Lua &mdash; the language behind L&Ouml;VE2D, PICO-8 and Roblox games">&#127769; Lua</button>
       <button type="button" class="code-lang" data-lang="gdscript" data-on-bg="#1a1226" data-on-fg="#c9a6ff" data-on-border="#543a86" style="font:12px 'Share Tech Mono',monospace;background:#161616;color:#c8a96e;border:1px solid #5a4a28;border-radius:4px;padding:7px 13px;cursor:pointer;letter-spacing:.06em" title="GDScript &mdash; Godot&rsquo;s own game language">&#129302; GDScript</button>
+      <button type="button" class="code-lang" data-lang="csharp" data-on-bg="#1b1b2a" data-on-fg="#b8c7ff" data-on-border="#3f4d80" style="font:12px 'Share Tech Mono',monospace;background:#161616;color:#c8a96e;border:1px solid #5a4a28;border-radius:4px;padding:7px 13px;cursor:pointer;letter-spacing:.06em" title="C# &mdash; the language of Unity games">&#127918; C#</button>
       <button type="button" id="code-run" title="run this JavaScript version in a new tab" style="display:none;font:12px 'Share Tech Mono',monospace;background:#10240f;color:#9f9;border:1px solid #2c6e2c;border-radius:4px;padding:7px 13px;cursor:pointer;letter-spacing:.06em;margin-left:auto">&#9654; run this</button>
       <button type="button" id="code-download" title="download a standalone HTML file of this game" style="display:none;font:12px 'Share Tech Mono',monospace;background:#161616;color:#c8a96e;border:1px solid #5a4a28;border-radius:4px;padding:7px 13px;cursor:pointer;letter-spacing:.06em">&#11015; download</button>
       <button type="button" id="code-copy" style="font:12px 'Share Tech Mono',monospace;background:#161616;color:#c8a96e;border:1px solid #5a4a28;border-radius:4px;padding:7px 13px;cursor:pointer;letter-spacing:.06em;margin-left:0">&#10697; copy</button>
@@ -7835,14 +7836,28 @@ var FC_APK_VERSION = 0; /* baked by copy-web-assets.sh from pubspec versionCode 
 <script>
 // <FC-TRANSPILE-BEGIN> keep byte-identical with the copy inlined in index.html
 function fcTranspile(program, lang) {
-  const d = fcTpDialect(['js', 'lua', 'gdscript'].includes(lang) ? lang : 'python');
+  const d = fcTpDialect(['js', 'lua', 'gdscript', 'csharp'].includes(lang) ? lang : 'python');
   const ctx = { d, lists: fcTpCollectLists(program, new Set()), strings: fcTpCollectStrings(program, new Set()), vars: fcTpCollectVars(program, new Set()), funcs: fcTpCollectFuncs(program, new Set()), declared: new Set() };
   const out = [];
   out.push(d.c + ' Illustrative ' + d.name + ' translation of your fc program.');
   out.push(d.c + " Read-only — shows the shape. draw_*/play_sound/etc. are");
   out.push(d.c + ' fantasy-console calls (fc has a built-in game engine).');
   out.push('');
-  fcTpEmit(program || [], 0, ctx, out);
+  if (d.lang === 'csharp') {
+    // C# needs a type: wrap the program in class Program with Main (fc funcdefs
+    // become local methods inside Main, so declared state stays in scope).
+    out.push('using System;');
+    out.push('');
+    out.push('class Program');
+    out.push('{');
+    out.push('    static void Main()');
+    out.push('    {');
+    fcTpEmit(program || [], 2, ctx, out);
+    out.push('    }');
+    out.push('}');
+  } else {
+    fcTpEmit(program || [], 0, ctx, out);
+  }
   // collapse 3+ blank lines to at most one
   const lines = [];
   for (const ln of out) {
@@ -7992,6 +8007,44 @@ function fcTpDialect(lang) {
     D.arrRemove = (l, v) => l + '.erase(' + v + ')';
     D.addStmt = (t, v, isList) => isList ? (t + '.append(' + v + ')') : (t + ' += ' + v);
     D.removeStmt = (t, v, isList) => isList ? (t + '.erase(' + v + ')') : (t + ' -= ' + v);
+    D.declare = false;
+    return D;
+  }
+  if (lang === 'csharp') {
+    Object.assign(D, {
+      name: 'C#', lang: 'csharp', style: 'brace', c: '//', unit: '    ', semi: ';',
+      TRUE: 'true', FALSE: 'false', NULL: 'null',
+      AND: '&&', OR: '||', NOT: '!', EQ: '==', NEQ: '!=',
+    });
+    D.ifHead = c => 'if (' + c + ')';
+    D.elifHead = c => 'else if (' + c + ')';
+    D.whileHead = c => 'while (' + c + ')';
+    D.foreverHead = () => 'while (true)';
+    D.notCond = c => '!(' + c + ')';
+    D.countHead = n => 'for (int _i = 0; _i < ' + n + '; _i++)';
+    D.rangeHead = (v, a, b) => 'for (int ' + v + ' = ' + a + '; ' + v + ' <= ' + b + '; ' + v + '++)';
+    D.eachHead = (v, l) => 'foreach (var ' + v + ' in ' + l + ')';
+    D.funcHead = (n, pr) => 'void ' + n + '(' + pr + ')';
+    D.print = e => 'Console.WriteLine(' + e + ')';
+    D.randomBelow = 'new Random().NextDouble()';
+    D.clearList = t => t + '.Clear()';
+    D.halveStmt = t => t + ' /= 2';
+    D.between = (v, lo, hi) => [v + ' >= ' + lo + ' && ' + v + ' <= ' + hi, 15];
+    D.inList = (v, l) => [l + '.Contains(' + v + ')', 100];
+    D.hasItem = (a, b) => [a + '.Contains(' + b + ')', 100];
+    D.randomInclusive = m => 'new Random().Next(0, ' + m + ' + 1)';
+    D.countOf = x => x + '.Count';
+    D.itemAt = (l, i) => l + '[' + i + ']';
+    D.listLit = items => items.length ? ('new[] { ' + items.join(', ') + ' }') : 'new List<object>()';
+    D.objEntry = (k, e) => k + ' = ' + e;
+    D.spritesOf = (n, one) => 'ListOfSprites(' + n + ', () => ' + one + ')';
+    D.fallbackType = t => 'null /* ' + t + ' */';
+    D.interp = str => '$' + JSON.stringify(str);
+    D.rval = parts => parts.join('.');
+    D.arrPush = (l, v) => l + '.Add(' + v + ')';
+    D.arrRemove = (l, v) => l + '.Remove(' + v + ')';
+    D.addStmt = (t, v, isList) => isList ? (t + '.Add(' + v + ')') : (t + ' += ' + v);
+    D.removeStmt = (t, v, isList) => isList ? (t + '.Remove(' + v + ')') : (t + ' -= ' + v);
     D.declare = false;
     return D;
   }
@@ -8484,7 +8537,7 @@ function fcTpArrRemove(target, value, ctx) {
   var dlBtn = document.getElementById('code-download');
   if (!overlay || !btn) return;
   var lang = 'python';
-  var COMMENT = { python: '#', gdscript: '#', js: '//', lua: '--' };
+  var COMMENT = { python: '#', gdscript: '#', js: '//', lua: '--', csharp: '//' };
 
   // Build a standalone, runnable HTML from the JS transpile + the fc-runtime shim.
   function buildExportHtml(){

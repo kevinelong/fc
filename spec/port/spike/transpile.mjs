@@ -14,14 +14,28 @@
 
 // <FC-TRANSPILE-BEGIN> keep byte-identical with the copy inlined in index.html
 function fcTranspile(program, lang) {
-  const d = fcTpDialect(['js', 'lua', 'gdscript'].includes(lang) ? lang : 'python');
+  const d = fcTpDialect(['js', 'lua', 'gdscript', 'csharp'].includes(lang) ? lang : 'python');
   const ctx = { d, lists: fcTpCollectLists(program, new Set()), strings: fcTpCollectStrings(program, new Set()), vars: fcTpCollectVars(program, new Set()), funcs: fcTpCollectFuncs(program, new Set()), declared: new Set() };
   const out = [];
   out.push(d.c + ' Illustrative ' + d.name + ' translation of your fc program.');
   out.push(d.c + " Read-only — shows the shape. draw_*/play_sound/etc. are");
   out.push(d.c + ' fantasy-console calls (fc has a built-in game engine).');
   out.push('');
-  fcTpEmit(program || [], 0, ctx, out);
+  if (d.lang === 'csharp') {
+    // C# needs a type: wrap the program in class Program with Main (fc funcdefs
+    // become local methods inside Main, so declared state stays in scope).
+    out.push('using System;');
+    out.push('');
+    out.push('class Program');
+    out.push('{');
+    out.push('    static void Main()');
+    out.push('    {');
+    fcTpEmit(program || [], 2, ctx, out);
+    out.push('    }');
+    out.push('}');
+  } else {
+    fcTpEmit(program || [], 0, ctx, out);
+  }
   // collapse 3+ blank lines to at most one
   const lines = [];
   for (const ln of out) {
@@ -171,6 +185,44 @@ function fcTpDialect(lang) {
     D.arrRemove = (l, v) => l + '.erase(' + v + ')';
     D.addStmt = (t, v, isList) => isList ? (t + '.append(' + v + ')') : (t + ' += ' + v);
     D.removeStmt = (t, v, isList) => isList ? (t + '.erase(' + v + ')') : (t + ' -= ' + v);
+    D.declare = false;
+    return D;
+  }
+  if (lang === 'csharp') {
+    Object.assign(D, {
+      name: 'C#', lang: 'csharp', style: 'brace', c: '//', unit: '    ', semi: ';',
+      TRUE: 'true', FALSE: 'false', NULL: 'null',
+      AND: '&&', OR: '||', NOT: '!', EQ: '==', NEQ: '!=',
+    });
+    D.ifHead = c => 'if (' + c + ')';
+    D.elifHead = c => 'else if (' + c + ')';
+    D.whileHead = c => 'while (' + c + ')';
+    D.foreverHead = () => 'while (true)';
+    D.notCond = c => '!(' + c + ')';
+    D.countHead = n => 'for (int _i = 0; _i < ' + n + '; _i++)';
+    D.rangeHead = (v, a, b) => 'for (int ' + v + ' = ' + a + '; ' + v + ' <= ' + b + '; ' + v + '++)';
+    D.eachHead = (v, l) => 'foreach (var ' + v + ' in ' + l + ')';
+    D.funcHead = (n, pr) => 'void ' + n + '(' + pr + ')';
+    D.print = e => 'Console.WriteLine(' + e + ')';
+    D.randomBelow = 'new Random().NextDouble()';
+    D.clearList = t => t + '.Clear()';
+    D.halveStmt = t => t + ' /= 2';
+    D.between = (v, lo, hi) => [v + ' >= ' + lo + ' && ' + v + ' <= ' + hi, 15];
+    D.inList = (v, l) => [l + '.Contains(' + v + ')', 100];
+    D.hasItem = (a, b) => [a + '.Contains(' + b + ')', 100];
+    D.randomInclusive = m => 'new Random().Next(0, ' + m + ' + 1)';
+    D.countOf = x => x + '.Count';
+    D.itemAt = (l, i) => l + '[' + i + ']';
+    D.listLit = items => items.length ? ('new[] { ' + items.join(', ') + ' }') : 'new List<object>()';
+    D.objEntry = (k, e) => k + ' = ' + e;
+    D.spritesOf = (n, one) => 'ListOfSprites(' + n + ', () => ' + one + ')';
+    D.fallbackType = t => 'null /* ' + t + ' */';
+    D.interp = str => '$' + JSON.stringify(str);
+    D.rval = parts => parts.join('.');
+    D.arrPush = (l, v) => l + '.Add(' + v + ')';
+    D.arrRemove = (l, v) => l + '.Remove(' + v + ')';
+    D.addStmt = (t, v, isList) => isList ? (t + '.Add(' + v + ')') : (t + ' += ' + v);
+    D.removeStmt = (t, v, isList) => isList ? (t + '.Remove(' + v + ')') : (t + ' -= ' + v);
     D.declare = false;
     return D;
   }

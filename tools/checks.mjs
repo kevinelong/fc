@@ -97,6 +97,10 @@ const CHECKS = [
   // The optional CRT barrel distortion setting (default off, so the pinned pixel goldens
   // are untouched) has its own guard; registered so the aggregate keeps it from rotting.
   { name: 'crt-barrel', cwd: ROOT, run: 'node tools/row-crt-barrel-check.mjs', min: 0, expect: same(`row-crt-barrel-check: OK`) },
+  // The C#/Unity teaching mirror (C4.1) has its own guard: the C# dialect emits a
+  // using System / class Program / method shape rather than falling back to Python,
+  // the panel offers C#, and the golden pins the csharp output of the whole corpus.
+  { name: 'csharp-target', cwd: ROOT, run: 'node tools/row-csharp-target-check.mjs', min: 0, expect: same(`row-csharp-target-check: OK`) },
   // The AA6 acceptance guard (export with assets and first-frame parity) landed from a row
   // declared as the export/manual paths only, so nothing but a person typing its path ran it.
   // Registered, not restated - one entry, the guard's own summary (including the 8 measured
