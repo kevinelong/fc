@@ -1,0 +1,2 @@
+task c4-5-scene-backgrounds: `set scene to "..."` picks one of three built-in procedural backgrounds (forest at night, space, dungeon)
+engine=omp model=config-default thinking=high budget=20m row=c4-5-scene-backgrounds

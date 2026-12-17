@@ -1,0 +1,12 @@
+# `set scene to "..."` picks one of three built-in procedural backgrounds (forest at night, space, dungeon) - c4-5-scene-backgrounds
+
+Task: c4-5-scene-backgrounds
+Started: 2026-12-17 03:29
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
