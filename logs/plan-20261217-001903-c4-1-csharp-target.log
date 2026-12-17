@@ -14,3 +14,6 @@ Working...
 
 exit=0 minutes=1
 measured: c4-1-csharp-target - kept, because it already records 7.53 minute(s) measured; this round's 88.5 s is not recorded (the first measurement stands)
+bookkeeping: committed logs/brief-c4-1-csharp-target-20261217-001905.md, logs/gate-c4-1-csharp-target-20261217-002036-091.txt, logs/plan-20261217-001903-c4-1-csharp-target.log, logs/plan-heartbeat.json as 'plan: bookkeeping (before merging c4-1-csharp-target)'
+installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
+row: c4-1-csharp-target is done at 8b2707149, the commit main carries - the status and its evidence in one write
