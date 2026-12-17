@@ -1,0 +1,2 @@
+task c4-1-csharp-target: C#/Unity compiler target: the real-code panel mirrors a program in C#, and transpile-diff pins it
+engine=omp model=config-default thinking=high budget=40m row=c4-1-csharp-target

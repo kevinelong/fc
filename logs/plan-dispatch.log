@@ -79,3 +79,4 @@
 2026-12-16 23:26:14 claimed c4-2-crt-barrel-distortion for w1 (size small, files index.html, tools\row-crt-barrel-check.mjs, tools\checks.mjs, readme.md)
 2026-12-16 23:26:14 pass-over c4-1-csharp-target: size medium, and a small task was free
 2026-12-16 23:44:16 claimed c4-1-csharp-target for w1 (size medium, files spec\port\spike\transpile.mjs, spec\port\spike\dump-transpile.mjs, spec\port\spike\transpile-diff.mjs, spec\port\spike\transpile-golden.json, spec\port\spike\transpile-embed-check.mjs, index.html, tools\row-csharp-target-check.mjs, tools\checks.mjs, readme.md)
+2026-12-17 00:19:03 claimed c4-1-csharp-target for w1 (size medium, files spec\port\spike\transpile.mjs, spec\port\spike\dump-transpile.mjs, spec\port\spike\transpile-diff.mjs, spec\port\spike\transpile-golden.json, spec\port\spike\transpile-embed-check.mjs, spec\sdk\export-goldens.json, index.html, tools\row-csharp-target-check.mjs, tools\checks.mjs, readme.md)
