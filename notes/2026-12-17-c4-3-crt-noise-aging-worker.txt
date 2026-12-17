@@ -4,9 +4,23 @@ Task: c4-3-crt-noise-aging
 Started: 2026-12-17 01:14
 
 ## What this turn changed
+- index.html: added #crt-noise grain overlay inside #screen-frame (low-opacity
+  SVG feTurbulence, shifted grain and occasional flicker), DISPLAY_DEFAULTS.crtNoise=false,
+  a11yState reads a11y:crt-noise, a11yApply toggles body.crt-noise, and an
+  'Animated noise' switch in the settings panel; hidden under reduce-motion.
+- tools/checks.mjs: registered crt-noise -> node tools/row-noise-check.mjs.
+- README.md: accessibility line mentions optional animated noise, off by default.
+- docs/evidence/c4-3-crt-noise-aging.md: evidence.
 
 ## What was measured
+- node tools/row-noise-check.mjs -> OK, exit 0.
+- node tools/checks.mjs --only crt-noise / core-copy / embed -> 1/1 each.
+- node tools/visual-golden.cjs -> 23/23; --cvd -> 23/23.
+- Headless Chrome: default display none; toggle on -> display block opacity 0.08,
+  stored true and persists across reload; toggle off -> stored false, hidden.
 
 ## Not done, and why
+- Nothing outstanding.
 
 ## What is now fragile
+- Nothing new: the overlay is display:none unless body.crt-noise is set.
