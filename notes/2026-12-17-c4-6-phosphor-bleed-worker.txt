@@ -1,0 +1,12 @@
+# Optional CRT phosphor bleed: offscreen blur pass with the scanline mask applied after the blur, off by default - c4-6-phosphor-bleed
+
+Task: c4-6-phosphor-bleed
+Started: 2026-12-17 09:44
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile

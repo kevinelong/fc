@@ -1,0 +1,2 @@
+task c4-6-phosphor-bleed: Optional CRT phosphor bleed: offscreen blur pass with the scanline mask applied after the blur, off by default
+engine=omp model=config-default thinking=high budget=20m row=c4-6-phosphor-bleed
