@@ -16,3 +16,6 @@ Working...
 exit=0 minutes=2
 measured: c4-2-crt-barrel-distortion ran 106 s - the ledger records 1.77 minute(s), minutes_source=measured
 bookkeeping: committed logs/brief-c4-2-crt-barrel-distortion-20261216-232615.md, logs/plan-20261216-232614-c4-2-crt-barrel-distortion.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured c4-2-crt-barrel-distortion)'
+bookkeeping: committed logs/gate-c4-2-crt-barrel-distortion-20261216-232803-363.txt, logs/plan-20261216-232614-c4-2-crt-barrel-distortion.log as 'plan: bookkeeping (before merging c4-2-crt-barrel-distortion)'
+installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
+row: c4-2-crt-barrel-distortion is done at ea52da5b5, the commit main carries - the status and its evidence in one write
