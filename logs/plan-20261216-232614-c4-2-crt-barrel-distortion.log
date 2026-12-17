@@ -1,2 +1,17 @@
 task c4-2-crt-barrel-distortion: CRT barrel distortion as an optional display setting, off by default so pixel goldens stay fixed
 engine=omp model=config-default thinking=high budget=20m row=c4-2-crt-barrel-distortion
+store: linked 'node_modules' from C:\Users\kevin\fc\node_modules as a junction at C:\Users\kevin\fc-work\c4-2-crt-barrel-distortion\node_modules - this round did not install it
+store: linked 'apid/node_modules' from C:\Users\kevin\fc\apid\node_modules as a junction at C:\Users\kevin\fc-work\c4-2-crt-barrel-distortion\apid\node_modules - this round did not install it
+store: linked 'huntd/node_modules' from C:\Users\kevin\fc\huntd\node_modules as a junction at C:\Users\kevin\fc-work\c4-2-crt-barrel-distortion\huntd\node_modules - this round did not install it
+store: linked 'spec/port/spike/target' from C:\Users\kevin\fc\spec\port\spike\target as a junction at C:\Users\kevin\fc-work\c4-2-crt-barrel-distortion\spec\port\spike\target - this round did not install it
+budget: 20 minute(s) for c4-2-crt-barrel-distortion (size small; the loop's -Minutes is 45)
+wall: c4-2-crt-barrel-distortion ran 106 s (session start to exit)
+tree settled: c4-2-crt-barrel-distortion was read 2 time(s) over 570 ms and gave two identical readings 500 ms apart; 0 path(s) in it
+Implemented and committed on `plan/c4-2-crt-barrel-distortion`: the "Barrel distortion" settings switch (persisted, default off) applies rounded corners plus a perspective taper and inset shadow to `#screen-frame` only when on, registered `crt-barrel` in `tools/checks.mjs`, documented in README; verified row check OK, `checks --only crt-barrel/core-copy/embed` ok, visual goldens 23/23 in both default and CVD modes unchanged, and headless Chrome confirmed off/on/toggle persistence; result note recorded via plan-status.
+
+Task complete: barrel distortion is optional, off by default, and existing pixel goldens are unchanged.
+
+Working...
+
+exit=0 minutes=2
+measured: c4-2-crt-barrel-distortion ran 106 s - the ledger records 1.77 minute(s), minutes_source=measured

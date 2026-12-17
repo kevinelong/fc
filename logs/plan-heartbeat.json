@@ -1,9 +1,9 @@
 {
-    "task":  "aa-7-register-aa6-parity",
-    "branch":  "plan/aa-7-register-aa6-parity",
-    "tree":  "C:\\Users\\kevin\\fc-work\\aa-7-register-aa6-parity",
-    "started":  "2026-12-16 12:59:20",
-    "elapsed":  361,
-    "pid":  81428,
+    "task":  "c4-2-crt-barrel-distortion",
+    "branch":  "plan/c4-2-crt-barrel-distortion",
+    "tree":  "C:\\Users\\kevin\\fc-work\\c4-2-crt-barrel-distortion",
+    "started":  "2026-12-16 23:26:15",
+    "elapsed":  105,
+    "pid":  83140,
     "alive":  true
 }
