@@ -673,3 +673,6 @@ tree settled: c4-6-phosphor-bleed was read 2 time(s) over 569 ms and gave two id
 exit=1 minutes=8
 measured: c4-6-phosphor-bleed ran 451.8 s - the ledger records 7.53 minute(s), minutes_source=measured
 bookkeeping: committed logs/brief-c4-6-phosphor-bleed-20261217-094420.md, logs/plan-20261217-094418-c4-6-phosphor-bleed.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured c4-6-phosphor-bleed)'
+bookkeeping: committed logs/gate-c4-6-phosphor-bleed-20261217-095154-218.txt, logs/plan-20261217-094418-c4-6-phosphor-bleed.log as 'plan: bookkeeping (before merging c4-6-phosphor-bleed)'
+installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
+row: c4-6-phosphor-bleed is done at 903c639e4, the commit main carries - the status and its evidence in one write
