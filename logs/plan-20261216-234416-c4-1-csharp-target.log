@@ -711,3 +711,12 @@ tree settled: c4-1-csharp-target was read 2 time(s) over 564 ms and gave two ide
 [7A[5L[38;2;127;148;135m[3mGÇ+ recap: Task c4-1-csharp-target is complete: the C# target is added to the[0m[K[B[3;38;2;127;148;135mtranspiler and panel, golden re-pinned, and all checks pass, committed as[0m[K[B[3;38;2;127;148;135m6be32754f0 with a clean tree. Next action is the driver's merge of the branch[0m[K[B[3;38;2;127;148;135minto the trunk.[23m[39m[0m[K[?7h[4B[4G[?25h
 exit=1 minutes=8
 measured: c4-1-csharp-target ran 451.8 s - the ledger records 7.53 minute(s), minutes_source=measured
+bookkeeping: committed logs/brief-c4-1-csharp-target-20261216-234418.md, logs/plan-20261216-234416-c4-1-csharp-target.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured c4-1-csharp-target)'
+test in the task tree: 'node tools/checks.mjs --strict' failed - exit 1 after 156.6 s, 56 line(s); its last lines:
+apid data: C:\Users\kevin\AppData\Local\Temp\fc-class-e2e-FWR0L8 (class-e2e)
+apid data: C:\Users\kevin\AppData\Local\Temp\fc-share-e2e-KaLTIn (share-e2e)
+apid data: C:\Users\kevin\AppData\Local\Temp\fc-api-e2e-Igh9Vs (api-e2e)
+apid data: C:\Users\kevin\AppData\Local\Temp\fc-app-api-e2e-vAieKe (app-api-e2e)
+
+41 passed -+ 1 failed -+ 0 skipped of 42
+full output: C:\Users\kevin\fc\logs\gate-c4-1-csharp-target-20261216-235152-842.txt
