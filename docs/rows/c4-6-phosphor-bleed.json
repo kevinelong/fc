@@ -1,0 +1,11 @@
+{
+  "id": "c4-6-phosphor-bleed",
+  "title": "Optional CRT phosphor bleed: offscreen blur pass with the scanline mask applied after the blur, off by default",
+  "acceptance": "node tools/row-phosphor-check.mjs must exit 0: index.html carries a 'Phosphor bleed' display setting (`phosphorBleed`, default false, a11y key `a11y:phosphor-bleed`), composites the CRT screen through an offscreen canvas with a pixel blur pass (getImageData/putImageData) and the scanline mask drawn after the blur, reduced motion turns the pass off, and the check is registered in tools/checks.mjs",
+  "note": "ROADMAP.md 'Discussed but not implemented' - phosphor bleed crossing scanline gaps: render the CRT screen to an offscreen canvas at display resolution, run a separable blur kernel, composite back, and apply the scanline mask AFTER the blur. Keep it off by default so the shipped pixels and every visual golden stay exact; add the settings toggle beside barrel distortion and animated noise, turn it off under reduced motion, register tools/row-phosphor-check.mjs in tools/checks.mjs, and document the setting in README.md.",
+  "kind": "feature",
+  "files": ["index.html", "tools/row-phosphor-check.mjs", "tools/checks.mjs", "README.md"],
+  "size": "small",
+  "budget": 20,
+  "origin": "manager"
+}
