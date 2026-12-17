@@ -1,0 +1,12 @@
+{
+  "id": "c4-4-list-noun-auto-image",
+  "title": "`list of 12 trees` names its sprites from the noun when the list's own name does not",
+  "acceptance": "node tools/row-list-noun-check.mjs must exit 0: `forest is list of 12 trees` and `party is list of 3 goblins` give their sprites image 'tree' and 'goblin' from the singular noun after the count, an explicit image always wins, an irregular plural (children) keeps the placeholder, and `coins is list of 4 sprites` still infers 'coin' from the list's own name",
+  "note": "ROADMAP.md 'Discussed but not implemented' - 'list of 12 trees' auto-naming, decided 2026-09-29: yes when unambiguous. The parser records the noun after N; the runtime singularizes it and sets image on each sprite only when the noun's singular is a built-in sprite (SPRITES) and the item has no explicit image. Where the list's own name already names a built-in sprite (Q3: `coins is list of 4 sprites` -> coin) that inference stays; an irregular plural keeps the placeholder. Keep the three core copies identical (index.html, spec/lang/fc-core.mjs, spec/port/spike/fc-core-record.mjs), register the check in tools/checks.mjs, document the rule in LANGUAGE.md.",
+  "kind": "feature",
+  "files": ["spec/lang/fc-core.mjs", "spec/port/spike/fc-core-record.mjs", "index.html", "tools/row-list-noun-check.mjs", "tools/checks.mjs", "LANGUAGE.md", "README.md"],
+  "size": "small",
+  "budget": 20,
+  "origin": "manager",
+  "position": 35
+}
