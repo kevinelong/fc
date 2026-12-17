@@ -1,0 +1,11 @@
+{
+  "id": "c4-7-checkpoint-autosave",
+  "title": "Checkpoint auto-save: a game running state is saved every 5 seconds and restored on the next run",
+  "acceptance": "node tools/row-autosave-check.mjs must exit 0: index.html and spec/lang/fc-core.mjs implement an automatic checkpoint under the reserved fc:checkpoint: namespace every 5 seconds while a game runs and on visibilitychange/pagehide, restore the checkpoint into the save map before the first frame when no newer explicit save exists, provide a clear-checkpoint path for a fresh start, and tools/checks.mjs registers the check",
+  "note": "ROADMAP 'Save / load' says checkpoint auto-save is NOT implemented while save/load and cloud saves exist. Add an automatic checkpoint in the existing per-game save namespace: snapshot the save map every 5 seconds and on visibilitychange/pagehide, restore it at game start only for keys the checkpoint owns and never overwrite a key written by an explicit save in the current run, and allow clearing the checkpoint for a new game. Keep the save/load corpus and existing gates unchanged; put the pure key helper in spec/lang/fc-core.mjs so the grammar and browser share one definition.",
+  "files": ["index.html", "spec/lang/fc-core.mjs", "tools/row-autosave-check.mjs", "tools/checks.mjs", "language.md", "readme.md"],
+  "kind": "feature",
+  "size": "medium",
+  "budget": 40,
+  "origin": "manager"
+}
