@@ -5,8 +5,25 @@ Started: 2026-12-17 03:29
 
 ## What this turn changed
 
+- spec/lang/fc-core.mjs, spec/port/spike/fc-core-record.mjs, index.html: added `set scene to <value>` parsing (as a `call` node named `set_scene` to keep the AST shape table green), Runtime.scene state (constructor default '', cleared by reset()), validation of the three built-in names with an error naming unknown scenes and keeping the previous scene, and a frame hook calling the page's `fcDrawSceneBackground` before the program's draw.
+- index.html: defined the three deterministic procedural backgrounds (forest at night, space, dungeon) with seeded LCG and no images/wall clock/Math.random; routed `set scene to` programs to the JS core because the wasm core does not know the statement.
+- tools/checks.mjs: registered `scene` (row-scene-check).
+- LANGUAGE.md and README.md: documented the three scenes and behaviour.
+- docs/evidence/c4-5-scene-backgrounds.md: evidence.
+
 ## What was measured
+
+- node tools/row-scene-check.mjs: OK (exit 0).
+- node tools/core-copy-check.mjs: OK, all shared declarations identical.
+- node tools/checks.mjs --only scene: 1 passed.
+- Spike diffs: exec-diff 85/85, dump-vars-diff 23/23, shape-diff OK, err-diff OK, examples-diff 23/23 bit-identical, transpile-diff OK.
+- index.html inline scripts parsed: 6.
+- Scene drawing op counts deterministic: forest at night 148 ops, space 140 ops, dungeon 342 ops.
 
 ## Not done, and why
 
+WASM/Rust core was not changed (paths not declared by this row); index.html routes `set scene to` programs to the JS core.
+
 ## What is now fragile
+
+The core recognises `set scene to` as a `call` named `set_scene`; a user function literally named `set_scene` invoked with a first argument word "scene" would be intercepted. No corpus program does this.

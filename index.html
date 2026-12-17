@@ -902,6 +902,79 @@ function resizeCanvas() {
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
 
+// ---- built-in scene backgrounds (`set scene to "..."`) ----
+// Deterministic procedural backdrops painted on the game canvas before the program's
+// own draw runs, so the selected scene sits behind the game. No images, no wall clock,
+// no Math.random: the same scene draws the same pixels on every run.
+function fcSceneRandom(seed) {
+  var s = (seed >>> 0) || 1;
+  return function () { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+}
+function fcDrawSceneBackground(name, w, h) {
+  if (!name) return;
+  var c = ctx;
+  function rect(x, y, rw, rh, col) { c.fillStyle = col; c.fillRect(Math.round(x), Math.round(y), Math.ceil(rw), Math.ceil(rh)); }
+  function circle(x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); }
+  if (name === 'forest at night') {
+    rect(0, 0, w, h, '#0b1026');
+    rect(0, 0, w, h * 0.35, '#10182f');
+    rect(0, h * 0.35, w, h * 0.25, '#12204a');
+    var rnd = fcSceneRandom(1337);
+    for (var i = 0; i < 40; i++) {
+      var sx = Math.floor(rnd() * w), sy = Math.floor(rnd() * h * 0.5);
+      rect(sx, sy, 1, 1, i % 5 === 0 ? '#fff1e8' : '#7a8fb8');
+    }
+    circle(w * 0.78, h * 0.2, Math.max(4, w * 0.06), '#f4f1c9');
+    circle(w * 0.80, h * 0.19, Math.max(4, w * 0.06), '#10182f');
+    for (var t = 0; t < 7; t++) {
+      var tx = (t + 0.5) * (w / 7) + (rnd() * 6 - 3);
+      var th = h * (0.30 + rnd() * 0.18);
+      rect(tx - 1, h - th * 0.35, 3, th * 0.35, '#0a0a10');
+      circle(tx + 1, h - th * 0.55, th * 0.18, '#0d2418');
+      circle(tx - 5, h - th * 0.45, th * 0.15, '#0d2418');
+      circle(tx + 7, h - th * 0.45, th * 0.15, '#0d2418');
+    }
+    rect(0, h - 2, w, 2, '#08140d');
+  } else if (name === 'space') {
+    rect(0, 0, w, h, '#05030d');
+    var r2 = fcSceneRandom(4242);
+    for (var i2 = 0; i2 < 60; i2++) {
+      var x2 = Math.floor(r2() * w), y2 = Math.floor(r2() * h);
+      var big = r2() < 0.15;
+      rect(x2, y2, big ? 2 : 1, big ? 2 : 1, ['#fff1e8', '#b8c7ff', '#ffd479'][i2 % 3]);
+    }
+    for (var n = 0; n < 5; n++) {
+      var nx = w * (0.15 + r2() * 0.7), ny = h * (0.15 + r2() * 0.7);
+      circle(nx, ny, w * (0.06 + r2() * 0.05), n % 2 ? 'rgba(126,37,83,0.25)' : 'rgba(41,173,255,0.18)');
+    }
+    circle(w * 0.7, h * 0.68, w * 0.16, '#ff77a8');
+    circle(w * 0.66, h * 0.62, w * 0.075, '#ff9ac0');
+    rect(w * 0.46, h * 0.69, w * 0.48, 1, '#fff1e8');
+    rect(w * 0.49, h * 0.72, w * 0.42, 1, '#ffd479');
+  } else if (name === 'dungeon') {
+    rect(0, 0, w, h, '#16161c');
+    for (var row = 0; row < Math.ceil(h / 8); row++) {
+      var offset = (row % 2) * 8;
+      for (var colX = -16; colX < w; colX += 16) {
+        var shade = ['#23232c', '#1f1f28', '#272732'][(row + colX + 16) % 3];
+        rect(colX + offset + 1, row * 8 + 1, 14, 6, shade);
+      }
+    }
+    rect(0, h * 0.78, w, h * 0.22, '#101014');
+    for (var fx = 0; fx < w; fx += 12) rect(fx + 1, h * 0.78 + 2, 10, Math.max(2, h * 0.18), '#1a1a22');
+    var torches = [w * 0.12, w * 0.88];
+    for (var ti = 0; ti < torches.length; ti++) {
+      var tx2 = torches[ti];
+      circle(tx2, h * 0.28, w * 0.11, 'rgba(255,163,0,0.16)');
+      circle(tx2, h * 0.28, w * 0.06, 'rgba(255,236,39,0.35)');
+      rect(tx2 - 1, h * 0.28 - 1, 3, 5, '#ab5236');
+      rect(tx2, h * 0.28 - 3, 1, 3, '#ffec27');
+    }
+    var cr3 = fcSceneRandom(77);
+    for (var k = 0; k < 6; k++) rect(cr3() * w, cr3() * h * 0.75, 1, Math.max(3, cr3() * 8), '#0c0c10');
+  }
+}
+
 // ============================================================
 // COLOR PALETTE
 // ============================================================
@@ -916,6 +989,10 @@ const COLORS = {
   'cyan': '#00ffff', 'magenta': '#ff00ff', 'purple': '#9b59b6',
   'lime': '#aaff00', 'sky': '#87ceeb', 'coral': '#ff6f61',
 };
+
+// Built-in scene backgrounds for `set scene to "..."` (the page paints them; the
+// core validates the name and records it on the runtime).
+const SCENES = ['forest at night', 'space', 'dungeon'];
 
 // Easing curves for `tween` (pure functions of p in 0..1, shared by the sim and the
 // rust core; `bounce` is the classic 7.5625/2.75 bounce-out).
@@ -2140,6 +2217,15 @@ function parse(source) {
     if (first === 'screen' && raw[1] && tv(raw[1]) === 'size' && raw[2] && tv(raw[2]) === 'is') {
       const nums = raw.filter(t => t.type === 'number').map(t => Number(t.value));
       return { type: 'screen_size', width: nums[0] || 0, height: nums[1] || 0, lineNum };
+    }
+
+    // -- set scene to "forest at night" | "space" | "dungeon" (a built-in backdrop) --
+    // Carried as a call node named set_scene so the AST stays a shape the wasm
+    // differential tables already know; the runtime handles the name below.
+    if (first === 'set' && raw[1] && tv(raw[1]) === 'scene') {
+      const toIdx = raw.findIndex((t, i) => i > 1 && t.type === 'word' && tv(t) === 'to');
+      return { type: 'call', name: 'set_scene', args: raw.slice(1),
+               argExprs: [parseExpression(toIdx > 0 ? raw.slice(toIdx + 1) : raw.slice(2))], lineNum };
     }
 
     // -- "and" chaining: split at top-level "and" between statements --
@@ -3755,6 +3841,7 @@ class Runtime {
     this.followTarget = null;
     this.screen = { width: 128, height: 128 };
     this.world = { width: 128, height: 128 };
+    this.scene = '';
     this._screenStack = [];
     this._screenTarget = null;
     this.errors = [];
@@ -3803,6 +3890,7 @@ class Runtime {
     // The screen goes back to its default with everything else, and the canvas with it, so a run that
     // declared 320 by 240 does not leave the next program drawn into a canvas it did not ask for.
     if (typeof applyLogicalSize === 'function') applyLogicalSize(128, 128);
+    this.scene = '';
     this._screenStack = [];
     this._screenTarget = null;
     this.errors = [];
@@ -4619,6 +4707,7 @@ class Runtime {
           this.world = { width: w, height: h };
           this.camera = { x: 0, y: 0 };
           if (typeof applyLogicalSize === 'function') applyLogicalSize(w, h);
+          if (this.scene && typeof fcDrawSceneBackground === 'function') fcDrawSceneBackground(this.scene, this.screen.width, this.screen.height);
           break;
         }
 
@@ -4896,6 +4985,16 @@ class Runtime {
           break;
 
         case 'call':
+          if (stmt.name === 'set_scene' && stmt.args && stmt.args[0] && stmt.args[0].type === 'word' && tv(stmt.args[0]) === 'scene') {
+            const name = String(this.evalExpr(stmt.argExprs && stmt.argExprs[0])).trim().toLowerCase();
+            if (!SCENES.includes(name)) {
+              this.error(`no scene called "${name}" \u2014 choose ${SCENES.join(', ')}`);
+              break;
+            }
+            this.scene = name;
+            if (typeof fcDrawSceneBackground === 'function') fcDrawSceneBackground(this.scene, this.screen.width, this.screen.height);
+            break;
+          }
           this.execCall(stmt);
           break;
 
@@ -5564,6 +5663,9 @@ class Runtime {
 
       // Reset button hitbox list before draw populates it
       self.buttons = [];
+
+      // Built-in scene backdrop, painted behind the game's own draw each frame.
+      if (self.scene && typeof fcDrawSceneBackground === 'function') fcDrawSceneBackground(self.scene, self.screen.width, self.screen.height);
 
       // Run remaining functions (draw, hud, etc)
       for (let i = 1; i < funcNames.length; i++) {
@@ -6289,6 +6391,14 @@ async function run(source, explicit) {
   if (/(^|[^A-Za-z0-9_])typed([^A-Za-z0-9_]|$)/m.test(source)) {
     runJSCore(source);
     if (healed.changes.length) fcShowFix(healed);
+    return;
+  }
+  // `set scene to "..."` is handled (and painted) by the JS core/page; the wasm core
+  // does not know the statement, so route it here rather than reporting an unknown verb.
+  if (/^[ \t]*set[ \t]+scene[ \t]+to\b/m.test(source)) {
+    runJSCore(source);
+    if (healed.changes.length) fcShowFix(healed);
+    else if (hints.length) showErrors(hints.join('\n'), true);
     return;
   }
   if (typeof WASMCORE !== "undefined" && WASMCORE.active) {
