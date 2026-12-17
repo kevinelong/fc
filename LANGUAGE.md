@@ -236,6 +236,21 @@ flash screen red for 8 frames
 shake camera for 0.3 seconds by 3 pixels
 ```
 
+## Scene backgrounds
+
+Three built-in procedural backdrops, drawn behind the game (deterministic, no
+images, no external files):
+
+```
+set scene to "forest at night"
+set scene to "space"
+set scene to "dungeon"
+```
+
+The name is recorded on the runtime as `scene`; an unknown name raises a runtime
+error naming it and leaves the current scene unchanged. `reset` clears the scene,
+and a `clear screen` in your draw code paints over the backdrop as usual.
+
 ## Animation
 
 Two ways to make a sprite change picture. Declare it on the sprite and it runs by

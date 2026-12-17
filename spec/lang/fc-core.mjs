@@ -38,6 +38,10 @@ const COLORS = {
   'lime': '#aaff00', 'sky': '#87ceeb', 'coral': '#ff6f61',
 };
 
+// Built-in scene backgrounds for `set scene to "..."` (the page paints them; the
+// core validates the name and records it on the runtime).
+const SCENES = ['forest at night', 'space', 'dungeon'];
+
 // Easing curves for `tween` (pure functions of p in 0..1, shared by the sim and the
 // rust core; `bounce` is the classic 7.5625/2.75 bounce-out).
 // Wrap a dialog line on spaces to at most `per` characters and `max` lines
@@ -912,6 +916,15 @@ function parse(source) {
     if (first === 'screen' && raw[1] && tv(raw[1]) === 'size' && raw[2] && tv(raw[2]) === 'is') {
       const nums = raw.filter(t => t.type === 'number').map(t => Number(t.value));
       return { type: 'screen_size', width: nums[0] || 0, height: nums[1] || 0, lineNum };
+    }
+
+    // -- set scene to "forest at night" | "space" | "dungeon" (a built-in backdrop) --
+    // Carried as a call node named set_scene so the AST stays a shape the wasm
+    // differential tables already know; the runtime handles the name below.
+    if (first === 'set' && raw[1] && tv(raw[1]) === 'scene') {
+      const toIdx = raw.findIndex((t, i) => i > 1 && t.type === 'word' && tv(t) === 'to');
+      return { type: 'call', name: 'set_scene', args: raw.slice(1),
+               argExprs: [parseExpression(toIdx > 0 ? raw.slice(toIdx + 1) : raw.slice(2))], lineNum };
     }
 
     // -- "and" chaining: split at top-level "and" between statements --
@@ -2519,6 +2532,7 @@ class Runtime {
     this.followTarget = null;
     this.screen = { width: 128, height: 128 };
     this.world = { width: 128, height: 128 };
+    this.scene = '';
     this._screenStack = [];
     this._screenTarget = null;
     this.errors = [];
@@ -2565,6 +2579,7 @@ class Runtime {
     this.screen = { width: 128, height: 128 };
     this.world = { width: 128, height: 128 };
     if (typeof applyLogicalSize === 'function') applyLogicalSize(128, 128);
+    this.scene = '';
     this._screenStack = [];
     this._screenTarget = null;
     this.errors = [];
@@ -3375,6 +3390,7 @@ class Runtime {
           this.world = { width: w, height: h };
           this.camera = { x: 0, y: 0 };
           if (typeof applyLogicalSize === 'function') applyLogicalSize(w, h);
+          if (this.scene && typeof fcDrawSceneBackground === 'function') fcDrawSceneBackground(this.scene, this.screen.width, this.screen.height);
           break;
         }
 
@@ -3652,6 +3668,16 @@ class Runtime {
           break;
 
         case 'call':
+          if (stmt.name === 'set_scene' && stmt.args && stmt.args[0] && stmt.args[0].type === 'word' && tv(stmt.args[0]) === 'scene') {
+            const name = String(this.evalExpr(stmt.argExprs && stmt.argExprs[0])).trim().toLowerCase();
+            if (!SCENES.includes(name)) {
+              this.error(`no scene called "${name}" \u2014 choose ${SCENES.join(', ')}`);
+              break;
+            }
+            this.scene = name;
+            if (typeof fcDrawSceneBackground === 'function') fcDrawSceneBackground(this.scene, this.screen.width, this.screen.height);
+            break;
+          }
           this.execCall(stmt);
           break;
 
@@ -4320,6 +4346,9 @@ class Runtime {
 
       // Reset button hitbox list before draw populates it
       self.buttons = [];
+
+      // Built-in scene backdrop, painted behind the game's own draw each frame.
+      if (self.scene && typeof fcDrawSceneBackground === 'function') fcDrawSceneBackground(self.scene, self.screen.width, self.screen.height);
 
       // Run remaining functions (draw, hud, etc)
       for (let i = 1; i < funcNames.length; i++) {
