@@ -459,3 +459,4 @@ tree settled: c4-4-list-noun-auto-image was read 2 time(s) over 565 ms and gave 
 [7A[5L[38;2;127;148;135m[3mGÇ+ recap: Implemented and committed c4-4-list-noun-auto-image on branch[0m[K[B[3;38;2;127;148;135mplan/c4-4-list-noun-auto-image: `list of N <noun>` now auto-names sprite images[0m[K[B[3;38;2;127;148;135mfrom the singular noun, with explicit override, irregular placeholder, and[0m[K[B[3;38;2;127;148;135mlist-name fallback. All checks passed and tree is clean; next GÇª[23m[39m[0m[K[?7h[4B[4G[?2026l]11;?[c]11;?[c
 exit=1 minutes=7
 measured: c4-4-list-noun-auto-image ran 391.6 s - the ledger records 6.53 minute(s), minutes_source=measured
+bookkeeping: committed logs/brief-c4-4-list-noun-auto-image-20261217-015520.md, logs/plan-20261217-015519-c4-4-list-noun-auto-image.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured c4-4-list-noun-auto-image)'
