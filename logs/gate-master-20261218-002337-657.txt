@@ -1,0 +1,61 @@
+﻿
+--- sdk-export ┬╖ exit 1
+    FAIL headless/examples/pong.fc: the canvas changes: the first frame is blank
+      examples/pong.fc: frames null->50, 8/8 distinct canvas signatures, 1 request(s) (0 remote), 0 error(s)
+      spec/sdk/exports/unsupported.fc: frames 8->61, 8/8 distinct canvas signatures, 1 request(s) (0 remote), 0 error(s)
+    export: 25/26 checks pass - 3 surface, 6 shipped, 1 pin, 2 determinism, 4 write, 3 refusal, 1 build, 4 headless, 2 network; 2 documents opened in headless Chrome offline, 2 browser warning(s)
+
+check            detail
+tokenize       ok    0.1s
+ast            ok    0.2s
+exec           ok    0.1s
+draw           ok    0.1s
+examples       ok    1.0s
+dump-vars      ok    0.5s
+frames         ok    0.1s
+smoke          ok    0.6s
+mp-smoke       ok    0.2s
+shape          ok    0.2s
+err            ok    0.3s
+transpile      ok    0.1s
+embed          ok    0.1s
+core-copy      ok    0.1s
+mirror         ok    0.1s
+fuzz           ok    0.1s
+heal           ok    0.3s
+sdk-cli        ok    1.1s
+sdk-scenario   ok    0.7s
+sdk-trace      ok    0.5s
+sdk-render     ok    0.8s
+sdk-capability ok    0.4s
+sdk-mcp        ok    0.3s
+sdk-export     FAIL  exit 1
+crt-barrel     ok    0.1s
+crt-noise      ok    0.1s
+crt-phosphor   ok    0.1s
+csharp-target  ok    0.1s
+list-noun      ok    0.1s
+scene          ok    0.1s
+autosave       ok    0.1s
+aa6-parity     ok    3.1s
+wasm-doc       ok    0.1s
+learn-recipes  ok    0.1s
+reference-docs ok    0.1s
+release-check  ok    0.5s
+a11y           ok    9.0s
+visual-golden  ok    15.9s
+visual-golden-cvdok    15.9s
+spike-golden   ok    2.4s
+huntd-limits   ok    2.4s
+ui-check       ok    49.1s
+class-e2e      ok    12.5s
+share-e2e      ok    1.2s
+api-e2e        ok    1.2s
+app-api-e2e    ok    14.9s
+gate-parallel  ok    15.2s
+apid data: C:\Users\kevin\AppData\Local\Temp\fc-class-e2e-zncQYH (class-e2e)
+apid data: C:\Users\kevin\AppData\Local\Temp\fc-share-e2e-l8n9Ux (share-e2e)
+apid data: C:\Users\kevin\AppData\Local\Temp\fc-api-e2e-bpX9Qo (api-e2e)
+apid data: C:\Users\kevin\AppData\Local\Temp\fc-app-api-e2e-QepLak (app-api-e2e)
+
+46 passed ┬╖ 1 failed ┬╖ 0 skipped of 47
