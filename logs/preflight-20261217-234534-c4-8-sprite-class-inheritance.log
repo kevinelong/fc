@@ -1,0 +1,9 @@
+preflight: c4-8-sprite-class-inheritance
+decided: 2026-12-17 23:45:34
+command: node tools/row-sprite-class-check.mjs
+worktree: C:\Users\kevin\AppData\Local\plan-loop\preflight\plan-preflight-c4-8-sprite-class-inheritance-2da2870b (base a9efa6d0a67b7aa95d33d75ad977409e53e5fa4e from main)
+exit: 1
+first failing line: row-sprite-class-check: FAIL - rt.vars.e is not an object (got undefined)
+output:
+row-sprite-class-check: FAIL - rt.vars.e is not an object (got undefined)
+
