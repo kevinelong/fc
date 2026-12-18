@@ -1,2 +1,39 @@
 task c4-8-sprite-class-inheritance: Sprites can be extended as classes: class enemy extends sprite {hp: 3}
 engine=omp model=config-default thinking=high budget=40m row=c4-8-sprite-class-inheritance
+archived: c4-8-sprite-class-inheritance - the kept tree held 2 commit(s) changing LANGUAGE.md, README.md, docs/evidence/c4-8-sprite-class-inheritance.md, docs/reviews/c4-8-sprite-class-inheritance-6c3e7400.md, docs/rows/c4-8-sprite-class-inheritance.json; its commits are on plan-stale/c4-8-sprite-class-inheritance-20261218-062517, the tree is gone, and the row starts fresh
+store: linked 'node_modules' from C:\Users\kevin\fc\node_modules as a junction at C:\Users\kevin\fc-work\c4-8-sprite-class-inheritance\node_modules - this round did not install it
+store: linked 'apid/node_modules' from C:\Users\kevin\fc\apid\node_modules as a junction at C:\Users\kevin\fc-work\c4-8-sprite-class-inheritance\apid\node_modules - this round did not install it
+store: linked 'huntd/node_modules' from C:\Users\kevin\fc\huntd\node_modules as a junction at C:\Users\kevin\fc-work\c4-8-sprite-class-inheritance\huntd\node_modules - this round did not install it
+store: linked 'spec/port/spike/target' from C:\Users\kevin\fc\spec\port\spike\target as a junction at C:\Users\kevin\fc-work\c4-8-sprite-class-inheritance\spec\port\spike\target - this round did not install it
+budget: 40 minute(s) for c4-8-sprite-class-inheritance (size medium; the loop's -Minutes is 90)
+wall: c4-8-sprite-class-inheritance ran 308.4 s (session start to exit)
+tree settled: c4-8-sprite-class-inheritance was read 2 time(s) over 586 ms and gave two identical readings 500 ms apart; 0 path(s) in it
+Implemented sprite classes with single inheritance for the JS language core in the worktree and committed as `d28aed4`.
+
+What changed:
+- Parser: accepts `class <name> extends <base> { field: value, ... }` and class instances (`e is enemy`, `e is enemy { hp: 9 }`) in `index.html`, `spec/lang/fc-core.mjs`, and `spec/port/spike/fc-core-record.mjs`.
+- Runtime: stores class definitions, resolves defaults base-first from `sprite` (`{x:0,y:0}`), lets subclass fields override base fields and instance fields override class defaults, treats bare-word class defaults as text, and diagnoses cyclic inheritance.
+- Transpiler/code panel: mirrors class declarations and instances in Python, JavaScript, GDScript, C#, and Lua; `index.html` inline region stays byte-identical to `spec/port/spike/transpile.mjs`.
+- Registered `sprite-class` (`tools/row-sprite-class-check.mjs`) in `tools/checks.mjs`.
+- Re-pinned `spec/port/spike/shape-golden.json` and `spec/sdk/export-goldens.json` (transpiler sha moved; HTML hashes unchanged).
+- Documented syntax in `LANGUAGE.md` and `README.md`, plus evidence in `docs/evidence/c4-8-sprite-class-inheritance.md`.
+
+Verification after final edits:
+- `node tools/row-sprite-class-check.mjs` G현 exit 0, OK.
+- `node tools/checks.mjs --strict` G현 **48 passed -+ 0 failed -+ 0 skipped**.
+- `node tools/core-copy-check.mjs` G현 OK.
+- `transpile-embed-check.mjs` G현 OK (728 lines).
+- `shape-diff.mjs` G현 OK (151 programs, 17 shape cases).
+- `transpile-diff.mjs` G현 OK (108 programs, all five languages).
+- `spec/sdk/export-test.mjs` G현 26/26 checks pass.
+- Extra edge-case run confirmed instance overrides, subclass fields, inherited `x`/`y`, distinct objects, and cyclic-class error.
+- Recorded one-line result via `plan-status.ps1`; tree clean.
+
+Note: the Rust/WASM parser/runtime was not changed (outside this row's declared files), so class syntax applies to the JS core copies tested by the row; the default browser wasm engine does not yet parse classes.
+
+Summary: Sprite class declarations and instances now parse, inherit fields with instance overrides in the JS core, mirror through the transpiler/code panel, are documented, and pass the registered row check and full strict gate.
+
+Working...
+
+exit=0 minutes=5
+measured: c4-8-sprite-class-inheritance - kept, because it already records 9.04 minute(s) measured; this round's 308.4 s is not recorded (the first measurement stands)
