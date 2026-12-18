@@ -625,3 +625,4 @@ tree settled: c4-8-row-check-fails-at-base was read 2 time(s) over 571 ms and ga
 [6A[4L[38;2;127;148;135m[3mGÇ+ recap: Added c4-8's base-failing check tools/row-sprite-class-check.mjs,[0m[K[B[3;38;2;127;148;135mcommitted it on the branch, and the gate now exits 0. Next: the driver merges[0m[K[B[3;38;2;127;148;135mthis branch to unblock c4-8-sprite-class-inheritance.[23m[39m[0m[K[?7h[4B[4G[?25h
 exit=1 minutes=7
 measured: c4-8-row-check-fails-at-base ran 391.8 s - the ledger records 6.53 minute(s), minutes_source=measured
+bookkeeping: committed logs/brief-c4-8-row-check-fails-at-base-20261217-232921.md, logs/plan-20261217-232919-c4-8-row-check-fails-at-base.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured c4-8-row-check-fails-at-base)'
