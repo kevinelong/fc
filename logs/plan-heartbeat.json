@@ -1,9 +1,9 @@
 {
-    "task":  "c4-8-row-check-fails-at-base",
-    "branch":  "plan/c4-8-row-check-fails-at-base",
-    "tree":  "C:\\Users\\kevin\\fc-work\\c4-8-row-check-fails-at-base",
-    "started":  "2026-12-17 23:29:21",
-    "elapsed":  391,
-    "pid":  60004,
+    "task":  "c4-8-sprite-class-inheritance",
+    "branch":  "plan/c4-8-sprite-class-inheritance",
+    "tree":  "C:\\Users\\kevin\\fc-work\\c4-8-sprite-class-inheritance",
+    "started":  "2026-12-18 00:14:33",
+    "elapsed":  542,
+    "pid":  19392,
     "alive":  true
 }
