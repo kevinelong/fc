@@ -1,0 +1,12 @@
+# c4-8's acceptance command tools/row-sprite-class-check.mjs exists on main and fails at base - c4-8-row-check-fails-at-base
+
+Task: c4-8-row-check-fails-at-base
+Started: 2026-12-17 23:17
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
