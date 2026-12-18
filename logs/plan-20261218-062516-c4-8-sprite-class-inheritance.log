@@ -37,3 +37,6 @@ Working...
 
 exit=0 minutes=5
 measured: c4-8-sprite-class-inheritance - kept, because it already records 9.04 minute(s) measured; this round's 308.4 s is not recorded (the first measurement stands)
+bookkeeping: committed logs/brief-c4-8-sprite-class-inheritance-20261218-062520.md, logs/gate-c4-8-sprite-class-inheritance-20261218-063030-823.txt, logs/plan-20261218-062516-c4-8-sprite-class-inheritance.log, logs/plan-heartbeat.json as 'plan: bookkeeping (before merging c4-8-sprite-class-inheritance)'
+installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
+row: c4-8-sprite-class-inheritance is done at 05daf50a3, the commit main carries - the status and its evidence in one write
