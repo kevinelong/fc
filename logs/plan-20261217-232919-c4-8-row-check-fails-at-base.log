@@ -629,3 +629,4 @@ bookkeeping: committed logs/brief-c4-8-row-check-fails-at-base-20261217-232921.m
 bookkeeping: committed logs/gate-c4-8-row-check-fails-at-base-20261217-233555-063.txt, logs/plan-20261217-232919-c4-8-row-check-fails-at-base.log as 'plan: bookkeeping (before merging c4-8-row-check-fails-at-base)'
 installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
 row: c4-8-row-check-fails-at-base is done at 1889293d8, the commit main carries - the status and its evidence in one write
+bookkeeping: committed logs/gate-c4-8-row-check-fails-at-base-merged-20261217-233834-584.txt, logs/plan-20261217-232919-c4-8-row-check-fails-at-base.log as 'plan: bookkeeping (done c4-8-row-check-fails-at-base at 1889293d8, runner e0fed912d)'
