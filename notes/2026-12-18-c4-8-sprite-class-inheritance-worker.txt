@@ -1,0 +1,12 @@
+# Sprites can be extended as classes: class enemy extends sprite {hp: 3} - c4-8-sprite-class-inheritance
+
+Task: c4-8-sprite-class-inheritance
+Started: 2026-12-18 00:14
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
