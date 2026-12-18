@@ -86,3 +86,4 @@
 2026-12-17 09:44:18 claimed c4-6-phosphor-bleed for w1 (size small, files index.html, tools\row-phosphor-check.mjs, tools\checks.mjs, readme.md)
 2026-12-17 10:54:51 claimed c4-7-checkpoint-autosave for w1 (size medium, files index.html, spec\lang\fc-core.mjs, tools\row-autosave-check.mjs, tools\checks.mjs, language.md, readme.md)
 2026-12-17 23:17:07 claimed c4-8-row-check-fails-at-base for w1 (size small, files tools\row-sprite-class-check.mjs)
+2026-12-17 23:29:19 claimed c4-8-row-check-fails-at-base for w1 (size small, files tools\row-sprite-class-check.mjs)

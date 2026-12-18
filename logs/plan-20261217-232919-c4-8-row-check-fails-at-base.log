@@ -1,0 +1,2 @@
+task c4-8-row-check-fails-at-base: c4-8's acceptance command tools/row-sprite-class-check.mjs exists on main and fails at base
+engine=omp model=config-default thinking=high budget=20m row=c4-8-row-check-fails-at-base
