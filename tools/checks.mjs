@@ -117,6 +117,10 @@ const CHECKS = [
   // visibilitychange/pagehide under fc:checkpoint:, restores it before the first
   // frame unless a newer explicit save exists, and clears it on New Game.
   { name: 'autosave', cwd: ROOT, run: 'node tools/row-autosave-check.mjs', min: 0, expect: same(`row-autosave-check: OK`) },
+  // Sprite classes (C4.8): `class name extends sprite { ... }` and extending a user
+  // class inherit fields left-to-right, instance fields win, and the transpiler/code
+  // panel mirror the class shape.
+  { name: 'sprite-class', cwd: ROOT, run: 'node tools/row-sprite-class-check.mjs', min: 0, expect: same(`row-sprite-class-check: OK`) },
   // The AA6 acceptance guard (export with assets and first-frame parity) landed from a row
   // declared as the export/manual paths only, so nothing but a person typing its path ran it.
   // Registered, not restated - one entry, the guard's own summary (including the 8 measured

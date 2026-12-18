@@ -491,6 +491,39 @@ function fcTpStmt(s, indent, ctx, out) {
     case 'jump': push('jump(' + fcTpStr(s.target, ctx) + (s.force != null ? (', ' + fcTpExpr(s.force, ctx)) : '') + ')' + semi); return;
     case 'move_with_arrows': push('move_with_arrows(' + fcTpStr(s.target, ctx) + (s.speed != null ? (', ' + fcTpExpr(s.speed, ctx)) : '') + ')' + semi); return;
     case 'behavior': push('set_behavior(' + fcTpStr(s.subject, ctx) + ', ' + fcTpStr(s.kind, ctx) + ')' + semi); return;
+    case 'class_def': {
+      out.push('');
+      const cname = s.name || 'unnamed';
+      const cbase = s.base || 'sprite';
+      const cprops = (s.props && s.props.props) ? s.props.props : {};
+      const entries = Object.entries(cprops);
+      const cval = (expr) => (expr && expr.type === 'ref' && ctx.vars && !ctx.vars.has(expr.name) &&
+          String(expr.name).indexOf(' ') === -1 && !FC_TP_COLORS.has(String(expr.name).toLowerCase()))
+        ? JSON.stringify(expr.name) : fcTpExpr(expr, ctx);
+      if (d.lang === 'js') {
+        out.push(pad + 'class ' + cname + ' extends ' + cbase + ' {');
+        for (const [k, e] of entries) out.push(fcTpIndent(indent + 1, ctx) + k + ' = ' + cval(e) + semi);
+        out.push(pad + '}');
+      } else if (d.lang === 'lua') {
+        out.push(pad + d.c + ' class ' + cname + ' extends ' + cbase);
+        for (const [k, e] of entries) out.push(pad + d.c + ' ' + cname + '.' + k + ' = ' + cval(e));
+      } else if (d.lang === 'gdscript') {
+        out.push(pad + 'class ' + cname + ' extends ' + cbase + ':');
+        if (!entries.length) out.push(fcTpIndent(indent + 1, ctx) + 'pass');
+        for (const [k, e] of entries) out.push(fcTpIndent(indent + 1, ctx) + 'var ' + k + ' = ' + cval(e));
+      } else if (d.lang === 'csharp') {
+        out.push(pad + 'class ' + cname + ' : ' + cbase);
+        out.push(pad + '{');
+        if (!entries.length) out.push(fcTpIndent(indent + 1, ctx) + '// no fields');
+        for (const [k, e] of entries) out.push(fcTpIndent(indent + 1, ctx) + 'public object ' + k + ' = ' + cval(e) + ';');
+        out.push(pad + '}');
+      } else {
+        out.push(pad + 'class ' + cname + '(' + cbase + '):');
+        if (!entries.length) out.push(fcTpIndent(indent + 1, ctx) + 'pass');
+        for (const [k, e] of entries) out.push(fcTpIndent(indent + 1, ctx) + k + ' = ' + cval(e));
+      }
+      return;
+    }
     case 'def_sprite': push('define_sprite(' + fcTpStr(s.name, ctx) + ', ' + fcTpStr(s.hex || '', ctx) + ')' + semi); return;
     case 'def_image': push('// image ' + fcTpStr(s.name, ctx) + ' — ' + (s.src ? String(s.src).length + ' characters of image data' : 'no data') + semi); return;
     case 'def_sfx': push('define_sound(' + fcTpStr(s.name, ctx) + ')' + semi); return;
@@ -636,6 +669,10 @@ function fcTpExprP(node, ctx) {
     case 'solid_at': return ['is_solid_at(' + fcTpExpr(node.x, ctx) + ', ' + fcTpExpr(node.y, ctx) + ')', 100];
     case 'listliteral': return [d.listLit((node.items || []).map(e => fcTpExpr(e, ctx))), 100];
     case 'object_expr': return [fcTpObject(node.props, ctx), 100];
+    case 'class_instance': {
+      const args = node.props ? fcTpObject(node.props.props || node.props, ctx) : '';
+      return [node.name + '(' + args + ')', 100];
+    }
     case 'sprite_expr': return ['new_sprite(' + fcTpStr(node.position || 'default', ctx) + (node.props ? (', ' + fcTpSpriteProps(node.props, ctx)) : '') + ')', 100];
     case 'list_of_sprites': {
       const one = 'new_sprite(' + (node.props ? fcTpSpriteProps(node.props, ctx) : '') + ')';

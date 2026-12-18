@@ -417,6 +417,21 @@ party is list of 3 goblins
 
 Each sprite's `image` defaults to the singular of the noun after the count when that singular is a built-in sprite (`list of 12 trees` → `"tree"`, `list of 3 goblins` → `"goblin"`). An irregular plural whose singular is not a built-in sprite (`list of 2 children`) keeps the placeholder. With `list of N sprites` the list's own name is used instead (`coins is list of 4 sprites` → `"coin"`). An explicit `{image: ...}` always wins.
 
+## Sprite classes
+
+A class gives a kind of sprite named default fields. A class extends `sprite` or another class; fields are inherited base-first with the subclass overriding same-named fields:
+
+```
+class enemy extends sprite { hp: 3, behavior: chase }
+class boss extends enemy { hp: 30 }
+
+e is enemy              -- {x: 0, y: 0, hp: 3, behavior: "chase"}
+b is boss               -- {x: 0, y: 0, hp: 30, behavior: "chase"}
+e2 is enemy { hp: 9 }   -- hp 9 wins over the class default; behavior is still "chase"
+```
+
+A class instance is a sprite object, so it carries the sprite defaults (`x` and `y` at 0) plus the class fields. A field written on the instance (`enemy { hp: 9 }`) always wins over the class default. A bare word field value in a class declaration (`behavior: chase`) names that text value.
+
 ## Screen size
 
 ```
@@ -751,7 +766,6 @@ Use `"` for outer; `{}` for interpolation. Apostrophes inside double-quoted stri
 - Sound (`play sound "ding"` is parsed but currently a no-op stub)
 - File I/O / save games
 - Network / multiplayer
-- Real classes / inheritance (sprites are objects, but no formal class system)
 - Lambdas / function values
 - Tilemaps
 - Multiple worlds / level loading

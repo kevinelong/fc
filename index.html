@@ -2267,6 +2267,17 @@ function parse(source) {
     }
   }
 
+  // Pre-scan: sprite class names, so `e is enemy` parses as an instance of the
+  // class rather than a reference to a variable named enemy.
+  const classNames = new Set();
+  for (const line of lines) {
+    const t = line.tokens;
+    if (t.length >= 4 && tv(t[0]) === 'class' && t[1].type === 'word' &&
+        tv(t[2]) === 'extends' && t[3].type === 'word') {
+      classNames.add(String(t[1].value).toLowerCase());
+    }
+  }
+
   // Rewrite `its <field>` -> `<subjectTokens> . <field>` (a plain dotted ref) inside
   // a `with <subject>` block. subjTokens are the tokens after `with`. Nesting works
   // because parseBlock threads the innermost subject down.
@@ -2334,6 +2345,18 @@ function parse(source) {
     }
 
     const first = raw[0] ? tv(raw[0]) : '';
+
+    // -- sprite class declaration: class <name> extends <base> { field: value, ... } --
+    if (first === 'class' && raw[1] && raw[1].type === 'word' &&
+        raw[2] && tv(raw[2]) === 'extends' && raw[3] && raw[3].type === 'word') {
+      const name = String(raw[1].value).toLowerCase();
+      const base = String(raw[3].value).toLowerCase();
+      let props = null;
+      for (let i = 4; i < raw.length; i++) {
+        if (raw[i].type === 'lbrace') { props = parseObjectLiteral(raw.slice(i)); break; }
+      }
+      return { type: 'class_def', name, base, props, lineNum };
+    }
 
     // -- screen size is W by H (the logical screen; 2026-12-09) --
     // Distinct from `to screen X`, which starts a function definition, because the third word is a
@@ -3376,6 +3399,12 @@ function parse(source) {
 
   function parseExpression(tokens) {
     if (tokens.length === 0) return { type: 'literal', value: 0 };
+    // `enemy` or `enemy { hp: 9 }` — a sprite built from a class declared in this program.
+    if (tokens[0].type === 'word' && classNames.has(tv(tokens[0])) &&
+        (tokens.length === 1 || (tokens.length >= 2 && tokens[1].type === 'lbrace' && tokens[tokens.length - 1].type === 'rbrace'))) {
+      const props = tokens.length >= 2 ? parseObjectLiteral(tokens.slice(1)) : null;
+      return { type: 'class_instance', name: tv(tokens[0]), props };
+    }
     if (tokens.length === 1) {
       const t = tokens[0];
       // `delta` is the step between frames: fc runs a fixed 60 frames a second, so this is a
@@ -3936,6 +3965,7 @@ class Runtime {
   constructor() {
     this.vars = {};
     this.funcs = {};
+    this.classes = {};
     this.gameLoop = null;
     this.animFrame = null;
     this.keyState = {};
@@ -3989,6 +4019,7 @@ class Runtime {
     for (const k in USER_SPRITES) delete USER_SPRITES[k];   // re-registered on each run
     this.vars = {};
     this.funcs = {};
+    this.classes = {};
     this.gameLoop = null;
     this.animFrame = null;
     this._rafId = null;
@@ -4126,6 +4157,33 @@ class Runtime {
     }
   }
 
+  // Resolve a class (or `sprite`) into its inherited default fields: base first,
+  // then each subclass's own fields left-to-right so the subclass wins.
+  classDefaults(name, seen) {
+    const key = String(name).toLowerCase();
+    if (key === 'sprite') return { x: 0, y: 0 };
+    const def = this.classes[key];
+    if (!def) { this.error('no class called ' + name); return { x: 0, y: 0 }; }
+    seen = seen || new Set();
+    if (seen.has(key)) { this.error('class ' + name + ' inherits from itself'); return {}; }
+    seen.add(key);
+    const base = this.classDefaults(def.base, seen);
+    const props = def.props ? this.evalClassProps(def.props) : {};
+    seen.delete(key);
+    return Object.assign(base, props);
+  }
+
+  evalClassProps(node) {
+    const obj = {};
+    for (const [key, expr] of Object.entries(node.props || {})) {
+      let val = this.evalExpr(expr);
+      // a bare word in a class default (`behavior: chase`) names the value itself
+      if (val === undefined && expr && expr.type === 'ref') val = expr.name;
+      obj[key] = val;
+    }
+    return obj;
+  }
+
   evalExpr(node) {
     if (!node) return 0;
     switch (node.type) {
@@ -4145,6 +4203,14 @@ class Runtime {
         const obj = {};
         for (const [key, expr] of Object.entries(node.props)) {
           obj[key] = this.evalExpr(expr);
+        }
+        return obj;
+      }
+      case 'class_instance': {
+        const obj = this.classDefaults(node.name);
+        if (node.props) {
+          const own = this.evalExpr(node.props);
+          Object.assign(obj, own);
         }
         return obj;
       }
@@ -4849,6 +4915,10 @@ class Runtime {
 
         case 'stop_music':
           AUDIO.stopMusic();
+          break;
+
+        case 'class_def':
+          this.classes[String(stmt.name).toLowerCase()] = stmt;
           break;
 
         case 'def_sprite':
@@ -8694,6 +8764,39 @@ function fcTpStmt(s, indent, ctx, out) {
     case 'jump': push('jump(' + fcTpStr(s.target, ctx) + (s.force != null ? (', ' + fcTpExpr(s.force, ctx)) : '') + ')' + semi); return;
     case 'move_with_arrows': push('move_with_arrows(' + fcTpStr(s.target, ctx) + (s.speed != null ? (', ' + fcTpExpr(s.speed, ctx)) : '') + ')' + semi); return;
     case 'behavior': push('set_behavior(' + fcTpStr(s.subject, ctx) + ', ' + fcTpStr(s.kind, ctx) + ')' + semi); return;
+    case 'class_def': {
+      out.push('');
+      const cname = s.name || 'unnamed';
+      const cbase = s.base || 'sprite';
+      const cprops = (s.props && s.props.props) ? s.props.props : {};
+      const entries = Object.entries(cprops);
+      const cval = (expr) => (expr && expr.type === 'ref' && ctx.vars && !ctx.vars.has(expr.name) &&
+          String(expr.name).indexOf(' ') === -1 && !FC_TP_COLORS.has(String(expr.name).toLowerCase()))
+        ? JSON.stringify(expr.name) : fcTpExpr(expr, ctx);
+      if (d.lang === 'js') {
+        out.push(pad + 'class ' + cname + ' extends ' + cbase + ' {');
+        for (const [k, e] of entries) out.push(fcTpIndent(indent + 1, ctx) + k + ' = ' + cval(e) + semi);
+        out.push(pad + '}');
+      } else if (d.lang === 'lua') {
+        out.push(pad + d.c + ' class ' + cname + ' extends ' + cbase);
+        for (const [k, e] of entries) out.push(pad + d.c + ' ' + cname + '.' + k + ' = ' + cval(e));
+      } else if (d.lang === 'gdscript') {
+        out.push(pad + 'class ' + cname + ' extends ' + cbase + ':');
+        if (!entries.length) out.push(fcTpIndent(indent + 1, ctx) + 'pass');
+        for (const [k, e] of entries) out.push(fcTpIndent(indent + 1, ctx) + 'var ' + k + ' = ' + cval(e));
+      } else if (d.lang === 'csharp') {
+        out.push(pad + 'class ' + cname + ' : ' + cbase);
+        out.push(pad + '{');
+        if (!entries.length) out.push(fcTpIndent(indent + 1, ctx) + '// no fields');
+        for (const [k, e] of entries) out.push(fcTpIndent(indent + 1, ctx) + 'public object ' + k + ' = ' + cval(e) + ';');
+        out.push(pad + '}');
+      } else {
+        out.push(pad + 'class ' + cname + '(' + cbase + '):');
+        if (!entries.length) out.push(fcTpIndent(indent + 1, ctx) + 'pass');
+        for (const [k, e] of entries) out.push(fcTpIndent(indent + 1, ctx) + k + ' = ' + cval(e));
+      }
+      return;
+    }
     case 'def_sprite': push('define_sprite(' + fcTpStr(s.name, ctx) + ', ' + fcTpStr(s.hex || '', ctx) + ')' + semi); return;
     case 'def_image': push('// image ' + fcTpStr(s.name, ctx) + ' — ' + (s.src ? String(s.src).length + ' characters of image data' : 'no data') + semi); return;
     case 'def_sfx': push('define_sound(' + fcTpStr(s.name, ctx) + ')' + semi); return;
@@ -8839,6 +8942,10 @@ function fcTpExprP(node, ctx) {
     case 'solid_at': return ['is_solid_at(' + fcTpExpr(node.x, ctx) + ', ' + fcTpExpr(node.y, ctx) + ')', 100];
     case 'listliteral': return [d.listLit((node.items || []).map(e => fcTpExpr(e, ctx))), 100];
     case 'object_expr': return [fcTpObject(node.props, ctx), 100];
+    case 'class_instance': {
+      const args = node.props ? fcTpObject(node.props.props || node.props, ctx) : '';
+      return [node.name + '(' + args + ')', 100];
+    }
     case 'sprite_expr': return ['new_sprite(' + fcTpStr(node.position || 'default', ctx) + (node.props ? (', ' + fcTpSpriteProps(node.props, ctx)) : '') + ')', 100];
     case 'list_of_sprites': {
       const one = 'new_sprite(' + (node.props ? fcTpSpriteProps(node.props, ctx) : '') + ')';

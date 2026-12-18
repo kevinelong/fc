@@ -850,6 +850,17 @@ function parse(source) {
     }
   }
 
+  // Pre-scan: sprite class names, so `e is enemy` parses as an instance of the
+  // class rather than a reference to a variable named enemy.
+  const classNames = new Set();
+  for (const line of lines) {
+    const t = line.tokens;
+    if (t.length >= 4 && tv(t[0]) === 'class' && t[1].type === 'word' &&
+        tv(t[2]) === 'extends' && t[3].type === 'word') {
+      classNames.add(String(t[1].value).toLowerCase());
+    }
+  }
+
   // Rewrite `its <field>` -> `<subjectTokens> . <field>` inside a `with` block.
   function rewriteIts(tokens, subjTokens) {
     const out = [];
@@ -914,6 +925,18 @@ function parse(source) {
     }
 
     const first = raw[0] ? tv(raw[0]) : '';
+
+    // -- sprite class declaration: class <name> extends <base> { field: value, ... } --
+    if (first === 'class' && raw[1] && raw[1].type === 'word' &&
+        raw[2] && tv(raw[2]) === 'extends' && raw[3] && raw[3].type === 'word') {
+      const name = String(raw[1].value).toLowerCase();
+      const base = String(raw[3].value).toLowerCase();
+      let props = null;
+      for (let i = 4; i < raw.length; i++) {
+        if (raw[i].type === 'lbrace') { props = parseObjectLiteral(raw.slice(i)); break; }
+      }
+      return { type: 'class_def', name, base, props, lineNum };
+    }
     // -- screen size is W by H (the logical screen; 2026-12-09) --
     if (first === 'screen' && raw[1] && tv(raw[1]) === 'size' && raw[2] && tv(raw[2]) === 'is') {
       const nums = raw.filter(t => t.type === 'number').map(t => Number(t.value));
@@ -1948,6 +1971,12 @@ function parse(source) {
 
   function parseExpression(tokens) {
     if (tokens.length === 0) return { type: 'literal', value: 0 };
+    // `enemy` or `enemy { hp: 9 }` — a sprite built from a class declared in this program.
+    if (tokens[0].type === 'word' && classNames.has(tv(tokens[0])) &&
+        (tokens.length === 1 || (tokens.length >= 2 && tokens[1].type === 'lbrace' && tokens[tokens.length - 1].type === 'rbrace'))) {
+      const props = tokens.length >= 2 ? parseObjectLiteral(tokens.slice(1)) : null;
+      return { type: 'class_instance', name: tv(tokens[0]), props };
+    }
     if (tokens.length === 1) {
       const t = tokens[0];
       // `delta` is the step between frames: fc runs a fixed 60 frames a second, so this is a
@@ -2507,6 +2536,7 @@ class Runtime {
   constructor() {
     this.vars = {};
     this.funcs = {};
+    this.classes = {};
     this.gameLoop = null;
     this.animFrame = null;
     this.keyState = {};
@@ -2558,6 +2588,7 @@ class Runtime {
     for (const k in USER_SPRITES) delete USER_SPRITES[k];   // re-registered on each run
     this.vars = {};
     this.funcs = {};
+    this.classes = {};
     this.gameLoop = null;
     this.animFrame = null;
     this._rafId = null;
@@ -2693,6 +2724,33 @@ class Runtime {
     }
   }
 
+  // Resolve a class (or `sprite`) into its inherited default fields: base first,
+  // then each subclass's own fields left-to-right so the subclass wins.
+  classDefaults(name, seen) {
+    const key = String(name).toLowerCase();
+    if (key === 'sprite') return { x: 0, y: 0 };
+    const def = this.classes[key];
+    if (!def) { this.error('no class called ' + name); return { x: 0, y: 0 }; }
+    seen = seen || new Set();
+    if (seen.has(key)) { this.error('class ' + name + ' inherits from itself'); return {}; }
+    seen.add(key);
+    const base = this.classDefaults(def.base, seen);
+    const props = def.props ? this.evalClassProps(def.props) : {};
+    seen.delete(key);
+    return Object.assign(base, props);
+  }
+
+  evalClassProps(node) {
+    const obj = {};
+    for (const [key, expr] of Object.entries(node.props || {})) {
+      let val = this.evalExpr(expr);
+      // a bare word in a class default (`behavior: chase`) names the value itself
+      if (val === undefined && expr && expr.type === 'ref') val = expr.name;
+      obj[key] = val;
+    }
+    return obj;
+  }
+
   evalExpr(node) {
     if (!node) return 0;
     switch (node.type) {
@@ -2712,6 +2770,14 @@ class Runtime {
         const obj = {};
         for (const [key, expr] of Object.entries(node.props)) {
           obj[key] = this.evalExpr(expr);
+        }
+        return obj;
+      }
+      case 'class_instance': {
+        const obj = this.classDefaults(node.name);
+        if (node.props) {
+          const own = this.evalExpr(node.props);
+          Object.assign(obj, own);
         }
         return obj;
       }
@@ -3410,6 +3476,10 @@ class Runtime {
 
         case 'stop_music':
           AUDIO.stopMusic();
+          break;
+
+        case 'class_def':
+          this.classes[String(stmt.name).toLowerCase()] = stmt;
           break;
 
         case 'def_sprite':
