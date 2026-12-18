@@ -1,0 +1,11 @@
+{
+  "id": "c4-8-sprite-class-inheritance",
+  "title": "Sprites can be extended as classes: class enemy extends sprite {hp: 3}",
+  "acceptance": "node tools/row-sprite-class-check.mjs must exit 0: the parser and spec/lang/fc-core.mjs accept `class enemy extends sprite { hp: 3, behavior: chase }` and a further `class boss extends enemy { hp: 30 }`, sprites created from those classes carry the inherited fields, an explicit field in the instance wins over the class default, the transpiler and code panel mirror the class shape, and tools/checks.mjs registers the check",
+  "note": "ROADMAP.md 'Sprite as a true class with inheritance' lists this as discussed but not implemented. Implement a single-inheritance class layer on top of the existing object model: `class <name> extends sprite { field: expr, ... }` (and extending another user class), fields inherited left-to-right with instance overrides, so existing object/sprite programs are untouched. Keep the 128x128 golden and the existing corpus green; document the syntax in language.md and add the row check.",
+  "files": ["index.html", "spec/lang/fc-core.mjs", "tools/row-sprite-class-check.mjs", "tools/checks.mjs", "language.md", "readme.md"],
+  "kind": "feature",
+  "size": "medium",
+  "budget": 40,
+  "origin": "manager"
+}
