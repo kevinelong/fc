@@ -1,0 +1,11 @@
+{
+  "id": "c4-8-row-check-fails-at-base",
+  "title": "c4-8's acceptance command tools/row-sprite-class-check.mjs exists on main and fails at base",
+  "acceptance": "node tools/gate-c4-8-row-check.mjs must exit 0: tools/row-sprite-class-check.mjs exists on main, runs under node and exits nonzero at base (the sprite-class feature is not implemented yet), and docs/rows/c4-8-sprite-class-inheritance.json still names it as the acceptance command",
+  "note": "Queued by the manager cycle 23:15 after preflight measured c4-8-sprite-class-inheritance unclassified: 'the command could not be found: tools/row-sprite-class-check.mjs is not at bc089dd'. Every earlier fc row committed its base-failing row-*-check.mjs together with the row (e.g. fccf578 for c4-7); bc089dd only added the row file. Add the base-failing check the row's acceptance names, following tools/row-phosphor-check.mjs and tools/row-autosave-check.mjs, so the row can be unblocked and preflights released. Do not change the feature itself here.",
+  "files": ["tools/row-sprite-class-check.mjs"],
+  "kind": "fix",
+  "size": "small",
+  "budget": 20,
+  "origin": "manager"
+}
