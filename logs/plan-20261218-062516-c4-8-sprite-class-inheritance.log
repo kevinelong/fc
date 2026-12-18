@@ -1,0 +1,2 @@
+task c4-8-sprite-class-inheritance: Sprites can be extended as classes: class enemy extends sprite {hp: 3}
+engine=omp model=config-default thinking=high budget=40m row=c4-8-sprite-class-inheritance
