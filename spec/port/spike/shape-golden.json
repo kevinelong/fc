@@ -1,7 +1,9 @@
 {
   "programs": 151,
-  "declared": 109,
+  "declared": 111,
   "uncovered": [
+    "class_def",
+    "class_instance",
     "typed"
   ],
   "uncoveredFields": [

@@ -5,8 +5,45 @@ Started: 2026-12-18 00:14
 
 ## What this turn changed
 
+- Added sprite class declarations and instances to the parser and runtime in all
+  three core copies: `index.html`, `spec/lang/fc-core.mjs`,
+  `spec/port/spike/fc-core-record.mjs`. `class <name> extends <base> { field: value }`
+  stores a `class_def`; `e is enemy` / `e is enemy { hp: 9 }` parses as a
+  `class_instance`. Defaults resolve base-first (`sprite` -> `{x:0,y:0}`), subclass
+  overrides base, instance fields override class defaults; bare words in class
+  defaults resolve to their text. Cyclic inheritance reports an error.
+- Mirrored the class shape in `spec/port/spike/transpile.mjs` and the inlined copy in
+  `index.html`: Python `class enemy(sprite):`, JS `class enemy extends sprite {`,
+  GDScript/C#/Lua forms, plus `class_instance` call emission.
+- Registered `sprite-class` (`tools/row-sprite-class-check.mjs`) in `tools/checks.mjs`.
+- Re-pinned `spec/port/spike/shape-golden.json` (new uncovered node types) and
+  `spec/sdk/export-goldens.json` (`transpilerSha256` moved after the deliberate
+  transpiler change; html hashes unchanged).
+- Documented the syntax in `LANGUAGE.md` (new "Sprite classes" section, removed the
+  not-supported line) and mentioned it in `README.md`.
+
 ## What was measured
+
+- `node tools/row-sprite-class-check.mjs` -> exit 0, OK.
+- `node tools/checks.mjs --strict` -> 48 passed, 0 failed, 0 skipped of 48.
+- `node tools/core-copy-check.mjs` -> OK.
+- `node spec/port/spike/transpile-embed-check.mjs` -> OK (728 lines).
+- `node spec/port/spike/shape-diff.mjs` -> OK (151 programs, 17 cases).
+- `node spec/port/spike/transpile-diff.mjs` -> OK (108 programs, five languages).
+- `node spec/sdk/export-test.mjs --update` + rerun -> 26/26 checks pass.
+- Extra edge-case script: instance override, subclass field addition, inherited
+  x/y, distinct objects, cyclic class error all behaved as expected.
+- Evidence written to `docs/evidence/c4-8-sprite-class-inheritance.md`.
 
 ## Not done, and why
 
+- None; the row's acceptance is met and the full strict gate is green.
+
 ## What is now fragile
+
+- The Rust/WASM parser and runtime do not implement `class` syntax (only the JS core
+  copies do); corpus and example programs do not use classes, so the differential
+  suites stay green, but `sprite-class` runs on the JS core only. A future wasm port
+  needs matching `class_def`/`class_instance` handling.
+- `class` applies to programs using the JS fallback core; the default browser wasm
+  engine will treat class lines as unknown commands until the wasm is ported.
