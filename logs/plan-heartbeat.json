@@ -1,9 +1,9 @@
 {
-    "task":  "c4-7-checkpoint-autosave",
-    "branch":  "plan/c4-7-checkpoint-autosave",
-    "tree":  "C:\\Users\\kevin\\fc-work\\c4-7-checkpoint-autosave",
-    "started":  "2026-12-17 10:54:53",
-    "elapsed":  181,
-    "pid":  21384,
+    "task":  "c4-8-row-check-fails-at-base",
+    "branch":  "plan/c4-8-row-check-fails-at-base",
+    "tree":  "C:\\Users\\kevin\\fc-work\\c4-8-row-check-fails-at-base",
+    "started":  "2026-12-17 23:29:21",
+    "elapsed":  391,
+    "pid":  60004,
     "alive":  true
 }
