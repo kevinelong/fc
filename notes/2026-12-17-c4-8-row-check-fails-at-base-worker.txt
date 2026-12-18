@@ -5,8 +5,27 @@ Started: 2026-12-17 23:17
 
 ## What this turn changed
 
+- Added tools/row-sprite-class-check.mjs, the acceptance command named by
+  docs/rows/c4-8-sprite-class-inheritance.json: parses and runs
+  `class enemy extends sprite { hp: 3, behavior: chase }`,
+  `class boss extends enemy { hp: 30 }`, and class instances with overrides;
+  checks the Python/JS transpiler and the inlined code-panel copy in
+  index.html; checks tools/checks.mjs registers the guard.
+
 ## What was measured
+
+- `node tools/row-sprite-class-check.mjs` exits 1 at base:
+  "FAIL - rt.vars.e is not an object (got undefined)".
+- `node tools/gate-c4-8-row-check.mjs` exits 0:
+  "OK - tools/row-sprite-class-check.mjs exists and exits 1 at base".
 
 ## Not done, and why
 
+- Feature implementation is c4-8-sprite-class-inheritance, not this row.
+
 ## What is now fragile
+
+- The check fixes one instance syntax (`e is enemy`, `e is enemy { hp: 9 }`)
+  and expects bare `behavior: chase` to carry the string "chase"; c4-8 owns
+  tools/row-sprite-class-check.mjs and can align it if the feature lands with
+  a different spelling.
