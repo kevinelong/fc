@@ -626,3 +626,6 @@ tree settled: c4-8-row-check-fails-at-base was read 2 time(s) over 571 ms and ga
 exit=1 minutes=7
 measured: c4-8-row-check-fails-at-base ran 391.8 s - the ledger records 6.53 minute(s), minutes_source=measured
 bookkeeping: committed logs/brief-c4-8-row-check-fails-at-base-20261217-232921.md, logs/plan-20261217-232919-c4-8-row-check-fails-at-base.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured c4-8-row-check-fails-at-base)'
+bookkeeping: committed logs/gate-c4-8-row-check-fails-at-base-20261217-233555-063.txt, logs/plan-20261217-232919-c4-8-row-check-fails-at-base.log as 'plan: bookkeeping (before merging c4-8-row-check-fails-at-base)'
+installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
+row: c4-8-row-check-fails-at-base is done at 1889293d8, the commit main carries - the status and its evidence in one write
