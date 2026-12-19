@@ -1,0 +1,2 @@
+task rattle-compiler-ideas: Compiler worker studies anthropics/rattle for ideas applicable to fc
+engine=omp model=config-default thinking=high budget=25m row=rattle-compiler-ideas
