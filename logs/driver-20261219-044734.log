@@ -1,0 +1,11 @@
+ledger: rows live in C:\Users\kevin\fc\docs\rows (one file per row); row status is not tracked - it is one row per task in C:\Users\kevin\fc\logs\plan-state.db, which git ignores and only scripts/plan-state.ts writes
+claims: registry C:\Users\kevin\fc\.git\plan-claims (present)
+version: nothing to bump - this repository states no package version, so a merge carries its change and no number
+driver: pid 19952 published to C:\Users\kevin\fc\logs\run-plan.pid - it is removed when this run ends
+handles: stdin: the handle this process was given (4952 (not a handle, error 6)) is not one it owns - the launcher clears the inherit flag and passes the stale value on; set to NULL before any child spawns, because a Rust child (cargo's rustup proxy) fails a stale stdin with 'The handle is invalid. (os error 6)'
+bookkeeping: committed logs/driver-20261219-044638.err.log, logs/driver-20261219-044638.log, logs/driver-20261219-044734.err.log, logs/driver-20261219-044734.log, logs/nightly.log as 'plan: bookkeeping (released )'
+claim kept 123 field(s): every acceptance, title and note in the ledger is byte-identical
+claimed rattle-compiler-ideas for worker w1 (size small, files docs\rattle-ideas-2026-12-19.md, tools\row-rattle-ideas-check.mjs, docs\status.md; 0 pending task(s) passed over)
+note: 2026-12-19-rattle-compiler-ideas-worker.txt
+task rattle-compiler-ideas (title in plan-20261219-044736-rattle-compiler-ideas.log)
+claims: 1 live record(s) before rattle-compiler-ideas

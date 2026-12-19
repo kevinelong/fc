@@ -1,0 +1,12 @@
+# Compiler worker studies anthropics/rattle for ideas applicable to fc - rattle-compiler-ideas
+
+Task: rattle-compiler-ideas
+Started: 2026-12-19 04:47
+
+## What this turn changed
+
+## What was measured
+
+## Not done, and why
+
+## What is now fragile
