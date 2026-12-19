@@ -505,3 +505,6 @@ tree settled: rattle-compiler-ideas was read 2 time(s) over 585 ms and gave two 
 exit=1 minutes=7
 measured: rattle-compiler-ideas ran 423.9 s - the ledger records 7.07 minute(s), minutes_source=measured
 bookkeeping: committed logs/brief-rattle-compiler-ideas-20261219-052936.md, logs/plan-20261219-052934-rattle-compiler-ideas.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured rattle-compiler-ideas)'
+bookkeeping: committed logs/gate-rattle-compiler-ideas-20261219-053642-407.txt, logs/plan-20261219-052934-rattle-compiler-ideas.log as 'plan: bookkeeping (before merging rattle-compiler-ideas)'
+installed-binary: not run - this tree has no scripts\gate-installed-binary.ps1
+row: rattle-compiler-ideas is done at e3e40f641, the commit main carries - the status and its evidence in one write
