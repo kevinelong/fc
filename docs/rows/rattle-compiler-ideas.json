@@ -1,0 +1,11 @@
+{
+  "id": "rattle-compiler-ideas",
+  "title": "Compiler worker studies anthropics/rattle for ideas applicable to fc",
+  "acceptance": "node tools/row-rattle-ideas-check.mjs must exit 0: docs/RATTLE-IDEAS-2026-12-19.md exists, cites https://github.com/anthropics/rattle, summarises at least four concrete Rattle ideas (contracts/requires/ensures, AnTT/dependent proofs, verified compiler/backends, fast incremental compilation, formal x86/Linux model, threat model/trusted base, agent skills), and gives at least three fc-actionable ideas ranked by cost with a clear recommendation of what to adopt, what to borrow lightly, and what not to copy",
+  "note": "Kevin asked the fc fantasy-computer compiler worker to look at https://github.com/anthropics/rattle for ideas. Rattle is Anthropic's research preview: a Rust-like dependently-typed language with requires/ensures contracts, AnTT proofs, verified backends to x86-64 Linux, a formal x86/Linux model, and fast incremental builds. Read the repository README/docs (and the compiler README, threat model, and skills folder) and write a dated note for fc: what is genuinely transferable to fc's plain-English single-file fantasy console + three-engine JS/Rust-WASM compiler (e.g. clearer error/contract messages, golden/proof-like checks, incremental compilation, pedagogy/agent docs), what is too heavy or mismatched (full proof checker, x86 model, Bazel monorepo, Rust-like syntax), and a short ranked list of concrete follow-up fixtures/checks/notes. Do not change the language or runtime in this row; this is a research note plus its gate. Keep the gate runnable and base-failing.",
+  "files": ["docs/RATTLE-IDEAS-2026-12-19.md", "tools/row-rattle-ideas-check.mjs", "docs/STATUS.md"],
+  "kind": "none",
+  "size": "small",
+  "budget": 25,
+  "origin": "human"
+}
