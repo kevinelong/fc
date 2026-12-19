@@ -1,0 +1,9 @@
+preflight: rattle-compiler-ideas
+decided: 2026-12-19 05:18:15
+command: node tools/row-rattle-ideas-check.mjs
+worktree: C:\Users\kevin\AppData\Local\plan-loop\preflight\plan-preflight-rattle-compiler-ideas-cd7c8219 (base cca8986b9b55121dc3802a18d8258e4448ed4ffe from main)
+exit: 1
+first failing line: row-rattle-ideas-check: FAIL - docs/RATTLE-IDEAS-2026-12-19.md does not exist
+output:
+row-rattle-ideas-check: FAIL - docs/RATTLE-IDEAS-2026-12-19.md does not exist
+

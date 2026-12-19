@@ -12,3 +12,11 @@ claims: 1 live record(s) before rattle-compiler-ideas
 session: tools/row-rattle-ideas-check.mjs (brief brief-rattle-compiler-ideas-20261219-044737.md)
 stopped: the driver failed - Exception calling "Start" with "1" argument(s): "The specified executable is not a valid application for this OS platform."
 kept tree: C:\Users\kevin\fc-work\rattle-compiler-ideas (branch plan/rattle-compiler-ideas)
+released rattle-compiler-ideas unclaimed by w1 in C:\Users\kevin\fc\logs\plan-state.db - the status is not a tracked file
+bookkeeping: committed logs/brief-rattle-compiler-ideas-20261219-044737.md, logs/driver-20261219-044734.log, logs/gate-master-20261219-044737-603.txt, logs/plan-run-done.json as 'plan: bookkeeping (released rattle-compiler-ideas)'
+plan-loop: 0 task(s) done, master tests RED; kept C:\Users\kevin\fc-work\rattle-compiler-ideas
+master smoke: unfinished - 'node' in C:\Users\kevin\fc, exit none recorded after 1800.1 s, 2 line(s); no desk wait; no orphaned test processes; full output: C:\Users\kevin\fc\logs\gate-master-20261219-044737-603.txt (cut short after 1800.1 s - the gate's cap is 1800 s; its whole process tree was ended)
+master smoke: tests_ok=False
+summary: rounds=0 done=0 review=0 blocked=0 refused=0 minutes=30.1 runner=541e75b45e4bf2f9db6e45a1e9e011096b0195f0 thinking=high nothing runnable (done=40, pending=1)
+plan loop finished after 0 task(s)
+driver: pid 19952 ended, and C:\Users\kevin\fc\logs\run-plan.pid is removed
