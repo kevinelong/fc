@@ -1,0 +1,5 @@
+C:\Users\kevin\plan-loop\scripts\run-plan.ps1 : Cannot bind argument to parameter 'LiteralPath' because it is an empty 
+string.
+    + CategoryInfo          : InvalidData: (:) [run-plan.ps1], ParameterBindingValidationException
+    + FullyQualifiedErrorId : ParameterArgumentValidationErrorEmptyStringNotAllowed,run-plan.ps1
+ 
