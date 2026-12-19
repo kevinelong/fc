@@ -504,3 +504,4 @@ tree settled: rattle-compiler-ideas was read 2 time(s) over 585 ms and gave two 
 [7A[5L[38;2;127;148;135m[3mGÇ+ recap: Finished the rattle-compiler-ideas task: wrote the Rattle study note,[0m[K[B[3;38;2;127;148;135mevidence, status entry, and turn notes, and committed on branch[0m[K[B[3;38;2;127;148;135mplan/rattle-compiler-ideas with the gate passing. Next: hand off to the driver[0m[K[B[3;38;2;127;148;135mto merge and mark the row done.[23m[39m[0m[K[?7h[4B[4G[?25h
 exit=1 minutes=7
 measured: rattle-compiler-ideas ran 423.9 s - the ledger records 7.07 minute(s), minutes_source=measured
+bookkeeping: committed logs/brief-rattle-compiler-ideas-20261219-052936.md, logs/plan-20261219-052934-rattle-compiler-ideas.log, logs/plan-heartbeat.json as 'plan: bookkeeping (measured rattle-compiler-ideas)'
