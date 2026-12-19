@@ -5,8 +5,34 @@ Started: 2026-12-19 04:47
 
 ## What this turn changed
 
+- Added `docs/RATTLE-IDEAS-2026-12-19.md`: dated study of
+  https://github.com/anthropics/rattle (README, rattle README, GUIDE,
+  THREAT_MODEL, AnTT README, x86-model README, skills/rattle and skills/antt
+  SKILL.md). Covers seven concrete ideas (contracts requires/ensures, AnTT
+  dependent proofs, verified compiler/backends, <100 ms incremental builds,
+  formal x86/Linux model, threat model/trusted base, agent skills), what is
+  mismatched for fc, and six fc-actionable ideas ranked by cost with adopt /
+  borrow lightly / not copy verdicts.
+- Added top entry to `docs/STATUS.md`.
+- Wrote `docs/evidence/rattle-compiler-ideas.md`.
+- Left `tools/row-rattle-ideas-check.mjs` unchanged (already present and
+  base-failing). No language/runtime/compiler code changed.
+
 ## What was measured
+
+- Base: `node tools/row-rattle-ideas-check.mjs` -> FAIL, exit 1 (note missing).
+- After: `node tools/row-rattle-ideas-check.mjs` -> `OK (7 ideas, 19 ranked items)`, exit 0.
+- parse+transpile over 108 programs (`spec/corpus` + `examples`, 50 warm runs
+  each): median 0.049 ms, slowest 0.75 ms (`examples/cycles.fc`, 4522 B). Used to
+  justify not copying incremental/watch compilation machinery.
 
 ## Not done, and why
 
+- None; the note and gate are complete and the tree is clean after commit.
+
 ## What is now fragile
+
+- Nothing in code. The note's follow-up ideas (error catalogue, trusted-base
+  section, agent skill card, annotated fixtures) are proposals only and are not
+  yet rows; the compile-speed number is machine-local (Windows, Node) and should
+  be re-measured if cited elsewhere.
