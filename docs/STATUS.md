@@ -5,6 +5,19 @@ and the commit. Plans are marked in place (`✅ SHIPPED` / `⬜ remaining`) as t
 complete; this file tracks the cross-plan view. Blocking decisions live in
 [OPEN-QUESTIONS.md](./OPEN-QUESTIONS.md).
 
+## 2026-12-19 — Rattle study note (rattle-compiler-ideas)
+
+Wrote `docs/RATTLE-IDEAS-2026-12-19.md` from https://github.com/anthropics/rattle
+(README, compiler README, GUIDE, THREAT_MODEL, AnTT README, x86-model README, both
+`skills/*/SKILL.md`). Records seven concrete Rattle ideas and six fc-actionable
+ideas ranked by cost: adopt a message -> fix error catalogue and a trusted-base /
+assumptions note; borrow lightly an agent skill card and contract-annotated
+conformance fixtures; do not copy proof checking, verified backends, the formal
+x86/Linux model, Bazel, or incremental/watch machinery (measured parse+transpile:
+median 0.049 ms, slowest 0.75 ms across 108 programs). Gate
+`node tools/row-rattle-ideas-check.mjs` exits 0 (`7 ideas, 19 ranked items`).
+Evidence: `docs/evidence/rattle-compiler-ideas.md`.
+
 ## 2026-12-14 — five AA rows recorded done, from the commits the trunk already carried
 
 The store said `blocked` on aa-1..aa-5 with the note "committed on master 2026-12-10 but never recorded in the store".
