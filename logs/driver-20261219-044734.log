@@ -9,3 +9,6 @@ claimed rattle-compiler-ideas for worker w1 (size small, files docs\rattle-ideas
 note: 2026-12-19-rattle-compiler-ideas-worker.txt
 task rattle-compiler-ideas (title in plan-20261219-044736-rattle-compiler-ideas.log)
 claims: 1 live record(s) before rattle-compiler-ideas
+session: tools/row-rattle-ideas-check.mjs (brief brief-rattle-compiler-ideas-20261219-044737.md)
+stopped: the driver failed - Exception calling "Start" with "1" argument(s): "The specified executable is not a valid application for this OS platform."
+kept tree: C:\Users\kevin\fc-work\rattle-compiler-ideas (branch plan/rattle-compiler-ideas)

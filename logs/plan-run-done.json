@@ -1,20 +1,20 @@
 {
-    "finished":  "2026-12-18 06:38:38",
+    "finished":  "2026-12-19 05:17:37",
     "repo":  "C:\\Users\\kevin\\fc",
     "work_root":  "C:\\Users\\kevin\\fc-work",
-    "tasks":  1,
-    "tests_ok":  true,
-    "tests_kind":  "passed",
-    "tests_exit":  0,
-    "tests_seconds":  161,
-    "tests_output":  "C:\\Users\\kevin\\fc\\logs\\gate-master-20261218-063557-475.txt",
+    "tasks":  0,
+    "tests_ok":  false,
+    "tests_kind":  "unfinished",
+    "tests_exit":  null,
+    "tests_seconds":  1800.1,
+    "tests_output":  "C:\\Users\\kevin\\fc\\logs\\gate-master-20261219-044737-603.txt",
     "tests_desk_wait":  0,
     "tests_orphans_waited":  null,
     "tests_orphans_from":  null,
-    "tail":  "apid data: C:\\Users\\kevin\\AppData\\Local\\Temp\\fc-class-e2e-GDRnF8 (class-e2e)\napid data: C:\\Users\\kevin\\AppData\\Local\\Temp\\fc-share-e2e-GE0Ya7 (share-e2e)\napid data: C:\\Users\\kevin\\AppData\\Local\\Temp\\fc-api-e2e-hmhxBl (api-e2e)\napid data: C:\\Users\\kevin\\AppData\\Local\\Temp\\fc-app-api-e2e-VwSxlC (app-api-e2e)\n\n48 passed ┬╖ 0 failed ┬╖ 0 skipped of 48",
-    "ledger":  40,
+    "tail":  "Welcome to Node.js v24.14.1.\nType \".help\" for more information.",
+    "ledger":  41,
     "kept_trees":  [
-
+                       "C:\\Users\\kevin\\fc-work\\rattle-compiler-ideas"
                    ],
     "refused":  [
 
